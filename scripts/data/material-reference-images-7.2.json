@@ -1,0 +1,45 @@
+{
+  "byId": {
+    "240": {
+      "src": "/images/material-references/240.png",
+      "label": "购买界面",
+      "source": "https://www.icy-veins.com/genshin-impact/miliastra-pass",
+      "imageUrl": "https://static.icy-veins.com/images/genshin-impact/guides/miliastra-tiers.webp",
+      "sourceSha256": "494efd43e5f65d87f3dc4f14d48efdabec7d32d558e238dfacc5c3a4cadb2928",
+      "panelTitle": "Chronicles of the Realms",
+      "crop": { "x": 230, "y": 106, "width": 112, "height": 112 }
+    },
+    "107024": {
+      "src": "/images/material-references/107024.webp",
+      "label": "场景参考",
+      "source": "https://genshin-impact.fandom.com/wiki/Voucher_Box",
+      "imageUrl": "https://static.wikia.nocookie.net/gensin-impact/images/b/bc/Voucher_Box.png/revision/latest/scale-to-width-down/360"
+    },
+    "107029": {
+      "src": "/images/material-references/107029.webp",
+      "label": "场景参考",
+      "source": "https://genshin-impact.fandom.com/wiki/Jubilant_Feather",
+      "imageUrl": "https://static.wikia.nocookie.net/gensin-impact/images/b/bc/Jubilant_Feather.png/revision/latest/scale-to-width-down/360"
+    },
+    "107033": {
+      "src": "/images/material-references/107033.webp",
+      "label": "场景参考",
+      "source": "https://waf-api-takumi.mihoyo.com/common/map_user/ys_obc/v1/map/point/info?map_id=37&app_sn=ys_obc&lang=zh-cn&point_id=96677",
+      "imageUrl": "https://act-upload.mihoyo.com/wiki-ys-map/2026/04/15/286396814/a7c28385db44d7a19f5d301558e90b46_6244184914107112661.png?x-oss-process=image/crop,x_725,y_600,w_370,h_370/resize,w_300/format,webp"
+    },
+    "120961": {
+      "src": "/images/material-references/120961.png",
+      "label": "游戏教程图",
+      "source": "https://genshin-impact.fandom.com/wiki/File:Tutorial_Obtaining_Phlogiston....png",
+      "imageUrl": "https://static.wikia.nocookie.net/gensin-impact/images/d/d6/Tutorial_Obtaining_Phlogiston....png/revision/latest",
+      "tutorialDetailId": 186701,
+      "tutorialAsset": "UI_NTTutorial_Phlogiston02",
+      "crop": {
+        "x": 483,
+        "y": 0,
+        "width": 150,
+        "height": 150
+      }
+    }
+  }
+}

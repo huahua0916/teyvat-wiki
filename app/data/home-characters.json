@@ -1,0 +1,74 @@
+[
+  {
+    "id": "10000089",
+    "name": "芙宁娜",
+    "element": "水",
+    "focus": 51.09,
+    "title": "不休独舞",
+    "image": "/images/home/10000089.png",
+    "source": "https://fastcdn.hoyoverse.com/content-v2/hk4e/113447/e8d153da1a2dca7a07fd76397cd60612_2043628622447437530.png"
+  },
+  {
+    "id": "10000047",
+    "name": "枫原万叶",
+    "element": "风",
+    "focus": 61.27,
+    "title": "红叶逐荒波",
+    "image": "/images/home/10000047.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/44e2d916d9c13bca863d56423004fd98_6715584262683208581.png"
+  },
+  {
+    "id": "10000052",
+    "name": "雷电将军",
+    "element": "雷",
+    "focus": 52.49,
+    "title": "一心净土",
+    "image": "/images/home/10000052.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/fdcbc9ef8859b7077d92ae38d925e15e_4430297517104014075.png"
+  },
+  {
+    "id": "10000073",
+    "name": "纳西妲",
+    "element": "草",
+    "focus": 62.26,
+    "title": "白草净华",
+    "image": "/images/home/10000073.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/10/26/fe684624008db25ac4b44ea4704f9ba0_3756826627935711351.png"
+  },
+  {
+    "id": "10000030",
+    "name": "钟离",
+    "element": "岩",
+    "focus": 43.01,
+    "title": "尘世闲游",
+    "image": "/images/home/10000030.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/e699d7e2413ed5dfb384ee48c2b872d3_2081056854784197634.png"
+  },
+  {
+    "id": "10000087",
+    "name": "那维莱特",
+    "element": "水",
+    "focus": 64.58,
+    "title": "谕告的潮音",
+    "image": "/images/home/10000087.png",
+    "source": "https://webstatic.hoyoverse.com/upload/op-public/2023/09/14/a542b56a05524520a116d57372fa6d3c_208786747272956585.png"
+  },
+  {
+    "id": "10000046",
+    "name": "胡桃",
+    "element": "火",
+    "focus": 62.76,
+    "title": "雪霁梅香",
+    "image": "/images/home/10000046.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/300df2aed5060579f08d7db601d8710d_7586213496059203812.png"
+  },
+  {
+    "id": "10000037",
+    "name": "甘雨",
+    "element": "冰",
+    "focus": 62.65,
+    "title": "循循守月",
+    "image": "/images/home/10000037.png",
+    "source": "https://act-webstatic.hoyoverse.com/upload/contentweb/2022/07/22/1ae0d0aaad9ee9b55652ea7ec67f0465_3602224572622981451.png"
+  }
+]

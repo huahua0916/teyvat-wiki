@@ -1,0 +1,330 @@
+/* Mobile density shared by archives, collections and the calculator.
+   Keep desktop styles and form/dialog input sizes independent. */
+@media (max-width: 760px) {
+  [data-archive-kind="characters"],
+  [data-archive-kind="weapons"] {
+    --archive-select-width: 148px;
+  }
+  .site-shell.with-pagebar { padding-top: 0; }
+  .site-shell.with-pagebar > .site-header { display: none; }
+  .with-pagebar .has-quick-nav > .breadcrumb,
+  .with-pagebar .has-quick-nav > .breadcrumbs { display: none; }
+
+  .catalog-page .catalog-heading { margin: 10px 0 12px; gap: 8px; }
+  .catalog-page .catalog-heading .eyebrow { display: none; }
+  .catalog-page .catalog-heading h1 { font-size: 24px; margin: 0; }
+  .catalog-page .catalog-heading h1 span { font-size: 12px; }
+  .catalog-page .catalog-heading p { margin-top: 5px; font-size: 11px; }
+  .catalog-page .filter-panel { padding: 10px; margin-bottom: 10px; }
+  .catalog-page .filter-top {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .catalog-page .filter-top .search-box {
+    width: auto;
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .catalog-page .filter-top .search-box input { height: 34px; font-size: 12px; }
+  :is([data-archive-kind="characters"], [data-archive-kind="weapons"]) .filter-top {
+    flex-wrap: wrap;
+  }
+  :is([data-archive-kind="characters"], [data-archive-kind="weapons"]) .filter-top .search-box {
+    flex-basis: 140px;
+  }
+  .catalog-page .sort-label { flex: 0 0 var(--archive-select-width, 92px); }
+  .catalog-page .sort-label .app-select { width: var(--archive-select-width, 92px); max-width: var(--archive-select-width, 122px); min-width: 0; font-size: 11px; }
+  .catalog-page .sort-label .app-select-trigger { min-height: 36px; height: 36px; padding: 6px 8px; gap: 3px; }
+  .catalog-page .filter-row { min-height: 32px; margin: 6px 0 0; gap: 3px; }
+  .catalog-page .filter-row:has(.filter-label) { grid-template-columns: 24px minmax(0, 1fr); column-gap: 4px; }
+  .catalog-page .filter-options { gap: 3px; }
+  .catalog-page .filter-row .filter-label { width: 24px; padding-top: 7px; line-height: 18px; }
+  .catalog-page .filter-row button { min-width: 26px; min-height: 32px; padding: 4px; border-radius: 5px; font-size: 11px; }
+  .material-secondary-row { padding-top: 6px; }
+  .catalog-page .entry-grid,
+  .resource-catalog .resource-grid,
+  .resource-catalog .resource-grid:has(.material-family-card) { gap: 6px; }
+  .catalog-page .entry-card { border-radius: 6px; }
+  .catalog-page .card-copy { padding: 5px; }
+  .catalog-page .card-copy h3 { font-size: 11px; line-height: 1.4; }
+  .catalog-page .card-copy p { font-size: 10px; line-height: 1.4; margin-top: 3px; }
+
+  .detail-page .detail-layout { gap: 12px; }
+  .detail-page .detail-art { min-height: 160px; }
+  .detail-page .detail-art > img { width: 155px; height: 155px; }
+  .detail-page .detail-ring { width: 155px; height: 155px; }
+  .detail-page .detail-stars { font-size: 12px; bottom: 0; }
+  .detail-page .detail-intro h1 { font-size: 27px; }
+  .detail-page .detail-tags { margin: 8px 0; }
+  .detail-page .resource-overview { margin-bottom: 16px; }
+  .detail-page .resource-overview h1 { font-size: 25px; }
+  .detail-page .detail-section,
+  .detail-page .resource-section { margin: 18px 0; }
+  .detail-page .section-heading { margin-bottom: 8px; }
+  .detail-page .section-heading h2 { font-size: 20px; }
+  .detail-page .detail-block { padding: 12px; }
+  .detail-page .detail-blocks { gap: 8px; }
+  .detail-page .info-grid { margin-top: 8px; padding-top: 8px; gap: 8px; }
+
+  .site-shell .tool-page > header { margin: 10px 0; }
+  .site-shell .my-artifacts-page > header h1,
+  .site-shell .my-characters-page .page-heading h1 { font-size: 23px; margin: 0 0 5px; }
+  .site-shell .my-artifacts-page > header p,
+  .site-shell .my-artifacts-page .collection-mark,
+  .site-shell .my-characters-page .page-heading small,
+  .site-shell .my-characters-page .page-heading > span { display: none; }
+  .site-shell .my-characters-page .page-heading p { font-size: 11px; }
+  .site-shell .artifact-inventory .inventory-controls { padding: 9px; gap: 8px; }
+  .site-shell .artifact-inventory .inventory-filters { gap: 6px; }
+  .site-shell .artifact-inventory .inventory-filters .app-select-trigger { min-height: 36px; padding: 7px 9px; }
+  .site-shell .artifact-inventory .inventory-search input { min-height: 36px; padding-top: 7px; padding-bottom: 7px; }
+  .site-shell .artifact-inventory .inventory-results { min-height: 30px; }
+  .site-shell .my-characters-page .collection-toolbar { padding: 6px 0 10px; gap: 6px; }
+  .site-shell .my-characters-page .character-roster,
+  .site-shell .my-characters-page .character-plans { padding: 9px; }
+  .site-shell .my-characters-page .plans-heading { padding-bottom: 8px; margin-bottom: 8px; }
+
+  .site-shell .calculator-page .calc-heading { margin-bottom: 12px; gap: 10px; }
+  .site-shell .calculator-page .calc-heading h1 { font-size: 24px; }
+  .site-shell .calculator-page .calc-eyebrow { display: none; }
+  .site-shell .calculator-page .calc-jump-nav { padding: 6px 0; margin-bottom: 8px; gap: 6px; }
+  .site-shell .calculator-page .calc-jump-nav a { padding: 8px 6px; font-size: 12px; }
+  .site-shell .calculator-page .calc-workspace { gap: 16px; }
+  .site-shell .calculator-page .calc-zone-heading { padding: 12px; }
+  .site-shell .calculator-page .calc-zone-heading h2 { font-size: 18px; }
+  .site-shell .calculator-page .calc-editor-body { padding: 12px; }
+
+  .site-shell main .home-landing { padding-top: 12px; }
+  .site-shell .home-landing .landing-copy .eyebrow { display: none; }
+  .site-shell .home-landing .landing-copy h1 { font-size: 25px; margin: 4px 0 6px; }
+  .site-shell .home-landing .landing-copy h1 br { display: block; }
+  .site-shell .home-landing .landing-copy p { margin: 0; }
+  .site-shell .home-landing .home-carousel-stage { height: 190px; }
+  .site-shell .home-landing .carousel-halo { width: 180px; height: 180px; }
+  .site-shell .home-landing .carousel-character strong { font-size: 14px; }
+  .site-shell .home-landing .home-features { gap: 10px; margin-top: 12px; }
+  .site-shell .home-landing .home-feature-panel { padding: 10px; }
+  .site-shell .home-landing .feature-heading { margin-bottom: 8px; flex-direction: row; align-items: center; }
+  .site-shell .home-landing .feature-heading h2 { font-size: 20px; }
+  .site-shell .home-landing .feature-heading .eyebrow { display: none; }
+  .site-shell .home-landing .feature-heading p { max-width: 120px; text-align: right; }
+}
+.material-filter-panel {
+  container-type: inline-size;
+  /* A 375px phone leaves 317px inside the panel. */
+  --material-filter-extra-width: max(0px, 100cqi - 317px);
+}
+.material-filter-panel :is(.filter-row, .filter-options) {
+  column-gap: min(8px, 1.5px + var(--material-filter-extra-width) * 0.025);
+}
+.material-filter-panel .filter-row button {
+  padding-inline: min(13px, 2px + var(--material-filter-extra-width) * 0.035);
+}
+@media (min-width: 350px) and (max-width: 760px) {
+  .site-shell .catalog-page .entry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Detail cards expose one skill view at a time on phones; desktop keeps both. */
+.talent-view-switch, .resource-description-toggle { display: none; }
+@media (max-width: 400px) {
+  .catalog-page .element-dot { margin-right: 4px; }
+}
+@media (max-width: 360px) {
+  .talent-block .talent-level-control { flex-direction: column; align-items: flex-end; }
+}
+@media (max-width: 760px) {
+  .site-shell .detail-page .detail-content .detail-hero { display: flow-root; padding: 0; }
+  .site-shell .detail-page .detail-art {
+    float: left; width: 76px; height: 84px; min-height: 0;
+    margin: 0 10px 5px 0; border-radius: 8px;
+  }
+  .site-shell .detail-page .detail-art > img { width: 72px; height: 72px; }
+  .site-shell .detail-page .detail-art.weapons > img { padding: 4px; }
+  .site-shell .detail-page .detail-ring { width: 70px; height: 70px; }
+  .site-shell .detail-page .detail-stars { font-size: 9px; letter-spacing: 1px; bottom: 0; }
+  .site-shell .detail-page .detail-intro { padding: 0; }
+  .site-shell .detail-page .detail-intro .eyebrow { font-size: 10px; margin: 0 0 3px; letter-spacing: 1px; }
+  .site-shell .detail-page .detail-intro h1 { font-size: 23px; letter-spacing: 1px; line-height: 1.35; }
+  .site-shell .detail-page .detail-tags { gap: 4px; margin: 5px 0; }
+  .site-shell .detail-page .detail-tags > span { padding: 3px 6px; font-size: 10px; }
+  .site-shell .detail-page .description { clear: both; padding-top: 4px; margin: 5px 0; font-size: 12px; line-height: 1.65; }
+  .site-shell .detail-page .info-grid { clear: both; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 7px; padding-top: 7px; gap: 5px 10px; }
+  .site-shell .detail-page .info-grid > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .site-shell .detail-page .info-grid dt { flex-shrink: 0; margin: 0; font-size: 10px; }
+  .site-shell .detail-page .info-grid dd { font-size: 11px; overflow-wrap: anywhere; }
+  .site-shell .detail-page .detail-section,
+  .site-shell .detail-page .resource-section { margin: 14px 0; }
+  .site-shell .detail-page .section-heading { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .site-shell .detail-page .section-heading.character-talent-heading .scaling-legend { margin: 0; }
+  .site-shell .detail-page .section-heading h2 { font-size: 18px; flex-shrink: 0; }
+  .site-shell .detail-page .section-heading > span { font-size: 10px; }
+  .site-shell .detail-page .section-heading .select-control { width: auto; min-width: 0; flex: 0 1 auto; font-size: 0; gap: 0; }
+  .site-shell .detail-page .section-heading .app-select { min-width: 110px; max-width: var(--archive-select-width, 145px); font-size: 11px; }
+  .site-shell .detail-page .section-heading .app-select-trigger { min-height: 32px; padding: 6px 8px; }
+  .site-shell .detail-page .stats-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+  .site-shell .detail-page .stats-grid.character-stats-grid { gap: 0; padding: 2px 4px; }
+  .site-shell .detail-page .stats-grid > div { min-width: 0; padding: 8px 4px; text-align: center; }
+  .site-shell .detail-page .stats-grid span { font-size: 10px; margin-bottom: 4px; line-height: 1.4; }
+  .site-shell .detail-page .stats-grid strong { font-size: 17px; overflow-wrap: anywhere; }
+  .site-shell .detail-page .data-hint { margin-top: 6px; line-height: 1.6; }
+  .site-shell .detail-page .detail-block { padding: 10px; }
+  .site-shell .detail-page .block-heading { gap: 6px; margin-bottom: 6px; }
+  .site-shell .detail-page .block-heading h3 { font-size: 14px; }
+  .site-shell .detail-page .block-heading > img { width: 30px; height: 30px; min-width: 30px; }
+  .site-shell .detail-page .block-heading > img.talent-icon { padding: 4px; border-radius: 6px; }
+  .site-shell .detail-page .block-number { font-size: 15px; }
+  .site-shell .detail-page .detail-block > p { font-size: 12px; line-height: 1.7; margin: 6px 0 0; }
+  .talent-block > .block-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .talent-block > .block-heading h3 { overflow-wrap: anywhere; }
+  .talent-block .talent-view-switch { display: grid; grid-template-columns: 1fr 1fr; margin: 8px 0; padding: 2px; border-radius: 6px; background: #edf1e8; gap: 3px; }
+  .talent-view-switch button { min-height: 32px; font-size: 11px; color: #74836b; background: transparent; border-radius: 4px; }
+  .talent-view-switch button[aria-pressed="true"] { background: #fffef9; color: var(--green); box-shadow: 0 1px 3px #283d3510; font-weight: 600; }
+  .detail-page .talent-block[data-talent-view="description"] .talent-values,
+  .detail-page .talent-block[data-talent-view="description"] .talent-level-control,
+  .detail-page .talent-block[data-talent-view="values"] .skill-description { display: none; }
+  .site-shell .detail-page .talent-level-control { font-size: 11px; margin: 0; gap: 6px 12px; }
+  .talent-block .talent-level-control { --archive-select-width: 112px; width: auto; justify-self: end; }
+  .site-shell .detail-page .talent-level-control .app-select { min-width: 85px; font-size: 11px; }
+  .site-shell .detail-page .talent-level-control .app-select-trigger { min-height: 32px; padding: 5px 8px; }
+  .site-shell .detail-page .talent-values { border-top: 0; margin-top: 8px; padding-top: 0; gap: 10px; }
+  .site-shell .detail-page .talent-value-group h4 { font-size: 12px; margin-bottom: 5px; }
+  .site-shell .detail-page .talent-value-group h4 small { font-size: 10px; }
+  .site-shell .detail-page .talent-value-row { padding: 5px 0; gap: 8px; font-size: 11px; }
+
+  .site-shell .detail-page .growth-calculator { padding: 9px 4px; }
+  .growth-range-table {
+    container: growth-range / inline-size;
+    --growth-level-columns: var(--archive-select-width) minmax(12px, 20px) var(--archive-select-width);
+    --growth-range-columns: minmax(68px, 1fr) var(--growth-level-columns);
+  }
+  .growth-range-table.weapon-level-range { --growth-range-columns: var(--growth-level-columns); }
+  .site-shell .detail-page .growth-plan { gap: 8px 6px; }
+  .site-shell .detail-page .growth-calculator .growth-eyebrow { font-size: 13px; line-height: 1.5; }
+  .site-shell .detail-page .growth-reset { font-size: 10px; padding: 6px; }
+  .site-shell .detail-page .growth-table-head,
+  .site-shell .detail-page .growth-range-row { grid-template-columns: var(--growth-range-columns); justify-content: center; gap: 4px 2px; padding: 6px 0; }
+  .site-shell .detail-page .growth-table-head { border-inline: 1px solid transparent; font-size: 10px; }
+  .growth-range-row .growth-arrow { justify-self: center; font: 13px/1 Arial, sans-serif; color: var(--muted); }
+  .site-shell .detail-page .growth-table-head > .growth-project-heading { display: block; }
+  .site-shell .detail-page .growth-project { grid-column: auto; gap: 4px; }
+  .site-shell .detail-page .growth-project strong { font-size: 10px; line-height: 1.4; }
+  .site-shell .detail-page .growth-project small { display: none; }
+  .site-shell .detail-page .growth-range-row .app-select-trigger { min-height: 34px; padding: 5px 5px 5px 9px; font-size: 10px; gap: 2px; }
+  .site-shell .detail-page .growth-range-row .app-select-trigger > svg { width: 12px; flex-shrink: 0; }
+  @container growth-range (width < 384px) {
+    .site-shell .detail-page .growth-table-head,
+    .site-shell .detail-page .growth-range-row { grid-template-columns: var(--growth-level-columns); }
+    .site-shell .detail-page .growth-table-head > .growth-project-heading { display: none; }
+    .site-shell .detail-page .growth-project { grid-column: 1 / -1; }
+  }
+  @container growth-range (width < 314px) {
+    .site-shell .detail-page .growth-table-head,
+    .growth-range-row .growth-arrow { display: none; }
+    .site-shell .detail-page .growth-range-row { grid-template-columns: 1fr var(--archive-select-width); row-gap: 6px; }
+    .growth-field-caption { display: block; font-size: 11px; color: var(--muted); }
+    .growth-table-head + .growth-range-row { border-top: 1px solid var(--line); }
+  }
+  .site-shell .detail-page .growth-total-heading { margin: 10px 0; gap: 6px; }
+  .site-shell .detail-page .growth-calculator .growth-total-heading { margin: 14px 0 10px; padding-top: 12px; }
+  .site-shell .detail-page .growth-category-heading { padding: 6px 8px; }
+  .site-shell .detail-page .growth-category-content { gap: 7px; padding: 7px; }
+  .site-shell .detail-page .growth-family-items { gap: 4px; }
+  .site-shell .detail-page .growth-family-graded .growth-family-items { grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); }
+  .site-shell .detail-page .growth-material-link { padding: 5px 3px; gap: 2px; }
+  .site-shell .detail-page .growth-material-link .material-icon { width: 26px; height: 26px; }
+  .site-shell .detail-page .growth-material-copy strong { font-size: 13px; }
+  .site-shell .detail-page .growth-material-copy { gap: 2px; }
+  .site-shell .detail-page .growth-calculator .growth-family-single { grid-column: 1 / -1; }
+  .site-shell .detail-page .growth-calculator .growth-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-shell .detail-page .growth-calculator .growth-category { grid-column: 1 / -1; min-width: 0; }
+  .site-shell .detail-page .growth-calculator .growth-category-single:has(+ .growth-category-single),
+  .site-shell .detail-page .growth-calculator .growth-category-single + .growth-category-single { grid-column: span 1; }
+  .site-shell .detail-page .growth-calculator .growth-category-single:has(+ .growth-category-single) { border-right: 1px solid var(--line); }
+  .site-shell .detail-page .growth-calculator .growth-category-single .growth-category-heading { min-height: 30px; align-items: center; }
+  .site-shell .detail-page .growth-calculator .growth-category-single .growth-material-copy { min-width: 0; }
+
+  .site-shell .detail-page .resource-overview { display: flow-root; margin: 0 0 14px; }
+  .site-shell .detail-page .resource-portrait { float: left; width: 66px; height: 70px; padding: 7px; margin: 0 10px 5px 0; border-radius: 8px; }
+  .site-shell .detail-page .resource-overview-copy .eyebrow { display: none; }
+  .site-shell .detail-page .resource-overview h1 { font-size: 22px; margin: 2px 0 6px; }
+  .site-shell .detail-page .resource-badges { gap: 4px; }
+  .site-shell .detail-page .resource-badges > span { font-size: 10px; padding: 3px 5px; }
+  .site-shell .detail-page .resource-overview p { clear: both; font-size: 12px; line-height: 1.65; margin: 6px 0; padding-top: 3px; }
+  .site-shell .detail-page .resource-overview small { font-size: 10px; }
+  .site-shell .detail-page .resource-domain,
+  .site-shell .detail-page .material-series-picker { padding: 9px; }
+  .site-shell .detail-page .resource-source-list { margin-top: 6px; gap: 3px 8px; }
+  .site-shell .detail-page .resource-source-list li { padding: 4px 0; font-size: 12px; }
+  .site-shell .detail-page .resource-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .site-shell .detail-page .resource-link-card { padding: 6px; gap: 5px; }
+  .site-shell .detail-page .resource-link-card > img { width: 30px; height: 30px; }
+  .site-shell .detail-page .resource-link-card strong { font-size: 11px; }
+  .site-shell .detail-page .resource-link-card > span { display: none; }
+  .site-shell .detail-page .resource-usage-card { padding: 6px; gap: 5px; }
+  .site-shell .detail-page .resource-usage-card > img { width: 32px; height: 32px; }
+  .site-shell .detail-page .resource-stats { gap: 5px; }
+  .site-shell .detail-page .resource-stats > div { padding: 8px 5px; }
+  .site-shell .detail-page .resource-stats strong { font-size: 18px; }
+  .site-shell .detail-page .material-series-options img { width: 28px; height: 28px; }
+  .site-shell .detail-page .material-series-options a { padding: 5px; gap: 4px; }
+  .site-shell .detail-page .recipe-card { padding: 9px; }
+  .site-shell .detail-page .recipe-items img { width: 28px; height: 28px; }
+  .site-shell .detail-page .enemy-drop-groups { gap: 10px; }
+  .site-shell .detail-page .enemy-drop-group h3 { font-size: 12px; margin-bottom: 6px; }
+  .site-shell .detail-page .enemy-drop-family { padding: 6px; }
+  .site-shell .detail-page .enemy-drop-grades { grid-template-columns: repeat(var(--drop-grades), minmax(0, 1fr)); gap: 3px; }
+  .site-shell .detail-page .enemy-drop-item { padding: 5px 3px; gap: 2px; }
+  .site-shell .detail-page .enemy-drop-item img,
+  .site-shell .detail-page .enemy-drop-placeholder { width: 28px; height: 28px; }
+  .site-shell .detail-page .enemy-drop-copy strong { font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .site-shell .detail-page .compact-resource-description:not(.expanded) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .site-shell .detail-page .resource-description-toggle { display: block; font-size: 11px; min-height: 28px; padding: 3px 0; margin: 0; }
+  .site-shell .detail-page .scaling-legend { font-size: 10px; line-height: 1.6; margin: 6px 0; }
+  .site-shell .detail-page .resistance-grid div { padding: 6px 4px; }
+  .site-shell .detail-page .resistance-grid dt { font-size: 10px; }
+  .site-shell .detail-page .resistance-grid dd { font-size: 14px; margin-top: 3px; }
+  .site-shell .detail-page .material-series-title { flex-direction: row; align-items: baseline; gap: 6px; margin-bottom: 7px; }
+  .site-shell .detail-page .material-series-title > span { font-size: 10px; }
+  .site-shell .detail-page .material-series-options { grid-template-columns: repeat(var(--member-count), minmax(0, 1fr)); gap: 4px; }
+  .site-shell .detail-page .material-series-options a { flex-direction: column; text-align: center; gap: 2px; }
+  .site-shell .detail-page .material-series-options strong { font-size: 10px; line-height: 1.4; }
+  .site-shell .detail-page .material-series-options small { font-size: 9px; margin-top: 2px; }
+}
+
+/* Material groups and enemies share the compact archive card grid. */
+.resource-catalog .material-category-section { margin: 22px 0; }
+.resource-catalog .material-category-section .section-heading { margin-bottom: 10px; }
+.resource-catalog .material-category-section .section-heading h2 { font-size: 20px; }
+@media (max-width: 760px) {
+  .resource-catalog .material-category-section { margin: 16px 0; }
+  .resource-catalog .material-category-section .section-heading { margin-bottom: 8px; align-items: center; }
+  .resource-catalog .material-category-section .section-heading h2 { font-size: 16px; }
+  .resource-catalog .material-category-section .section-heading .text-button { padding: 4px 0; font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .site-shell .catalog-page.resource-catalog .entry-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .resource-catalog .resource-entry-card { border-radius: 5px; }
+  .resource-catalog .resource-entry-card .card-copy { padding: 5px; }
+  .resource-catalog .resource-entry-card .card-copy h3 {
+    display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    -webkit-line-clamp: unset; font-size: 10px; line-height: 16px; height: 16px; margin: 0;
+  }
+  .resource-catalog .resource-entry-card .card-copy p {
+    display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    -webkit-line-clamp: unset; font-size: 9px; line-height: 14px; height: 14px; margin: 2px 0 0;
+  }
+  .resource-catalog .resource-entry-card .card-stars { font-size: 7px; letter-spacing: 0; bottom: 3px; }
+}

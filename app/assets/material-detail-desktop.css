@@ -1,0 +1,36 @@
+@media (min-width: 761px) {
+  .material-detail {
+    --material-portrait-size: 72px;
+  }
+
+  .material-detail #drops-from .series-portraits,
+  .material-detail #uses :is(.series-portraits, .resource-usage-grid) {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--material-portrait-size) + 16px), 1fr));
+    gap: 16px 10px;
+  }
+
+  .material-detail #drops-from .series-portraits a,
+  .material-detail #uses .series-portraits a {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .material-detail #drops-from .boss-link {
+    grid-template-columns: var(--material-portrait-size) minmax(0, 1fr);
+  }
+
+  .material-detail #uses .refinement-weapon {
+    grid-template-columns: var(--material-portrait-size) minmax(0, 1fr) 18px;
+  }
+
+  .material-detail #drops-from :is(.series-portraits, .boss-link, .resource-link-card) img,
+  .material-detail #uses :is(.series-portraits, .resource-usage-card, .refinement-weapon) img {
+    width: var(--material-portrait-size);
+    height: var(--material-portrait-size);
+  }
+
+  .material-detail #drops-from .resource-link-card strong,
+  .material-detail #uses .resource-usage-card strong {
+    font-size: 14px;
+  }
+}

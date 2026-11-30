@@ -1,0 +1,302 @@
+[
+  {
+    "sets": [14001, 14002, 14003, 14004, 15001, 15002, 15003, 15005, 15006, 15007, 15008, 15014, 15015, 15016, 15017, 15018, 15019, 15020, 15021, 15022, 15023, 15024, 15025, 15026, 15027, 15028, 15029, 15030, 15031, 15032, 15033, 15034, 15035, 15036, 15037, 15038, 15039, 15040, 15041, 15042],
+    "title": "还圣奥迹",
+    "description": "冒险等阶45解锁。消耗3件五星圣遗物，换取本套装的1件随机五星圣遗物。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/ReliquaryDecomposeExcelConfigData.json"
+  },
+  {
+    "sets": [14001, 14002, 14003, 14004, 15001, 15002, 15003, 15005, 15006, 15007, 15008, 15014, 15015, 15016, 15017, 15018, 15019, 15020, 15021, 15022, 15023, 15024, 15025, 15026, 15027, 15028, 15029, 15030, 15031, 15032, 15033, 15034, 15035, 15036, 15037, 15038, 15039, 15040, 15041, 15042, 15043, 15044, 15045, 15046, 15047, 15048],
+    "title": "圣言自明机",
+    "description": "消耗祝圣之霜，定义本套装指定部位的五星圣遗物，可指定主属性与两条副属性。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/502145/detail"
+  },
+  {
+    "sets": [15047, 15048],
+    "title": "深境螺旋",
+    "description": "第9–12层奖励的深秘圣物匣·一等、二等有机会开出本套装。",
+    "source": "https://genshin.hoyoverse.com/m/zh-tw/news/detail/165655"
+  },
+  {
+    "sets": [15001, 15003],
+    "title": "深境螺旋",
+    "description": "第4–8层的深秘圣物匣·二等（四星）以及第6–8层的深秘圣物匣·一等（五星）有机会开出本套装。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/1633/detail"
+  },
+  {
+    "sets": [10005, 10007, 10009],
+    "title": "深境螺旋",
+    "description": "深秘圣物匣·二等、三等有机会开出本套装的四星、三星部件。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/3820/detail"
+  },
+  {
+    "sets": [10010, 10011, 10013],
+    "title": "探索宝箱",
+    "description": "开启部分地图宝箱时有机会获得。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/1644/detail"
+  },
+  {
+    "sets": [10007],
+    "title": "探索宝箱",
+    "description": "世界等级达到1后，开启部分地图宝箱时有机会获得。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/1606/detail"
+  },
+  {
+    "sets": [10005, 10009],
+    "title": "探索宝箱",
+    "description": "世界等级达到2后，开启部分地图宝箱时有机会获得。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/1604/detail"
+  },
+  {
+    "sets": [10010, 10011, 10013],
+    "title": "野外调查",
+    "description": "调查掉落圣遗物的发光点，有机会取得本套装的一星或二星部件。",
+    "source": "https://library.keqingmains.com/evidence/general-mechanics/resources-and-efficiency#overworld-farming-statistics"
+  },
+  {
+    "sets": [10010, 10011, 10013],
+    "title": "须弥风滚草",
+    "description": "碰撞或击碎须弥沙漠中的风滚草，有机会取得本套装的一星或二星部件。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10010, 10011, 10013],
+    "title": "稻妻妖狸",
+    "description": "在稻妻识破妖狸的变化后有机会获得。",
+    "source": "https://baike.mihoyo.com/ys/obc/content/1644/detail"
+  },
+  {
+    "sets": [10010, 10011, 10013],
+    "title": "商店购买",
+    "description": "部分圣遗物商人出售本套装的二星部件，每件2000摩拉，每周刷新。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/ShopGoodsExcelConfigData.json"
+  },
+  {
+    "sets": [10010],
+    "title": "冒险等阶奖励",
+    "description": "冒险等阶达到7、8、9、11时，可在冒险家协会领取相应部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/PlayerLevelExcelConfigData.json"
+  },
+  {
+    "sets": [10001],
+    "title": "冒险等阶奖励",
+    "description": "冒险等阶达到17、19、21、22、23时，可在冒险家协会领取相应部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/PlayerLevelExcelConfigData.json"
+  },
+  {
+    "sets": [10012],
+    "title": "冒险等阶奖励",
+    "description": "冒险等阶达到29、31、32、34、36时，可在冒险家协会领取相应部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/PlayerLevelExcelConfigData.json"
+  },
+  {
+    "sets": [10006],
+    "title": "世界任务·古云有「螭」",
+    "description": "开启任务遗迹中的华丽宝箱，可一次性获得四星死之羽「武人的羽饰」。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15017],
+    "title": "世界任务·千年千岩",
+    "description": "在巨渊之口献上六件供物，可进入藏宝处拾取四星千岩牢固五件套。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15007],
+    "title": "冒险等阶奖励",
+    "description": "冒险等阶达到43、47、48、49、51时，可在冒险家协会领取相应部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/PlayerLevelExcelConfigData.json"
+  },
+  {
+    "sets": [10011],
+    "title": "冒险之证·见闻",
+    "description": "完成第一章、第二章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10013],
+    "title": "冒险之证·见闻",
+    "description": "完成第二章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10001],
+    "title": "冒险之证·见闻",
+    "description": "完成第三章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10012],
+    "title": "冒险之证·见闻",
+    "description": "完成第五章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [14004],
+    "title": "冒险之证·见闻",
+    "description": "完成第六章、第七章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [15001],
+    "title": "冒险之证·见闻",
+    "description": "完成第八章、第九章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10006],
+    "title": "冒险之证·见闻",
+    "description": "完成第四章、第五章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10007],
+    "title": "冒险之证·见闻",
+    "description": "完成第六章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [14001, 15002, 15005, 15006, 15014, 15016, 15025],
+    "title": "冒险之证·备战",
+    "description": "完成第二章、第三章的对应目标，可领取指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/InvestigationTargetConfigData.json"
+  },
+  {
+    "sets": [10008],
+    "title": "秘境首次通关",
+    "description": "首次完成「沙下灵囿」、「颠倒梦想的丛林」、「梵蕈同一」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [15026],
+    "title": "秘境首次通关",
+    "description": "首次完成「蜃气楼的后台」、「终端的一隅」、「晴雨自性」、「灵树之馆」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [10005],
+    "title": "秘境首次通关",
+    "description": "首次完成「探索：失陷的城塞」、「试炼：烈火与雷电」、「探索：风涌的高崖」、「调查：神秘的藏身处」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [10002],
+    "title": "秘境首次通关",
+    "description": "首次完成「寻访·水月侠行记」、「寻访·桃源逗留记」、「寻访·霞蔚征涛记」、「寻访·云蒸奇遇记」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [15019],
+    "title": "秘境首次通关",
+    "description": "首次完成「稽古·御馆绘卷」、「稽古·恶王亭」、「稽古·千扉绘卷」、「稽古·御前府邸」、「稽古·砺伏之巢床」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [15027],
+    "title": "秘境首次通关",
+    "description": "首次完成「渐逝的冥想」、「亡者的叹息」、「甘霖地海」、「静寂的斋所」的相应挑战，可领取本套装的指定部件。",
+    "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/DungeonExcelConfigData.json"
+  },
+  {
+    "sets": [15007],
+    "title": "世界任务·靖世九柱",
+    "description": "完成遗迹战斗后，可在遗迹内领取五星生之花「宗室之花」。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10011],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：神奇的霍普金斯（1星幸运儿之杯）、朝南（1星幸运儿鹰羽）、甘乐（3星幸运儿鹰羽）、曜（3星幸运儿绿花）、达丽娜（3星幸运儿绿花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [14001],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：史蒂文斯（4星破冰踏雪的回音）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10012],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：蒂玛乌斯（2星学士的时钟）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15008],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：维多利亚（4星染血骑士之杯）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10008],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：小千（3星赌徒的胸花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10005],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：醉今朝（2星战狂的翎羽）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10007],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：逢岩（3星教官的胸花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10010],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：若心（1星冒险家之花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10002],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：张顺（3星勇士的壮行）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15020],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：柊千里（4星雷云之笼）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15019],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：麻纪（4星羁缠之花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [10013],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：锦野玲玲（3星游医的方巾）、贾瓦德（3星游医的药壶）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15025],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：阿什克（4星迷宫的游人）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15026],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：哈特姆（4星梦中的铁花）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15032],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：梅琪妮（4星黄金飞鸟的落羽）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  },
+  {
+    "sets": [15031],
+    "title": "对话赠礼",
+    "description": "与下列角色对话可一次性获得对应部件：瑟琳（4星猎人的胸花）、维莱妲（4星杰作的序曲）。",
+    "source": "https://keqingmains.com/misc/artifacts/"
+  }
+]

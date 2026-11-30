@@ -1,0 +1,849 @@
+{
+  "source": "https://github.com/theBowja/genshin-db/tree/8e5badd60b5d894284ccc927a56c9683529d2592/src/data",
+  "retrievedAt": "2026-11-16",
+  "data": {
+    "ChineseSimplified": {
+      "materials": {
+        "fairywormwood": {
+          "id": 101273,
+          "name": "妖精绿艾",
+          "sortRank": 318,
+          "description": "生长在特普洛绿洲的神奇艾草，因为生长时吸收了土地之下的矿物，以至于叶面也覆盖了类似晶矿之物。",
+          "category": "EXCHANGE",
+          "typeText": "至冬区域特产",
+          "sources": [
+            "推荐：特普洛绿洲采集",
+            "尘歌壶种植",
+            "前往采集"
+          ]
+        },
+        "kristallfold": {
+          "id": 101274,
+          "name": "析晶褶伞",
+          "sortRank": 318,
+          "description": "在克什尼克晶矿的矿脉旁生长出来的奇特蘑菇，因其伞盖的形状犹如带有褶皱的晶伞而得名。",
+          "category": "EXCHANGE",
+          "typeText": "至冬区域特产",
+          "sources": [
+            "推荐：新基捷城市区采集",
+            "尘歌壶种植",
+            "前往采集"
+          ]
+        },
+        "shatteredstabilityanchor": {
+          "id": 113093,
+          "name": "破碎的稳定锚",
+          "rarity": 4,
+          "sortRank": 11101,
+          "description": "曾被作为武器挥舞的巨大船锚。\n就像过于悠远的愿望总是会逐渐偏离本心，原本被设计用于在海中探索求生的巨锚，时至今日也只变成了遗忘使命的妖精挥舞在手中的笨重武器。",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "角色培养素材",
+          "sources": [
+            "30级以上浪涛锚定者掉落"
+          ]
+        },
+        "snowbornheartofignorance": {
+          "id": 112160,
+          "name": "雪结无明心",
+          "rarity": 4,
+          "sortRank": 10150,
+          "description": "冰雪凝结的魔物在消散后遗留之物。\n因为某种不知名伟力的影响，似人似兽的冰雪魔物构成身躯的方式与一般的元素魔物不同，其证明就是遗留的力量核心拥有着类似远古生物鳞片向外乖张生长的形状。",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "角色与武器培养素材",
+          "sources": [
+            "60级以上无智的凝冰体掉落",
+            "星尘兑换：兑换后合成",
+            "占位-可合成数量:{0}"
+          ]
+        },
+        "snowbornheartshard": {
+          "id": 112158,
+          "name": "雪结片心",
+          "rarity": 2,
+          "sortRank": 10150,
+          "description": "冰雪凝结的魔物在消散后遗留之物。\n有人认为这种冰雪的魔物也是至冬妖精的一种，可是这遗留之物与妖精体表的晶体可以说是截然不同…",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "角色与武器培养素材",
+          "sources": [
+            "无智的凝冰体掉落",
+            "星尘兑换"
+          ]
+        },
+        "snowbornmirrorheart": {
+          "id": 112159,
+          "name": "雪结镜心",
+          "rarity": 3,
+          "sortRank": 10150,
+          "description": "冰雪凝结的魔物在消散后遗留之物。\n不知为何，该生物明显没有能够沟通的智慧，却对固有的对象保留了极强的攻击性。就仿佛仇恨被刻写在了其形成时的血脉之中。",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "角色与武器培养素材",
+          "sources": [
+            "40级以上无智的凝冰体掉落",
+            "星尘兑换",
+            "占位-可合成数量:{0}"
+          ]
+        },
+        "lanternberry": {
+          "id": 101285,
+          "name": "笼酸浆",
+          "sortRank": 321,
+          "description": "外形像是一盏灯笼的奇妙果实，剥去壳后，其内的酸浆果实能够增加酿造的饮品的风味。",
+          "category": "EXCHANGE",
+          "typeText": "食材",
+          "sources": [
+            "推荐：特普洛绿洲采集"
+          ]
+        },
+        "remnantincenseguidenovokitezhgrad": {
+          "id": 121740,
+          "name": "新基捷城的残香之引",
+          "rarity": 4,
+          "sortRank": 410007,
+          "description": "集齐三支新基捷城的残香之引后，可开启新基捷城的影域遗物宝库。\n据说从前探索影域的小队，偶尔会遇见探索到的宝物无法从影域中取出的情况，便会在该影域处留下特定的「嗅迹」，唯有通过完整的香引，才可寻找到那些影域遗物所在的位置。",
+          "category": "CONSUME",
+          "typeText": "冒险道具",
+          "sources": [
+            "新基捷城探索奖励"
+          ]
+        },
+        "remnantincenseguideteplooasis": {
+          "id": 121739,
+          "name": "特普洛绿洲的残香之引",
+          "rarity": 4,
+          "sortRank": 410007,
+          "description": "集齐三支特普洛绿洲的残香之引后，可开启特普洛绿洲的影域遗物宝库。\n据说从前探索影域的小队，偶尔会遇见探索到的宝物无法从影域中取出的情况，便会在该影域处留下特定的「嗅迹」，唯有通过完整的香引，才可寻找到那些影域遗物所在的位置。",
+          "category": "CONSUME",
+          "typeText": "冒险道具",
+          "sources": [
+            "特普洛绿洲探索奖励"
+          ]
+        },
+        "stardusttrailfierygleamsigil": {
+          "id": 121738,
+          "name": "锋曳星迹·炽芒空印",
+          "rarity": 4,
+          "sortRank": 260103,
+          "description": "奇妙的印记，可使影域中自身战斗装束的披风得到表现上的显著强化，已发挥效用……\n\n「流星的尾迹与枪弹的轨迹，或许有着几分相似之处。」",
+          "category": "CONSUME",
+          "typeText": "贵重物品",
+          "sources": []
+        }
+      },
+      "enemies": {
+        "iceboundreflection": {
+          "id": 20090101,
+          "monsterId": 20090101,
+          "name": "冰结镜映体",
+          "specialNames": [
+            "无神智的游荡者"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "ELITE",
+          "categoryType": "CODEX_SUBTYPE_ELEMENTAL",
+          "categoryText": "元素生命",
+          "description": "于特殊的冰雪中生长而出的奇特魔物。\n自相当久远的过去，某种残存于至冬的伟大力量令风雪之中生长出此等魔物，只是不知为何，本应随着身躯成长一同诞生的意志却并未自冰雪的身躯深处浮现。或许是因为令其生命能够诞生的意志已死去太久所致吧。",
+          "investigation": {
+            "investigationId": 105,
+            "name": "无智的凝冰体",
+            "categoryType": "Elite",
+            "categoryText": "精英",
+            "description": "于特殊的冰雪中生长而出的奇特魔物。\\n其冰雪构成的身躯拥有强大的力量，但并没有能够统御身躯之中力量的清晰神智。"
+          },
+          "rewardPreview": [
+            {
+              "id": 202,
+              "name": "摩拉"
+            },
+            {
+              "id": 112160,
+              "name": "雪结无明心",
+              "count": 0.35
+            },
+            {
+              "id": 112159,
+              "name": "雪结镜心",
+              "count": 1.4
+            },
+            {
+              "id": 112158,
+              "name": "雪结片心",
+              "count": 5.252
+            },
+            {
+              "id": 400023,
+              "name": "战狂",
+              "rarity": 4
+            },
+            {
+              "id": 400033,
+              "name": "教官",
+              "rarity": 4
+            },
+            {
+              "id": 400043,
+              "name": "流放者",
+              "rarity": 4
+            },
+            {
+              "id": 400022,
+              "name": "战狂",
+              "rarity": 3
+            },
+            {
+              "id": 400032,
+              "name": "教官",
+              "rarity": 3
+            },
+            {
+              "id": 400042,
+              "name": "流放者",
+              "rarity": 3
+            },
+            {
+              "id": 400062,
+              "name": "游医",
+              "rarity": 3
+            }
+          ]
+        },
+        "wavebinder": {
+          "id": 25134601,
+          "monsterId": 25134601,
+          "name": "浪涛锚定者",
+          "specialNames": [
+            "于风浪中贪婪索求"
+          ],
+          "monsterType": "MONSTER_BOSS",
+          "enemyType": "BOSS",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "异种魔兽",
+          "description": "为实现远古文明在水中自由探索的伟愿，因而诞生的力大无匹的兽怪。\n为了在水中亦能行动自如，所拥有的是足以承担深海重压的躯体和足以对抗无形暗流的力量。\n据说在最初，拥有这种血脉的兽怪身躯过于庞大而很难存活。血脉被稀释的如今，这类兽怪终于能在陆上行动，不过也失去了能够长久在水中潜行的能力。",
+          "investigation": {
+            "investigationId": 104,
+            "name": "浪涛锚定者",
+            "categoryType": "Boss",
+            "categoryText": "首领",
+            "description": "为实现远古文明在水中自由探索的伟愿，因而诞生的力大无匹的兽怪。\\n血脉被稀释的如今，这类兽怪终于能在陆上行动，不过也失去了能够长久在水中潜行的能力。"
+          },
+          "rewardPreview": [
+            {
+              "id": 102,
+              "name": "冒险阅历",
+              "count": 200
+            },
+            {
+              "id": 202,
+              "name": "摩拉"
+            },
+            {
+              "id": 105,
+              "name": "好感经验"
+            },
+            {
+              "id": 113093,
+              "name": "破碎的稳定锚",
+              "count": 2.556
+            },
+            {
+              "id": 104124,
+              "name": "涤净青金"
+            },
+            {
+              "id": 104123,
+              "name": "涤净青金块"
+            },
+            {
+              "id": 104122,
+              "name": "涤净青金断片"
+            },
+            {
+              "id": 104121,
+              "name": "涤净青金碎屑"
+            },
+            {
+              "id": 400089,
+              "name": "角斗士的终幕礼",
+              "rarity": 5
+            },
+            {
+              "id": 400099,
+              "name": "流浪大地的乐团",
+              "rarity": 5
+            },
+            {
+              "id": 400088,
+              "name": "角斗士的终幕礼",
+              "rarity": 4
+            },
+            {
+              "id": 400098,
+              "name": "流浪大地的乐团",
+              "rarity": 4
+            },
+            {
+              "id": 400023,
+              "name": "战狂",
+              "rarity": 4
+            },
+            {
+              "id": 400043,
+              "name": "流放者",
+              "rarity": 4
+            },
+            {
+              "id": 400133,
+              "name": "祭水之人",
+              "rarity": 4
+            },
+            {
+              "id": 400022,
+              "name": "战狂",
+              "rarity": 3
+            },
+            {
+              "id": 400042,
+              "name": "流放者",
+              "rarity": 3
+            },
+            {
+              "id": 400132,
+              "name": "祭水之人",
+              "rarity": 3
+            },
+            {
+              "id": 400047,
+              "name": "冒险家",
+              "rarity": 3
+            }
+          ]
+        }
+      }
+    },
+    "English": {
+      "materials": {
+        "fairywormwood": {
+          "id": 101273,
+          "name": "Fairy Wormwood",
+          "sortRank": 318,
+          "description": "A curious variety of wormwood that grows in Teplo Oasis. As it takes root, the plant draws minerals from deep beneath the earth, causing crystal-like deposits to form across its leaves.",
+          "category": "EXCHANGE",
+          "typeText": "Local Specialty (Snezhnaya)",
+          "sources": [
+            "Recommendation: Found in Teplo Oasis",
+            "Grown in the Serenitea Pot",
+            "Go to collect"
+          ]
+        },
+        "kristallfold": {
+          "id": 101274,
+          "name": "Kristallfold",
+          "sortRank": 318,
+          "description": "A peculiar mushroom that grows along the veins of the Kresnik Kristall, named for its ridged cap, which resembles a pleated parasol carved from crystal.",
+          "category": "EXCHANGE",
+          "typeText": "Local Specialty (Snezhnaya)",
+          "sources": [
+            "Recommendation: Found in Downtown Novokitezhgrad",
+            "Grown in the Serenitea Pot",
+            "Go to collect"
+          ]
+        },
+        "shatteredstabilityanchor": {
+          "id": 113093,
+          "name": "Shattered Stability Anchor",
+          "rarity": 4,
+          "sortRank": 11101,
+          "description": "A massive anchor once wielded as a weapon.\nJust as wishes carried too far may slowly drift from the purpose that first set them in motion, this great anchor was originally built to help explorers survive the open sea. Now, it is little more than a ponderous weapon in the hands of a fae that has long forgotten what it was meant to do.",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "Character Level-Up Material",
+          "sources": [
+            "Dropped by Lv. 30+ Wavebinders"
+          ]
+        },
+        "snowbornheartofignorance": {
+          "id": 112160,
+          "name": "Snowborn Heart of Ignorance",
+          "rarity": 4,
+          "sortRank": 10150,
+          "description": "A remnant left behind when a monster formed from ice and snow fades away.\nUnder the influence of some unknown, overwhelming power, these monsters, at once humanoid and beastlike, take form in a way unlike ordinary elemental beings. The proof lies in the power core they leave behind, its jagged growths jutting outward like the unruly scales of some primeval creature.",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "Character and Weapon Enhancement Material",
+          "sources": [
+            "Dropped by Lv. 60+ Mindless Iceborns",
+            "Stardust Exchange: Craft after exchanging",
+            "Placeholder - Craftable Amount: {0}"
+          ]
+        },
+        "snowbornheartshard": {
+          "id": 112158,
+          "name": "Snowborn Heartshard",
+          "rarity": 2,
+          "sortRank": 10150,
+          "description": "A remnant left behind when a monster formed from ice and snow fades away.\nSome believe these wintry monsters to be a kind of Snezhnayan fae, yet what they leave behind bears almost no resemblance to the crystals that grow upon a fae's body...",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "Character and Weapon Enhancement Material",
+          "sources": [
+            "Dropped by Mindless Iceborns",
+            "Stardust Exchange"
+          ]
+        },
+        "snowbornmirrorheart": {
+          "id": 112159,
+          "name": "Snowborn Mirrorheart",
+          "rarity": 3,
+          "sortRank": 10150,
+          "description": "A remnant left behind when a monster formed from ice and snow fades away.\nFor reasons unknown, the creature possesses no intelligence with which to communicate, yet bears a fierce hostility toward certain targets. It is as though that hatred was etched into its very being the moment it took form.",
+          "category": "AVATAR_MATERIAL",
+          "typeText": "Character and Weapon Enhancement Material",
+          "sources": [
+            "Dropped by Lv. 40+ Mindless Iceborns",
+            "Stardust Exchange",
+            "Placeholder - Craftable Amount: {0}"
+          ]
+        },
+        "lanternberry": {
+          "id": 101285,
+          "name": "Lanternberry",
+          "sortRank": 321,
+          "description": "A curious fruit shaped like a tiny lantern. Beneath its husk lies a tart berry that can lend brewed drinks a distinctive flavor.",
+          "category": "EXCHANGE",
+          "typeText": "Cooking Ingredient",
+          "sources": [
+            "Recommendation: Found in Teplo Oasis"
+          ]
+        },
+        "remnantincenseguidenovokitezhgrad": {
+          "id": 121740,
+          "name": "Remnant Incense Guide - Novokitezhgrad",
+          "rarity": 4,
+          "sortRank": 410007,
+          "description": "Gathering three pieces of the Remnant Incense Guide - Novokitezhgrad allows you to unseal the vault of Shadow Realm at Novokitezhgrad.\nLegend has it that early squads exploring the Shadow Realm would occasionally find themselves unable to retrieve the treasures they discovered. In such cases, they would leave a specific \"scent trail\" behind. Only by piecing together the incense trail can one track down the locations of these long-lost relics.",
+          "category": "CONSUME",
+          "typeText": "Adventure Item",
+          "sources": [
+            "Novokitezhgrad Exploration Reward"
+          ]
+        },
+        "remnantincenseguideteplooasis": {
+          "id": 121739,
+          "name": "Remnant Incense Guide - Teplo Oasis",
+          "rarity": 4,
+          "sortRank": 410007,
+          "description": "Gathering three pieces of the Remnant Incense Guide - Teplo Oasis allows you to unseal the vault of Shadow Realm at Teplo Oasis.\nLegend has it that early squads exploring the Shadow Realm would occasionally find themselves unable to retrieve the treasures they discovered. In such cases, they would leave a specific \"scent trail\" behind. Only by piecing together the incense trail can one track down the locations of these long-lost relics.",
+          "category": "CONSUME",
+          "typeText": "Adventure Item",
+          "sources": [
+            "Teplo Oasis Exploration Reward"
+          ]
+        },
+        "stardusttrailfierygleamsigil": {
+          "id": 121738,
+          "name": "Stardust Trail: Fiery Gleam Sigil",
+          "rarity": 4,
+          "sortRank": 260103,
+          "description": "A wondrous sigil that significantly enhances the appearance of your combat outfit's cape within the Shadow Realm. It is already in effect...\n\n\"A meteor's wake and a bullet's path... perhaps they aren't so different after all.\"",
+          "category": "CONSUME",
+          "typeText": "Very Special Item",
+          "sources": []
+        }
+      },
+      "enemies": {
+        "iceboundreflection": {
+          "id": 20090101,
+          "monsterId": 20090101,
+          "name": "Icebound Reflection",
+          "specialNames": [
+            "Witless Wanderer"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "ELITE",
+          "categoryType": "CODEX_SUBTYPE_ELEMENTAL",
+          "categoryText": "Elemental Lifeforms",
+          "description": "A strange monster born from a peculiar kind of ice and snow.\nSince ages long past, some remnant of a great power lingering in Snezhnaya has caused creatures such as this to grow amid the wind and snow. Yet for reasons unknown, the will that should have arisen alongside the growth of its body has never stirred from the depths of its frozen form. Perhaps the will that once allowed its life to come into being has simply been dead for far too long.",
+          "investigation": {
+            "investigationId": 105,
+            "name": "Mindless Iceborn",
+            "categoryType": "Elite",
+            "categoryText": "Elite Enemies",
+            "description": "A strange monster born from a peculiar kind of ice and snow.\\nIts frozen form holds immense power, yet no clear will has awakened within it to command that strength."
+          },
+          "rewardPreview": [
+            {
+              "id": 202,
+              "name": "Mora"
+            },
+            {
+              "id": 112160,
+              "name": "Snowborn Heart of Ignorance",
+              "count": 0.35
+            },
+            {
+              "id": 112159,
+              "name": "Snowborn Mirrorheart",
+              "count": 1.4
+            },
+            {
+              "id": 112158,
+              "name": "Snowborn Heartshard",
+              "count": 5.252
+            },
+            {
+              "id": 400023,
+              "name": "Berserker",
+              "rarity": 4
+            },
+            {
+              "id": 400033,
+              "name": "Instructor",
+              "rarity": 4
+            },
+            {
+              "id": 400043,
+              "name": "The Exile",
+              "rarity": 4
+            },
+            {
+              "id": 400022,
+              "name": "Berserker",
+              "rarity": 3
+            },
+            {
+              "id": 400032,
+              "name": "Instructor",
+              "rarity": 3
+            },
+            {
+              "id": 400042,
+              "name": "The Exile",
+              "rarity": 3
+            },
+            {
+              "id": 400062,
+              "name": "Traveling Doctor",
+              "rarity": 3
+            }
+          ]
+        },
+        "wavebinder": {
+          "id": 25134601,
+          "monsterId": 25134601,
+          "name": "Wavebinder",
+          "specialNames": [
+            "Greed Amidst the Tempest"
+          ],
+          "monsterType": "MONSTER_BOSS",
+          "enemyType": "BOSS",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "Mystical Beasts",
+          "description": "A Volkodlak of peerless strength, brought into being to fulfill an ancient civilization's grand ambition of exploring the waters unhindered.\nTo move freely beneath the waves, it was endowed with a body capable of withstanding the crushing pressure of the deep sea, as well as the strength to contend with unseen undercurrents.\nIt is said that, in the beginning, Volkodlak of this bloodline grew so enormous that they struggled simply to survive. Now that their bloodline has been diluted, such creatures are finally able to move about on land — though they have, in turn, lost the ability to remain submerged for long periods of time.",
+          "investigation": {
+            "investigationId": 104,
+            "name": "Wavebinder",
+            "categoryType": "Boss",
+            "categoryText": "Boss Enemies",
+            "description": "A Volkodlak of peerless strength, brought into being to fulfill an ancient civilization's grand ambition of exploring the waters unhindered.\\nNow that their bloodline has been diluted, such creatures are finally able to move about on land — though they have, in turn, lost the ability to remain submerged for long periods of time."
+          },
+          "rewardPreview": [
+            {
+              "id": 102,
+              "name": "Adventure EXP",
+              "count": 200
+            },
+            {
+              "id": 202,
+              "name": "Mora"
+            },
+            {
+              "id": 105,
+              "name": "Companionship EXP"
+            },
+            {
+              "id": 113093,
+              "name": "Shattered Stability Anchor",
+              "count": 2.556
+            },
+            {
+              "id": 104124,
+              "name": "Varunada Lazurite Gemstone"
+            },
+            {
+              "id": 104123,
+              "name": "Varunada Lazurite Chunk"
+            },
+            {
+              "id": 104122,
+              "name": "Varunada Lazurite Fragment"
+            },
+            {
+              "id": 104121,
+              "name": "Varunada Lazurite Sliver"
+            },
+            {
+              "id": 400089,
+              "name": "Gladiator's Finale",
+              "rarity": 5
+            },
+            {
+              "id": 400099,
+              "name": "Wanderer's Troupe",
+              "rarity": 5
+            },
+            {
+              "id": 400088,
+              "name": "Gladiator's Finale",
+              "rarity": 4
+            },
+            {
+              "id": 400098,
+              "name": "Wanderer's Troupe",
+              "rarity": 4
+            },
+            {
+              "id": 400023,
+              "name": "Berserker",
+              "rarity": 4
+            },
+            {
+              "id": 400043,
+              "name": "The Exile",
+              "rarity": 4
+            },
+            {
+              "id": 400133,
+              "name": "Prayers for Destiny",
+              "rarity": 4
+            },
+            {
+              "id": 400022,
+              "name": "Berserker",
+              "rarity": 3
+            },
+            {
+              "id": 400042,
+              "name": "The Exile",
+              "rarity": 3
+            },
+            {
+              "id": 400132,
+              "name": "Prayers for Destiny",
+              "rarity": 3
+            },
+            {
+              "id": 400047,
+              "name": "Adventurer",
+              "rarity": 3
+            }
+          ]
+        }
+      }
+    }
+  },
+  "image": {
+    "materials": {
+      "fairywormwood": {
+        "filename_icon": "UI_ItemIcon_101273"
+      },
+      "kristallfold": {
+        "filename_icon": "UI_ItemIcon_101274"
+      },
+      "shatteredstabilityanchor": {
+        "filename_icon": "UI_ItemIcon_113093"
+      },
+      "snowbornheartofignorance": {
+        "filename_icon": "UI_ItemIcon_112160"
+      },
+      "snowbornheartshard": {
+        "filename_icon": "UI_ItemIcon_112158"
+      },
+      "snowbornmirrorheart": {
+        "filename_icon": "UI_ItemIcon_112159"
+      },
+      "lanternberry": {
+        "filename_icon": "UI_ItemIcon_101285"
+      },
+      "remnantincenseguidenovokitezhgrad": {
+        "filename_icon": "UI_ItemIcon_121740"
+      },
+      "remnantincenseguideteplooasis": {
+        "filename_icon": "UI_ItemIcon_121739"
+      },
+      "stardusttrailfierygleamsigil": {
+        "filename_icon": "UI_ItemIcon_121737"
+      }
+    },
+    "enemies": {
+      "iceboundreflection": {
+        "filename_icon": "UI_MonsterIcon_Crystalian_01",
+        "filename_investigationIcon": "UI_MonsterIcon_Crystalian_01"
+      },
+      "wavebinder": {
+        "filename_icon": "UI_MonsterIcon_Volkodlak_Whale",
+        "filename_investigationIcon": "UI_MonsterIcon_Volkodlak_Whale"
+      }
+    }
+  },
+  "index": {
+    "ChineseSimplified": {
+      "materials": {
+        "namemap": {
+          "fairywormwood": "妖精绿艾",
+          "kristallfold": "析晶褶伞",
+          "shatteredstabilityanchor": "破碎的稳定锚",
+          "snowbornheartofignorance": "雪结无明心",
+          "snowbornheartshard": "雪结片心",
+          "snowbornmirrorheart": "雪结镜心",
+          "lanternberry": "笼酸浆",
+          "remnantincenseguidenovokitezhgrad": "新基捷城的残香之引",
+          "remnantincenseguideteplooasis": "特普洛绿洲的残香之引",
+          "stardusttrailfierygleamsigil": "锋曳星迹·炽芒空印"
+        },
+        "names": {
+          "妖精绿艾": "fairywormwood",
+          "析晶褶伞": "kristallfold",
+          "破碎的稳定锚": "shatteredstabilityanchor",
+          "雪结无明心": "snowbornheartofignorance",
+          "雪结片心": "snowbornheartshard",
+          "雪结镜心": "snowbornmirrorheart",
+          "笼酸浆": "lanternberry",
+          "新基捷城的残香之引": "remnantincenseguidenovokitezhgrad",
+          "特普洛绿洲的残香之引": "remnantincenseguideteplooasis",
+          "锋曳星迹·炽芒空印": "stardusttrailfierygleamsigil"
+        },
+        "aliases": {
+          "101273": "fairywormwood",
+          "101274": "kristallfold",
+          "113093": "shatteredstabilityanchor",
+          "112160": "snowbornheartofignorance",
+          "112158": "snowbornheartshard",
+          "112159": "snowbornmirrorheart",
+          "101285": "lanternberry",
+          "121740": "remnantincenseguidenovokitezhgrad",
+          "121739": "remnantincenseguideteplooasis",
+          "121738": "stardusttrailfierygleamsigil"
+        }
+      },
+      "enemies": {
+        "namemap": {
+          "iceboundreflection": "冰结镜映体",
+          "wavebinder": "浪涛锚定者"
+        },
+        "names": {
+          "冰结镜映体": "iceboundreflection",
+          "浪涛锚定者": "wavebinder"
+        },
+        "aliases": {
+          "20090101": "iceboundreflection",
+          "25134601": "wavebinder"
+        }
+      }
+    },
+    "English": {
+      "materials": {
+        "namemap": {
+          "fairywormwood": "Fairy Wormwood",
+          "kristallfold": "Kristallfold",
+          "shatteredstabilityanchor": "Shattered Stability Anchor",
+          "snowbornheartofignorance": "Snowborn Heart of Ignorance",
+          "snowbornheartshard": "Snowborn Heartshard",
+          "snowbornmirrorheart": "Snowborn Mirrorheart",
+          "lanternberry": "Lanternberry",
+          "remnantincenseguidenovokitezhgrad": "Remnant Incense Guide - Novokitezhgrad",
+          "remnantincenseguideteplooasis": "Remnant Incense Guide - Teplo Oasis",
+          "stardusttrailfierygleamsigil": "Stardust Trail: Fiery Gleam Sigil"
+        },
+        "names": {
+          "Fairy Wormwood": "fairywormwood",
+          "Kristallfold": "kristallfold",
+          "Shattered Stability Anchor": "shatteredstabilityanchor",
+          "Snowborn Heart of Ignorance": "snowbornheartofignorance",
+          "Snowborn Heartshard": "snowbornheartshard",
+          "Snowborn Mirrorheart": "snowbornmirrorheart",
+          "Lanternberry": "lanternberry",
+          "Remnant Incense Guide - Novokitezhgrad": "remnantincenseguidenovokitezhgrad",
+          "Remnant Incense Guide - Teplo Oasis": "remnantincenseguideteplooasis",
+          "Stardust Trail: Fiery Gleam Sigil": "stardusttrailfierygleamsigil"
+        },
+        "aliases": {
+          "101273": "fairywormwood",
+          "101274": "kristallfold",
+          "113093": "shatteredstabilityanchor",
+          "112160": "snowbornheartofignorance",
+          "112158": "snowbornheartshard",
+          "112159": "snowbornmirrorheart",
+          "101285": "lanternberry",
+          "121740": "remnantincenseguidenovokitezhgrad",
+          "121739": "remnantincenseguideteplooasis",
+          "121738": "stardusttrailfierygleamsigil"
+        }
+      },
+      "enemies": {
+        "namemap": {
+          "iceboundreflection": "Icebound Reflection",
+          "wavebinder": "Wavebinder"
+        },
+        "names": {
+          "Icebound Reflection": "iceboundreflection",
+          "Wavebinder": "wavebinder"
+        },
+        "aliases": {
+          "20090101": "iceboundreflection",
+          "25134601": "wavebinder"
+        }
+      }
+    }
+  },
+  "stats": {
+    "enemies": {
+      "iceboundreflection": {
+        "resistance": {
+          "physical": 0.1,
+          "pyro": 0.1,
+          "dendro": 0.1,
+          "hydro": 0.1,
+          "geo": 0.1,
+          "anemo": 0.1,
+          "cryo": 0.3,
+          "electro": 0.1
+        },
+        "base": {
+          "hp": 122.256,
+          "attack": 62.8,
+          "defense": 500
+        },
+        "curve": {
+          "hp": "GROW_CURVE_HP_2",
+          "attack": "GROW_CURVE_ATTACK_2",
+          "defense": "GROW_CURVE_DEFENSE"
+        }
+      },
+      "wavebinder": {
+        "resistance": {
+          "physical": 0.1,
+          "pyro": 0.1,
+          "dendro": 0.1,
+          "hydro": 0.7,
+          "geo": 0.1,
+          "anemo": 0.1,
+          "cryo": 0.1,
+          "electro": -0.1
+        },
+        "base": {
+          "hp": 393.936,
+          "attack": 100.48,
+          "defense": 500
+        },
+        "curve": {
+          "hp": "GROW_CURVE_HP_2",
+          "attack": "GROW_CURVE_ATTACK_2",
+          "defense": "GROW_CURVE_DEFENSE"
+        }
+      }
+    }
+  },
+  "version": {
+    "enemies": {
+      "iceboundreflection": "7.2",
+      "wavebinder": "7.2"
+    }
+  },
+  "additionalMaterialsRetrievedAt": "2026-11-25"
+}

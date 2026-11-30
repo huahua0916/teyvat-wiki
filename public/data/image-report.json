@@ -1,0 +1,57 @@
+{
+  "total": 3357,
+  "cached": 3355,
+  "downloaded": 0,
+  "missing": [
+    {
+      "key": "asset:UI_ItemIcon_2020",
+      "name": "采集用-燃素能量球",
+      "sources": [
+        "https://enka.network/ui/UI_ItemIcon_2020.png",
+        "https://gi.yatta.moe/assets/UI/UI_ItemIcon_2020.png",
+        "https://static.nanoka.cc/assets/gi/UI_ItemIcon_2020.webp"
+      ]
+    },
+    {
+      "key": "asset:UI_ItemIcon_107024",
+      "name": "礼券秘盒",
+      "sources": [
+        "https://enka.network/ui/UI_ItemIcon_107024.png",
+        "https://gi.yatta.moe/assets/UI/UI_ItemIcon_107024.png",
+        "https://static.nanoka.cc/assets/gi/UI_ItemIcon_107024.webp"
+      ]
+    }
+  ],
+  "withoutSourceIcon": [
+    {
+      "name": "茜特菈莉",
+      "slot": "combatju",
+      "title": "茜特菈莉特殊跳跃"
+    },
+    {
+      "name": "薇斯纳",
+      "slot": "combatsp",
+      "title": "薇斯纳闪避"
+    },
+    {
+      "name": "薇斯纳",
+      "slot": "combatju",
+      "title": "薇斯纳跳跃"
+    },
+    {
+      "name": "诸界纪游",
+      "slot": "icon",
+      "title": "来源未提供素材图标"
+    },
+    {
+      "name": "欢声飞羽",
+      "slot": "icon",
+      "title": "来源未提供素材图标"
+    },
+    {
+      "name": "技艺团块",
+      "slot": "icon",
+      "title": "来源未提供素材图标"
+    }
+  ]
+}

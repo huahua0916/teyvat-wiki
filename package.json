@@ -1,0 +1,55 @@
+{
+  "name": "teyvat-wiki",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1 --port 3100",
+    "data:sync": "node scripts/sync-data.mjs && node scripts/sync-resources.mjs && node scripts/enrich-archives.mjs && node scripts/export-calculator.mjs && node scripts/export-my-artifact-catalog.mjs",
+    "data:check": "node scripts/check-data.mjs",
+    "generate": "nuxt generate",
+    "build": "nuxt build",
+    "preview": "node --env-file-if-exists=.env scripts/preview-server.mjs",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare",
+    "images:home": "node scripts/cache-home-art.mjs",
+    "images:cache": "node scripts/cache-images.mjs",
+    "calculator:data": "node scripts/export-calculator.mjs",
+    "test:calculator": "node --experimental-strip-types --test tests/calculator.test.ts",
+    "test:ui": "node --experimental-strip-types --test tests/scaling-numbers.test.ts tests/damage-elements.test.ts",
+    "images:check": "node scripts/check-images.mjs",
+    "test:progression": "node --experimental-strip-types --test tests/progression.test.ts tests/growth-materials.test.ts",
+    "resources:sync": "node scripts/sync-resources.mjs",
+    "map:sync": "node scripts/sync-map.mjs",
+    "resources:check": "node scripts/check-resources.mjs",
+    "test:material-families": "node --test tests/material-families.test.mjs",
+    "test:catalog": "node --experimental-strip-types --test tests/catalog-sort.test.ts",
+    "test:map-locations": "node --test tests/map-locations.test.mjs",
+    "test:descriptions": "node --experimental-strip-types --test tests/description-text.test.ts tests/description-source.test.mjs",
+    "data:enrich": "node scripts/enrich-archives.mjs",
+    "test:archives": "node --experimental-strip-types --test tests/archive-enrichment.test.ts tests/weapon-archive.test.mjs tests/gathering-materials.test.mjs tests/page-history.test.ts tests/page-scroll.test.ts",
+    "auth:setup": "node scripts/setup-auth.mjs",
+    "auth:migrate": "node --env-file-if-exists=.env scripts/migrate-auth.ts",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "test:auth": "node --test tests/auth.test.ts tests/account-form.test.ts",
+    "preview:static": "node scripts/preview.mjs",
+    "test:my-artifacts": "node --test tests/my-artifacts.test.ts",
+    "test:my-characters": "node --test tests/my-characters.test.ts"
+  },
+  "dependencies": {
+    "better-auth": "1.7.7",
+    "nuxt": "4.6.1",
+    "pg": "8.23.1",
+    "vue": "^3.5.0",
+    "vue-router": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "genshin-db": "5.2.15",
+    "happy-dom": "21.0.1",
+    "typescript": "^5.9.0",
+    "vue-tsc": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

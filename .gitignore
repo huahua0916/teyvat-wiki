@@ -1,0 +1,12 @@
+node_modules/
+.nuxt/
+.output/
+/dist
+.env
+.DS_Store
+work/
+
+# Account secrets and persistent database
+.env.*
+!.env.example
+.data/

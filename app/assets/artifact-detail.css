@@ -1,0 +1,118 @@
+/* Artifact sets prioritize the bonus text; pieces are a compact reference strip. */
+.site-shell .artifact-detail .detail-content .detail-hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.site-shell .artifact-detail .detail-art {
+  float: none;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  min-height: 0;
+  margin: 0;
+  background: #eeeade;
+  border-radius: 12px;
+}
+.site-shell .artifact-detail .detail-art > img { width: 76px; height: 76px; }
+.artifact-detail .detail-ring,
+.artifact-detail .detail-stars,
+.artifact-detail .detail-intro .eyebrow { display: none; }
+.site-shell .artifact-detail .detail-intro { padding: 0; min-width: 0; }
+.site-shell .artifact-detail .detail-intro h1 { font-size: 30px; letter-spacing: 1px; line-height: 1.4; }
+.site-shell .artifact-detail .info-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+.site-shell .artifact-detail .info-grid > div { display: flex; gap: 6px; align-items: baseline; }
+.site-shell .artifact-detail .info-grid dt,
+.site-shell .artifact-detail .info-grid dd { margin: 0; font-size: 12px; }
+.site-shell .artifact-detail .detail-section { margin: 22px 0; }
+.site-shell .artifact-detail .section-heading { margin-bottom: 12px; }
+.site-shell .artifact-detail .section-heading h2 { font-size: 20px; }
+.artifact-effect-list { padding: 4px 22px; border: 1px solid #dce4d4; border-radius: 10px; background: #f1f5ec; }
+.artifact-effect-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 20px 0; }
+.artifact-effect-row + .artifact-effect-row { border-top: 1px solid #dce4d4; }
+.artifact-effect-row h3 { font-size: 14px; font-weight: 600; color: #41644f; }
+.artifact-effect-row p { margin: 0; font-size: 15px; line-height: 1.9; color: #36453b; white-space: pre-line; overflow-wrap: anywhere; }
+.artifact-pieces-title { display: flex; align-items: baseline; gap: 8px; }
+.artifact-pieces-title span, .artifact-piece-slot { color: #68765f; font-size: 12px; }
+.artifact-piece-list {
+  --piece-art: 56px;
+  --piece-gap: 12px;
+  --piece-inset: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--line);
+}
+.artifact-piece-list li + li { border-top: 1px solid var(--line); }
+.artifact-piece-list li {
+  display: grid;
+  grid-template-columns: var(--piece-art) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--piece-gap);
+  padding: 8px var(--piece-inset);
+}
+.artifact-piece-art { display: grid; justify-items: center; gap: 2px; margin: 0; text-align: center; }
+.artifact-piece-art img, .artifact-piece-art .image-placeholder {
+  width: var(--piece-art);
+  height: var(--piece-art);
+  object-fit: contain;
+  font-size: 18px;
+}
+.artifact-piece-name { color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; overflow-wrap: anywhere; }
+.artifact-piece-list p {
+  margin: 3px 0 0;
+  color: #566653;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .site-shell .artifact-detail .detail-content .detail-hero { display: flex; gap: 12px; padding: 2px 0 12px; }
+  .site-shell .artifact-detail .detail-art { flex-basis: 60px; width: 60px; height: 60px; border-radius: 8px; }
+  .site-shell .artifact-detail .detail-art > img { width: 54px; height: 54px; }
+  .site-shell .artifact-detail .detail-intro h1 { font-size: 23px; }
+  .site-shell .artifact-detail .info-grid { gap: 2px 10px; margin-top: 4px; }
+  .site-shell .artifact-detail .info-grid dt,
+  .site-shell .artifact-detail .info-grid dd { font-size: 10px; }
+  .site-shell .artifact-detail .detail-section { margin: 16px 0; }
+  .site-shell .artifact-detail .section-heading { margin-bottom: 8px; }
+  .site-shell .artifact-detail .section-heading h2 { font-size: 19px; }
+  .artifact-effect-list { padding: 0 12px; border-radius: 8px; }
+  .artifact-effect-row { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; padding: 13px 0; }
+  .artifact-effect-row h3 { font-size: 12px; }
+  .artifact-effect-row p { font-size: 13px; line-height: 1.85; }
+  .artifact-piece-list { --piece-art: 52px; --piece-gap: 8px; --piece-inset: 6px; }
+}
+
+/* Archive cards use uniform type sizes and exactly two text lines. */
+.catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy { container-type: inline-size; padding: 9px 10px; min-height: 0; }
+.catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy h3 {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-line-clamp: unset; letter-spacing: 0;
+  font-size: min(14px, calc(100cqi / 7.2));
+  line-height: 20px; height: 20px; min-height: 0; margin: 0;
+}
+.catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy p {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-line-clamp: unset; font-size: min(10px, calc(100cqi / 8.4)); line-height: 15px;
+  height: 15px; min-height: 0; margin: 2px 0 0;
+}
+.catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy p span { display: none; }
+@media (max-width: 760px) {
+  .artifact-catalog .filter-row:has(.filter-label) { grid-template-columns: max-content minmax(0, 1fr); align-items: center; }
+  .artifact-catalog .filter-row .filter-label { width: auto; padding: 0; white-space: nowrap; line-height: 32px; }
+  .catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy { padding: 5px; }
+  .catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy h3 { font-size: min(11px, calc(100cqi / 7.2)); line-height: 16px; height: 16px; }
+  .catalog-page .entry-card:is(.characters, .weapons, .artifacts) .card-copy p { font-size: min(9.5px, calc(100cqi / 8.4)); line-height: 14px; height: 14px; }
+}

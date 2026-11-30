@@ -1,0 +1,2410 @@
+[
+  {
+    "id": "10001",
+    "catalogId": 10001,
+    "name": "行者之心",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "故人之心",
+        "image": "/images/entries/artifacts-10001.png"
+      },
+      {
+        "name": "归乡之羽",
+        "image": "/images/assets/UI_RelicIcon_10001_2.png"
+      },
+      {
+        "name": "逐光之石",
+        "image": "/images/assets/UI_RelicIcon_10001_5.png"
+      },
+      {
+        "name": "异国之盏",
+        "image": "/images/assets/UI_RelicIcon_10001_1.png"
+      },
+      {
+        "name": "感别之冠",
+        "image": "/images/assets/UI_RelicIcon_10001_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10002",
+    "catalogId": 10002,
+    "name": "勇士之心",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "勇士的勋章",
+        "image": "/images/entries/artifacts-10002.png"
+      },
+      {
+        "name": "勇士的期许",
+        "image": "/images/assets/UI_RelicIcon_10002_2.png"
+      },
+      {
+        "name": "勇士的坚毅",
+        "image": "/images/assets/UI_RelicIcon_10002_5.png"
+      },
+      {
+        "name": "勇士的壮行",
+        "image": "/images/assets/UI_RelicIcon_10002_1.png"
+      },
+      {
+        "name": "勇士的冠冕",
+        "image": "/images/assets/UI_RelicIcon_10002_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10003",
+    "catalogId": 10003,
+    "name": "守护之心",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "守护之花",
+        "image": "/images/entries/artifacts-10003.png"
+      },
+      {
+        "name": "守护徽印",
+        "image": "/images/assets/UI_RelicIcon_10003_2.png"
+      },
+      {
+        "name": "守护座钟",
+        "image": "/images/assets/UI_RelicIcon_10003_5.png"
+      },
+      {
+        "name": "守护之皿",
+        "image": "/images/assets/UI_RelicIcon_10003_1.png"
+      },
+      {
+        "name": "守护束带",
+        "image": "/images/assets/UI_RelicIcon_10003_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10004",
+    "catalogId": 10004,
+    "name": "奇迹",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "奇迹之花",
+        "image": "/images/entries/artifacts-10004.png"
+      },
+      {
+        "name": "奇迹之羽",
+        "image": "/images/assets/UI_RelicIcon_10004_2.png"
+      },
+      {
+        "name": "奇迹之沙",
+        "image": "/images/assets/UI_RelicIcon_10004_5.png"
+      },
+      {
+        "name": "奇迹之杯",
+        "image": "/images/assets/UI_RelicIcon_10004_1.png"
+      },
+      {
+        "name": "奇迹耳坠",
+        "image": "/images/assets/UI_RelicIcon_10004_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10005",
+    "catalogId": 10005,
+    "name": "战狂",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "战狂的蔷薇",
+        "image": "/images/entries/artifacts-10005.png"
+      },
+      {
+        "name": "战狂的翎羽",
+        "image": "/images/assets/UI_RelicIcon_10005_2.png"
+      },
+      {
+        "name": "战狂的时计",
+        "image": "/images/assets/UI_RelicIcon_10005_5.png"
+      },
+      {
+        "name": "战狂的骨杯",
+        "image": "/images/assets/UI_RelicIcon_10005_1.png"
+      },
+      {
+        "name": "战狂的鬼面",
+        "image": "/images/assets/UI_RelicIcon_10005_3.png"
+      }
+    ],
+    "rarityExceptions": [
+      {
+        "slot": 1,
+        "rarity": 2
+      }
+    ]
+  },
+  {
+    "id": "10006",
+    "catalogId": 10006,
+    "name": "武人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "武人的红花",
+        "image": "/images/entries/artifacts-10006.png"
+      },
+      {
+        "name": "武人的羽饰",
+        "image": "/images/assets/UI_RelicIcon_10006_2.png"
+      },
+      {
+        "name": "武人的水漏",
+        "image": "/images/assets/UI_RelicIcon_10006_5.png"
+      },
+      {
+        "name": "武人的酒杯",
+        "image": "/images/assets/UI_RelicIcon_10006_1.png"
+      },
+      {
+        "name": "武人的头巾",
+        "image": "/images/assets/UI_RelicIcon_10006_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10007",
+    "catalogId": 10007,
+    "name": "教官",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "教官的胸花",
+        "image": "/images/entries/artifacts-10007.png"
+      },
+      {
+        "name": "教官的羽饰",
+        "image": "/images/assets/UI_RelicIcon_10007_2.png"
+      },
+      {
+        "name": "教官的怀表",
+        "image": "/images/assets/UI_RelicIcon_10007_5.png"
+      },
+      {
+        "name": "教官的茶杯",
+        "image": "/images/assets/UI_RelicIcon_10007_1.png"
+      },
+      {
+        "name": "教官的帽子",
+        "image": "/images/assets/UI_RelicIcon_10007_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10008",
+    "catalogId": 10008,
+    "name": "赌徒",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "赌徒的胸花",
+        "image": "/images/entries/artifacts-10008.png"
+      },
+      {
+        "name": "赌徒的羽饰",
+        "image": "/images/assets/UI_RelicIcon_10008_2.png"
+      },
+      {
+        "name": "赌徒的怀表",
+        "image": "/images/assets/UI_RelicIcon_10008_5.png"
+      },
+      {
+        "name": "赌徒的骰盅",
+        "image": "/images/assets/UI_RelicIcon_10008_1.png"
+      },
+      {
+        "name": "赌徒的耳环",
+        "image": "/images/assets/UI_RelicIcon_10008_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10009",
+    "catalogId": 10009,
+    "name": "流放者",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "流放者之花",
+        "image": "/images/entries/artifacts-10009.png"
+      },
+      {
+        "name": "流放者之羽",
+        "image": "/images/assets/UI_RelicIcon_10009_2.png"
+      },
+      {
+        "name": "流放者怀表",
+        "image": "/images/assets/UI_RelicIcon_10009_5.png"
+      },
+      {
+        "name": "流放者之杯",
+        "image": "/images/assets/UI_RelicIcon_10009_1.png"
+      },
+      {
+        "name": "流放者头冠",
+        "image": "/images/assets/UI_RelicIcon_10009_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10010",
+    "catalogId": 10010,
+    "name": "冒险家",
+    "releaseVersion": "1.0",
+    "rarities": [
+      1,
+      2,
+      3
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "冒险家之花",
+        "image": "/images/entries/artifacts-10010.png"
+      },
+      {
+        "name": "冒险家尾羽",
+        "image": "/images/assets/UI_RelicIcon_10010_2.png"
+      },
+      {
+        "name": "冒险家怀表",
+        "image": "/images/assets/UI_RelicIcon_10010_5.png"
+      },
+      {
+        "name": "冒险家金杯",
+        "image": "/images/assets/UI_RelicIcon_10010_1.png"
+      },
+      {
+        "name": "冒险家头带",
+        "image": "/images/assets/UI_RelicIcon_10010_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10011",
+    "catalogId": 10011,
+    "name": "幸运儿",
+    "releaseVersion": "1.0",
+    "rarities": [
+      1,
+      2,
+      3
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "幸运儿绿花",
+        "image": "/images/entries/artifacts-10011.png"
+      },
+      {
+        "name": "幸运儿鹰羽",
+        "image": "/images/assets/UI_RelicIcon_10011_2.png"
+      },
+      {
+        "name": "幸运儿沙漏",
+        "image": "/images/assets/UI_RelicIcon_10011_5.png"
+      },
+      {
+        "name": "幸运儿之杯",
+        "image": "/images/assets/UI_RelicIcon_10011_1.png"
+      },
+      {
+        "name": "幸运儿银冠",
+        "image": "/images/assets/UI_RelicIcon_10011_3.png"
+      }
+    ]
+  },
+  {
+    "id": "10012",
+    "catalogId": 10012,
+    "name": "学士",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "学士的书签",
+        "image": "/images/entries/artifacts-10012.png"
+      },
+      {
+        "name": "学士的羽笔",
+        "image": "/images/assets/UI_RelicIcon_10012_2.png"
+      },
+      {
+        "name": "学士的时钟",
+        "image": "/images/assets/UI_RelicIcon_10012_5.png"
+      },
+      {
+        "name": "学士的墨杯",
+        "image": "/images/assets/UI_RelicIcon_10012_1.png"
+      },
+      {
+        "name": "学士的镜片",
+        "image": "/images/assets/UI_RelicIcon_10012_3.png"
+      }
+    ],
+    "rarityExceptions": [
+      {
+        "slot": 2,
+        "rarity": 2
+      }
+    ]
+  },
+  {
+    "id": "10013",
+    "catalogId": 10013,
+    "name": "游医",
+    "releaseVersion": "1.0",
+    "rarities": [
+      1,
+      2,
+      3
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "游医的银莲",
+        "image": "/images/entries/artifacts-10013.png"
+      },
+      {
+        "name": "游医的枭羽",
+        "image": "/images/assets/UI_RelicIcon_10013_2.png"
+      },
+      {
+        "name": "游医的怀钟",
+        "image": "/images/assets/UI_RelicIcon_10013_5.png"
+      },
+      {
+        "name": "游医的药壶",
+        "image": "/images/assets/UI_RelicIcon_10013_1.png"
+      },
+      {
+        "name": "游医的方巾",
+        "image": "/images/assets/UI_RelicIcon_10013_3.png"
+      }
+    ]
+  },
+  {
+    "id": "blizzard",
+    "catalogId": 14001,
+    "name": "冰风迷途的勇士",
+    "releaseVersion": "1.2",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "历经风雪的思念",
+        "image": "/images/entries/artifacts-14001.png"
+      },
+      {
+        "name": "摧冰而行的执望",
+        "image": "/images/assets/UI_RelicIcon_14001_2.png"
+      },
+      {
+        "name": "冰雪故园的终期",
+        "image": "/images/assets/UI_RelicIcon_14001_5.png"
+      },
+      {
+        "name": "遍结寒霜的傲骨",
+        "image": "/images/assets/UI_RelicIcon_14001_1.png"
+      },
+      {
+        "name": "破冰踏雪的回音",
+        "image": "/images/assets/UI_RelicIcon_14001_3.png"
+      }
+    ]
+  },
+  {
+    "id": "14002",
+    "catalogId": 14002,
+    "name": "平息鸣雷的尊者",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "平雷之心",
+        "image": "/images/entries/artifacts-14002.png"
+      },
+      {
+        "name": "平雷之羽",
+        "image": "/images/assets/UI_RelicIcon_14002_2.png"
+      },
+      {
+        "name": "平雷之刻",
+        "image": "/images/assets/UI_RelicIcon_14002_5.png"
+      },
+      {
+        "name": "平雷之器",
+        "image": "/images/assets/UI_RelicIcon_14002_1.png"
+      },
+      {
+        "name": "平雷之冠",
+        "image": "/images/assets/UI_RelicIcon_14002_3.png"
+      }
+    ]
+  },
+  {
+    "id": "14003",
+    "catalogId": 14003,
+    "name": "渡过烈火的贤人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "渡火者的决绝",
+        "image": "/images/entries/artifacts-14003.png"
+      },
+      {
+        "name": "渡火者的解脱",
+        "image": "/images/assets/UI_RelicIcon_14003_2.png"
+      },
+      {
+        "name": "渡火者的煎熬",
+        "image": "/images/assets/UI_RelicIcon_14003_5.png"
+      },
+      {
+        "name": "渡火者的醒悟",
+        "image": "/images/assets/UI_RelicIcon_14003_1.png"
+      },
+      {
+        "name": "渡火者的智慧",
+        "image": "/images/assets/UI_RelicIcon_14003_3.png"
+      }
+    ]
+  },
+  {
+    "id": "14004",
+    "catalogId": 14004,
+    "name": "被怜爱的少女",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "远方的少女之心",
+        "image": "/images/entries/artifacts-14004.png"
+      },
+      {
+        "name": "少女飘摇的思念",
+        "image": "/images/assets/UI_RelicIcon_14004_2.png"
+      },
+      {
+        "name": "少女苦短的良辰",
+        "image": "/images/assets/UI_RelicIcon_14004_5.png"
+      },
+      {
+        "name": "少女片刻的闲暇",
+        "image": "/images/assets/UI_RelicIcon_14004_1.png"
+      },
+      {
+        "name": "少女易逝的芳颜",
+        "image": "/images/assets/UI_RelicIcon_14004_3.png"
+      }
+    ]
+  },
+  {
+    "id": "gladiator",
+    "catalogId": 15001,
+    "name": "角斗士的终幕礼",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "角斗士的留恋",
+        "image": "/images/entries/artifacts-15001.png"
+      },
+      {
+        "name": "角斗士的归宿",
+        "image": "/images/assets/UI_RelicIcon_15001_2.png"
+      },
+      {
+        "name": "角斗士的希冀",
+        "image": "/images/assets/UI_RelicIcon_15001_5.png"
+      },
+      {
+        "name": "角斗士的酣醉",
+        "image": "/images/assets/UI_RelicIcon_15001_1.png"
+      },
+      {
+        "name": "角斗士的凯旋",
+        "image": "/images/assets/UI_RelicIcon_15001_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15002",
+    "catalogId": 15002,
+    "name": "翠绿之影",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "野花记忆的绿野",
+        "image": "/images/entries/artifacts-15002.png"
+      },
+      {
+        "name": "猎人青翠的箭羽",
+        "image": "/images/assets/UI_RelicIcon_15002_2.png"
+      },
+      {
+        "name": "翠绿猎人的笃定",
+        "image": "/images/assets/UI_RelicIcon_15002_5.png"
+      },
+      {
+        "name": "翠绿猎人的容器",
+        "image": "/images/assets/UI_RelicIcon_15002_1.png"
+      },
+      {
+        "name": "翠绿的猎人之冠",
+        "image": "/images/assets/UI_RelicIcon_15002_3.png"
+      }
+    ]
+  },
+  {
+    "id": "wanderer",
+    "catalogId": 15003,
+    "name": "流浪大地的乐团",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "乐团的晨光",
+        "image": "/images/entries/artifacts-15003.png"
+      },
+      {
+        "name": "琴师的箭羽",
+        "image": "/images/assets/UI_RelicIcon_15003_2.png"
+      },
+      {
+        "name": "终幕的时计",
+        "image": "/images/assets/UI_RelicIcon_15003_5.png"
+      },
+      {
+        "name": "吟游者之壶",
+        "image": "/images/assets/UI_RelicIcon_15003_1.png"
+      },
+      {
+        "name": "指挥的礼帽",
+        "image": "/images/assets/UI_RelicIcon_15003_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15005",
+    "catalogId": 15005,
+    "name": "如雷的盛怒",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "雷鸟的怜悯",
+        "image": "/images/entries/artifacts-15005.png"
+      },
+      {
+        "name": "雷灾的孑遗",
+        "image": "/images/assets/UI_RelicIcon_15005_2.png"
+      },
+      {
+        "name": "雷霆的时计",
+        "image": "/images/assets/UI_RelicIcon_15005_5.png"
+      },
+      {
+        "name": "降雷的凶兆",
+        "image": "/images/assets/UI_RelicIcon_15005_1.png"
+      },
+      {
+        "name": "唤雷的头冠",
+        "image": "/images/assets/UI_RelicIcon_15005_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15006",
+    "catalogId": 15006,
+    "name": "炽烈的炎之魔女",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "魔女的炎之花",
+        "image": "/images/entries/artifacts-15006.png"
+      },
+      {
+        "name": "魔女常燃之羽",
+        "image": "/images/assets/UI_RelicIcon_15006_2.png"
+      },
+      {
+        "name": "魔女破灭之时",
+        "image": "/images/assets/UI_RelicIcon_15006_5.png"
+      },
+      {
+        "name": "魔女的心之火",
+        "image": "/images/assets/UI_RelicIcon_15006_1.png"
+      },
+      {
+        "name": "焦灼的魔女帽",
+        "image": "/images/assets/UI_RelicIcon_15006_3.png"
+      }
+    ]
+  },
+  {
+    "id": "noblesse",
+    "catalogId": 15007,
+    "name": "昔日宗室之仪",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "宗室之花",
+        "image": "/images/entries/artifacts-15007.png"
+      },
+      {
+        "name": "宗室之翎",
+        "image": "/images/assets/UI_RelicIcon_15007_2.png"
+      },
+      {
+        "name": "宗室时计",
+        "image": "/images/assets/UI_RelicIcon_15007_5.png"
+      },
+      {
+        "name": "宗室银瓮",
+        "image": "/images/assets/UI_RelicIcon_15007_1.png"
+      },
+      {
+        "name": "宗室面具",
+        "image": "/images/assets/UI_RelicIcon_15007_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15008",
+    "catalogId": 15008,
+    "name": "染血的骑士道",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "染血的铁之心",
+        "image": "/images/entries/artifacts-15008.png"
+      },
+      {
+        "name": "染血的黑之羽",
+        "image": "/images/assets/UI_RelicIcon_15008_2.png"
+      },
+      {
+        "name": "骑士染血之时",
+        "image": "/images/assets/UI_RelicIcon_15008_5.png"
+      },
+      {
+        "name": "染血骑士之杯",
+        "image": "/images/assets/UI_RelicIcon_15008_1.png"
+      },
+      {
+        "name": "染血的铁假面",
+        "image": "/images/assets/UI_RelicIcon_15008_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15009",
+    "catalogId": 15009,
+    "name": "祭火之人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      4
+    ],
+    "pieces": [
+      null,
+      null,
+      null,
+      null,
+      {
+        "name": "祭火礼冠",
+        "image": "/images/entries/artifacts-15009.png"
+      }
+    ]
+  },
+  {
+    "id": "15010",
+    "catalogId": 15010,
+    "name": "祭水之人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      4
+    ],
+    "pieces": [
+      null,
+      null,
+      null,
+      null,
+      {
+        "name": "祭水礼冠",
+        "image": "/images/entries/artifacts-15010.png"
+      }
+    ]
+  },
+  {
+    "id": "15011",
+    "catalogId": 15011,
+    "name": "祭雷之人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      4
+    ],
+    "pieces": [
+      null,
+      null,
+      null,
+      null,
+      {
+        "name": "祭雷礼冠",
+        "image": "/images/entries/artifacts-15011.png"
+      }
+    ]
+  },
+  {
+    "id": "15013",
+    "catalogId": 15013,
+    "name": "祭冰之人",
+    "releaseVersion": "1.0",
+    "rarities": [
+      3,
+      4
+    ],
+    "slots": [
+      4
+    ],
+    "pieces": [
+      null,
+      null,
+      null,
+      null,
+      {
+        "name": "祭冰礼冠",
+        "image": "/images/entries/artifacts-15013.png"
+      }
+    ]
+  },
+  {
+    "id": "15014",
+    "catalogId": 15014,
+    "name": "悠古的磐岩",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "磐陀裂生之花",
+        "image": "/images/entries/artifacts-15014.png"
+      },
+      {
+        "name": "嵯峨群峰之翼",
+        "image": "/images/assets/UI_RelicIcon_15014_2.png"
+      },
+      {
+        "name": "星罗圭璧之晷",
+        "image": "/images/assets/UI_RelicIcon_15014_5.png"
+      },
+      {
+        "name": "巉岩琢塑之樽",
+        "image": "/images/assets/UI_RelicIcon_15014_1.png"
+      },
+      {
+        "name": "不动玄石之相",
+        "image": "/images/assets/UI_RelicIcon_15014_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15015",
+    "catalogId": 15015,
+    "name": "逆飞的流星",
+    "releaseVersion": "1.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "夏祭之花",
+        "image": "/images/entries/artifacts-15015.png"
+      },
+      {
+        "name": "夏祭终末",
+        "image": "/images/assets/UI_RelicIcon_15015_2.png"
+      },
+      {
+        "name": "夏祭之刻",
+        "image": "/images/assets/UI_RelicIcon_15015_5.png"
+      },
+      {
+        "name": "夏祭水玉",
+        "image": "/images/assets/UI_RelicIcon_15015_1.png"
+      },
+      {
+        "name": "夏祭之面",
+        "image": "/images/assets/UI_RelicIcon_15015_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15016",
+    "catalogId": 15016,
+    "name": "沉沦之心",
+    "releaseVersion": "1.2",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "饰金胸花",
+        "image": "/images/entries/artifacts-15016.png"
+      },
+      {
+        "name": "追忆之风",
+        "image": "/images/assets/UI_RelicIcon_15016_2.png"
+      },
+      {
+        "name": "坚铜罗盘",
+        "image": "/images/assets/UI_RelicIcon_15016_5.png"
+      },
+      {
+        "name": "沉波之盏",
+        "image": "/images/assets/UI_RelicIcon_15016_1.png"
+      },
+      {
+        "name": "酒渍船帽",
+        "image": "/images/assets/UI_RelicIcon_15016_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15017",
+    "catalogId": 15017,
+    "name": "千岩牢固",
+    "releaseVersion": "1.5",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "勋绩之花",
+        "image": "/images/entries/artifacts-15017.png"
+      },
+      {
+        "name": "昭武翎羽",
+        "image": "/images/assets/UI_RelicIcon_15017_2.png"
+      },
+      {
+        "name": "金铜时晷",
+        "image": "/images/assets/UI_RelicIcon_15017_5.png"
+      },
+      {
+        "name": "盟誓金爵",
+        "image": "/images/assets/UI_RelicIcon_15017_1.png"
+      },
+      {
+        "name": "将帅兜鍪",
+        "image": "/images/assets/UI_RelicIcon_15017_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15018",
+    "catalogId": 15018,
+    "name": "苍白之火",
+    "releaseVersion": "1.5",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "无垢之花",
+        "image": "/images/entries/artifacts-15018.png"
+      },
+      {
+        "name": "贤医之羽",
+        "image": "/images/assets/UI_RelicIcon_15018_2.png"
+      },
+      {
+        "name": "停摆之刻",
+        "image": "/images/assets/UI_RelicIcon_15018_5.png"
+      },
+      {
+        "name": "超越之盏",
+        "image": "/images/assets/UI_RelicIcon_15018_1.png"
+      },
+      {
+        "name": "嗤笑之面",
+        "image": "/images/assets/UI_RelicIcon_15018_3.png"
+      }
+    ]
+  },
+  {
+    "id": "shimenawa",
+    "catalogId": 15019,
+    "name": "追忆之注连",
+    "releaseVersion": "2.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "羁缠之花",
+        "image": "/images/entries/artifacts-15019.png"
+      },
+      {
+        "name": "思忆之矢",
+        "image": "/images/assets/UI_RelicIcon_15019_2.png"
+      },
+      {
+        "name": "朝露之时",
+        "image": "/images/assets/UI_RelicIcon_15019_5.png"
+      },
+      {
+        "name": "祈望之心",
+        "image": "/images/assets/UI_RelicIcon_15019_1.png"
+      },
+      {
+        "name": "无常之面",
+        "image": "/images/assets/UI_RelicIcon_15019_3.png"
+      }
+    ]
+  },
+  {
+    "id": "emblem",
+    "catalogId": 15020,
+    "name": "绝缘之旗印",
+    "releaseVersion": "2.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "明威之镡",
+        "image": "/images/entries/artifacts-15020.png"
+      },
+      {
+        "name": "切落之羽",
+        "image": "/images/assets/UI_RelicIcon_15020_2.png"
+      },
+      {
+        "name": "雷云之笼",
+        "image": "/images/assets/UI_RelicIcon_15020_5.png"
+      },
+      {
+        "name": "绯花之壶",
+        "image": "/images/assets/UI_RelicIcon_15020_1.png"
+      },
+      {
+        "name": "华饰之兜",
+        "image": "/images/assets/UI_RelicIcon_15020_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15021",
+    "catalogId": 15021,
+    "name": "华馆梦醒形骸记",
+    "releaseVersion": "2.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "荣花之期",
+        "image": "/images/entries/artifacts-15021.png"
+      },
+      {
+        "name": "华馆之羽",
+        "image": "/images/assets/UI_RelicIcon_15021_2.png"
+      },
+      {
+        "name": "众生之谣",
+        "image": "/images/assets/UI_RelicIcon_15021_5.png"
+      },
+      {
+        "name": "梦醒之瓢",
+        "image": "/images/assets/UI_RelicIcon_15021_1.png"
+      },
+      {
+        "name": "形骸之笠",
+        "image": "/images/assets/UI_RelicIcon_15021_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15022",
+    "catalogId": 15022,
+    "name": "海染砗磲",
+    "releaseVersion": "2.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "海染之花",
+        "image": "/images/entries/artifacts-15022.png"
+      },
+      {
+        "name": "渊宫之羽",
+        "image": "/images/assets/UI_RelicIcon_15022_2.png"
+      },
+      {
+        "name": "离别之贝",
+        "image": "/images/assets/UI_RelicIcon_15022_5.png"
+      },
+      {
+        "name": "真珠之笼",
+        "image": "/images/assets/UI_RelicIcon_15022_1.png"
+      },
+      {
+        "name": "海祇之冠",
+        "image": "/images/assets/UI_RelicIcon_15022_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15023",
+    "catalogId": 15023,
+    "name": "辰砂往生录",
+    "releaseVersion": "2.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "生灵之华",
+        "image": "/images/entries/artifacts-15023.png"
+      },
+      {
+        "name": "潜光片羽",
+        "image": "/images/assets/UI_RelicIcon_15023_2.png"
+      },
+      {
+        "name": "阳辔之遗",
+        "image": "/images/assets/UI_RelicIcon_15023_5.png"
+      },
+      {
+        "name": "结契之刻",
+        "image": "/images/assets/UI_RelicIcon_15023_1.png"
+      },
+      {
+        "name": "虺雷之姿",
+        "image": "/images/assets/UI_RelicIcon_15023_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15024",
+    "catalogId": 15024,
+    "name": "来歆余响",
+    "releaseVersion": "2.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "魂香之花",
+        "image": "/images/entries/artifacts-15024.png"
+      },
+      {
+        "name": "垂玉之叶",
+        "image": "/images/assets/UI_RelicIcon_15024_2.png"
+      },
+      {
+        "name": "祝祀之凭",
+        "image": "/images/assets/UI_RelicIcon_15024_5.png"
+      },
+      {
+        "name": "涌泉之盏",
+        "image": "/images/assets/UI_RelicIcon_15024_1.png"
+      },
+      {
+        "name": "浮溯之珏",
+        "image": "/images/assets/UI_RelicIcon_15024_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15025",
+    "catalogId": 15025,
+    "name": "深林的记忆",
+    "releaseVersion": "3.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "迷宫的游人",
+        "image": "/images/entries/artifacts-15025.png"
+      },
+      {
+        "name": "翠蔓的智者",
+        "image": "/images/assets/UI_RelicIcon_15025_2.png"
+      },
+      {
+        "name": "贤智的定期",
+        "image": "/images/assets/UI_RelicIcon_15025_5.png"
+      },
+      {
+        "name": "迷误者之灯",
+        "image": "/images/assets/UI_RelicIcon_15025_1.png"
+      },
+      {
+        "name": "月桂的宝冠",
+        "image": "/images/assets/UI_RelicIcon_15025_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15026",
+    "catalogId": 15026,
+    "name": "饰金之梦",
+    "releaseVersion": "3.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "梦中的铁花",
+        "image": "/images/entries/artifacts-15026.png"
+      },
+      {
+        "name": "裁断的翎羽",
+        "image": "/images/assets/UI_RelicIcon_15026_2.png"
+      },
+      {
+        "name": "沉金的岁月",
+        "image": "/images/assets/UI_RelicIcon_15026_5.png"
+      },
+      {
+        "name": "如蜜的终宴",
+        "image": "/images/assets/UI_RelicIcon_15026_1.png"
+      },
+      {
+        "name": "沙王的投影",
+        "image": "/images/assets/UI_RelicIcon_15026_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15027",
+    "catalogId": 15027,
+    "name": "沙上楼阁史话",
+    "releaseVersion": "3.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "众王之都的开端",
+        "image": "/images/entries/artifacts-15027.png"
+      },
+      {
+        "name": "黄金邦国的结末",
+        "image": "/images/assets/UI_RelicIcon_15027_2.png"
+      },
+      {
+        "name": "失落迷途的机芯",
+        "image": "/images/assets/UI_RelicIcon_15027_5.png"
+      },
+      {
+        "name": "迷醉长梦的守护",
+        "image": "/images/assets/UI_RelicIcon_15027_1.png"
+      },
+      {
+        "name": "流沙贵嗣的遗宝",
+        "image": "/images/assets/UI_RelicIcon_15027_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15028",
+    "catalogId": 15028,
+    "name": "乐园遗落之花",
+    "releaseVersion": "3.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "月女的华彩",
+        "image": "/images/entries/artifacts-15028.png"
+      },
+      {
+        "name": "谢落的筵席",
+        "image": "/images/assets/UI_RelicIcon_15028_2.png"
+      },
+      {
+        "name": "凝结的时刻",
+        "image": "/images/assets/UI_RelicIcon_15028_5.png"
+      },
+      {
+        "name": "守秘的魔瓶",
+        "image": "/images/assets/UI_RelicIcon_15028_1.png"
+      },
+      {
+        "name": "紫晶的花冠",
+        "image": "/images/assets/UI_RelicIcon_15028_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15029",
+    "catalogId": 15029,
+    "name": "水仙之梦",
+    "releaseVersion": "3.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "旅途中的鲜花",
+        "image": "/images/entries/artifacts-15029.png"
+      },
+      {
+        "name": "坏巫师的羽杖",
+        "image": "/images/assets/UI_RelicIcon_15029_2.png"
+      },
+      {
+        "name": "水仙的时时刻刻",
+        "image": "/images/assets/UI_RelicIcon_15029_5.png"
+      },
+      {
+        "name": "勇者们的茶会",
+        "image": "/images/assets/UI_RelicIcon_15029_1.png"
+      },
+      {
+        "name": "恶龙的单片镜",
+        "image": "/images/assets/UI_RelicIcon_15029_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15030",
+    "catalogId": 15030,
+    "name": "花海甘露之光",
+    "releaseVersion": "3.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "灵光源起之蕊",
+        "image": "/images/entries/artifacts-15030.png"
+      },
+      {
+        "name": "琦色灵彩之羽",
+        "image": "/images/assets/UI_RelicIcon_15030_2.png"
+      },
+      {
+        "name": "久远花落之时",
+        "image": "/images/assets/UI_RelicIcon_15030_5.png"
+      },
+      {
+        "name": "无边酣乐之筵",
+        "image": "/images/assets/UI_RelicIcon_15030_1.png"
+      },
+      {
+        "name": "灵光明烁之心",
+        "image": "/images/assets/UI_RelicIcon_15030_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15031",
+    "catalogId": 15031,
+    "name": "逐影猎人",
+    "releaseVersion": "4.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "猎人的胸花",
+        "image": "/images/assets/UI_RelicIcon_15031_4.png"
+      },
+      {
+        "name": "杰作的序曲",
+        "image": "/images/assets/UI_RelicIcon_15031_2.png"
+      },
+      {
+        "name": "裁判的时刻",
+        "image": "/images/assets/UI_RelicIcon_15031_5.png"
+      },
+      {
+        "name": "遗忘的容器",
+        "image": "/images/assets/UI_RelicIcon_15031_1.png"
+      },
+      {
+        "name": "老兵的容颜",
+        "image": "/images/assets/UI_RelicIcon_15031_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15032",
+    "catalogId": 15032,
+    "name": "黄金剧团",
+    "releaseVersion": "4.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "黄金乐曲的变奏",
+        "image": "/images/assets/UI_RelicIcon_15032_4.png"
+      },
+      {
+        "name": "黄金飞鸟的落羽",
+        "image": "/images/assets/UI_RelicIcon_15032_2.png"
+      },
+      {
+        "name": "黄金时代的先声",
+        "image": "/images/assets/UI_RelicIcon_15032_5.png"
+      },
+      {
+        "name": "黄金之夜的喧嚣",
+        "image": "/images/assets/UI_RelicIcon_15032_1.png"
+      },
+      {
+        "name": "黄金剧团的奖赏",
+        "image": "/images/assets/UI_RelicIcon_15032_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15033",
+    "catalogId": 15033,
+    "name": "昔时之歌",
+    "releaseVersion": "4.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "昔时遗落之誓",
+        "image": "/images/assets/UI_RelicIcon_15033_4.png"
+      },
+      {
+        "name": "昔时浮想之思",
+        "image": "/images/assets/UI_RelicIcon_15033_2.png"
+      },
+      {
+        "name": "昔时回映之音",
+        "image": "/images/assets/UI_RelicIcon_15033_5.png"
+      },
+      {
+        "name": "昔时应许之梦",
+        "image": "/images/assets/UI_RelicIcon_15033_1.png"
+      },
+      {
+        "name": "昔时传奏之诗",
+        "image": "/images/assets/UI_RelicIcon_15033_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15034",
+    "catalogId": 15034,
+    "name": "回声之林夜话",
+    "releaseVersion": "4.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "无私的妆饰花",
+        "image": "/images/assets/UI_RelicIcon_15034_4.png"
+      },
+      {
+        "name": "诚恳的蘸水笔",
+        "image": "/images/assets/UI_RelicIcon_15034_2.png"
+      },
+      {
+        "name": "忠实的砂时计",
+        "image": "/images/assets/UI_RelicIcon_15034_5.png"
+      },
+      {
+        "name": "慷慨的墨水瓶",
+        "image": "/images/assets/UI_RelicIcon_15034_1.png"
+      },
+      {
+        "name": "慈爱的淑女帽",
+        "image": "/images/assets/UI_RelicIcon_15034_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15035",
+    "catalogId": 15035,
+    "name": "谐律异想断章",
+    "releaseVersion": "4.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "谐律交响的前奏",
+        "image": "/images/assets/UI_RelicIcon_15035_4.png"
+      },
+      {
+        "name": "古海玄幽的夜想",
+        "image": "/images/assets/UI_RelicIcon_15035_2.png"
+      },
+      {
+        "name": "命途轮转的谐谑",
+        "image": "/images/assets/UI_RelicIcon_15035_5.png"
+      },
+      {
+        "name": "灵露倾洒的狂诗",
+        "image": "/images/assets/UI_RelicIcon_15035_1.png"
+      },
+      {
+        "name": "异想零落的圆舞",
+        "image": "/images/assets/UI_RelicIcon_15035_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15036",
+    "catalogId": 15036,
+    "name": "未竟的遐思",
+    "releaseVersion": "4.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "暗结的明花",
+        "image": "/images/assets/UI_RelicIcon_15036_4.png"
+      },
+      {
+        "name": "褪光的翠尾",
+        "image": "/images/assets/UI_RelicIcon_15036_2.png"
+      },
+      {
+        "name": "举业的识刻",
+        "image": "/images/assets/UI_RelicIcon_15036_5.png"
+      },
+      {
+        "name": "筹谋的共樽",
+        "image": "/images/assets/UI_RelicIcon_15036_1.png"
+      },
+      {
+        "name": "失冕的宝冠",
+        "image": "/images/assets/UI_RelicIcon_15036_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15037",
+    "catalogId": 15037,
+    "name": "烬城勇者绘卷",
+    "releaseVersion": "5.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "驯兽师的护符",
+        "image": "/images/assets/UI_RelicIcon_15037_4.png"
+      },
+      {
+        "name": "巡山客的信标",
+        "image": "/images/assets/UI_RelicIcon_15037_2.png"
+      },
+      {
+        "name": "秘术家的金盘",
+        "image": "/images/assets/UI_RelicIcon_15037_5.png"
+      },
+      {
+        "name": "游学者的爪杯",
+        "image": "/images/assets/UI_RelicIcon_15037_1.png"
+      },
+      {
+        "name": "魔战士的羽面",
+        "image": "/images/assets/UI_RelicIcon_15037_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15038",
+    "catalogId": 15038,
+    "name": "黑曜秘典",
+    "releaseVersion": "5.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "异种的期许",
+        "image": "/images/assets/UI_RelicIcon_15038_4.png"
+      },
+      {
+        "name": "灵髓的根脉",
+        "image": "/images/assets/UI_RelicIcon_15038_2.png"
+      },
+      {
+        "name": "夜域的迷思",
+        "image": "/images/assets/UI_RelicIcon_15038_5.png"
+      },
+      {
+        "name": "纷争的前宴",
+        "image": "/images/assets/UI_RelicIcon_15038_1.png"
+      },
+      {
+        "name": "诸圣的礼冠",
+        "image": "/images/assets/UI_RelicIcon_15038_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15039",
+    "catalogId": 15039,
+    "name": "长夜之誓",
+    "releaseVersion": "5.5",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "执灯人的誓词",
+        "image": "/images/assets/UI_RelicIcon_15039_4.png"
+      },
+      {
+        "name": "夜鸣莺的尾羽",
+        "image": "/images/assets/UI_RelicIcon_15039_2.png"
+      },
+      {
+        "name": "不死者的哀铃",
+        "image": "/images/assets/UI_RelicIcon_15039_5.png"
+      },
+      {
+        "name": "未吹响的号角",
+        "image": "/images/assets/UI_RelicIcon_15039_1.png"
+      },
+      {
+        "name": "被浸染的缨盔",
+        "image": "/images/assets/UI_RelicIcon_15039_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15040",
+    "catalogId": 15040,
+    "name": "深廊终曲",
+    "releaseVersion": "5.5",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "深廊的回奏之歌",
+        "image": "/images/assets/UI_RelicIcon_15040_4.png"
+      },
+      {
+        "name": "深廊的漫远之约",
+        "image": "/images/assets/UI_RelicIcon_15040_2.png"
+      },
+      {
+        "name": "深廊的湮落之刻",
+        "image": "/images/assets/UI_RelicIcon_15040_5.png"
+      },
+      {
+        "name": "深廊的饫赐之宴",
+        "image": "/images/assets/UI_RelicIcon_15040_1.png"
+      },
+      {
+        "name": "深廊的遂失之冕",
+        "image": "/images/assets/UI_RelicIcon_15040_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15041",
+    "catalogId": 15041,
+    "name": "穹境示现之夜",
+    "releaseVersion": "6.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "渴真之花",
+        "image": "/images/assets/UI_RelicIcon_15041_4.png"
+      },
+      {
+        "name": "深罪之羽",
+        "image": "/images/assets/UI_RelicIcon_15041_2.png"
+      },
+      {
+        "name": "谕告之钟",
+        "image": "/images/assets/UI_RelicIcon_15041_5.png"
+      },
+      {
+        "name": "满溢之壶",
+        "image": "/images/assets/UI_RelicIcon_15041_1.png"
+      },
+      {
+        "name": "永劫之冕",
+        "image": "/images/assets/UI_RelicIcon_15041_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15042",
+    "catalogId": 15042,
+    "name": "纺月的夜歌",
+    "releaseVersion": "6.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "流离者的晶泪",
+        "image": "/images/assets/UI_RelicIcon_15042_4.png"
+      },
+      {
+        "name": "受福者的白羽",
+        "image": "/images/assets/UI_RelicIcon_15042_2.png"
+      },
+      {
+        "name": "祭霜者的迷狂",
+        "image": "/images/assets/UI_RelicIcon_15042_5.png"
+      },
+      {
+        "name": "至纯者的欢荣",
+        "image": "/images/assets/UI_RelicIcon_15042_1.png"
+      },
+      {
+        "name": "司信者的圣冕",
+        "image": "/images/assets/UI_RelicIcon_15042_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15043",
+    "catalogId": 15043,
+    "name": "晨星与月的晓歌",
+    "releaseVersion": "6.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "献与月的华梦",
+        "image": "/images/assets/UI_RelicIcon_15043_4.png"
+      },
+      {
+        "name": "献与月的离光",
+        "image": "/images/assets/UI_RelicIcon_15043_2.png"
+      },
+      {
+        "name": "献与月的终时",
+        "image": "/images/assets/UI_RelicIcon_15043_5.png"
+      },
+      {
+        "name": "献与月的酹祭",
+        "image": "/images/assets/UI_RelicIcon_15043_1.png"
+      },
+      {
+        "name": "献与月的银冕",
+        "image": "/images/assets/UI_RelicIcon_15043_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15044",
+    "catalogId": 15044,
+    "name": "风起之日",
+    "releaseVersion": "6.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "风花的箴铭",
+        "image": "/images/assets/UI_RelicIcon_15044_4.png"
+      },
+      {
+        "name": "晨光的明誓",
+        "image": "/images/assets/UI_RelicIcon_15044_2.png"
+      },
+      {
+        "name": "春律的片刻",
+        "image": "/images/assets/UI_RelicIcon_15044_5.png"
+      },
+      {
+        "name": "未言的宴话",
+        "image": "/images/assets/UI_RelicIcon_15044_1.png"
+      },
+      {
+        "name": "哀慕的恋歌",
+        "image": "/images/assets/UI_RelicIcon_15044_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15045",
+    "catalogId": 15045,
+    "name": "天之美赐",
+    "releaseVersion": "6.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "天授之馨",
+        "image": "/images/assets/UI_RelicIcon_15045_4.png"
+      },
+      {
+        "name": "天授之殁",
+        "image": "/images/assets/UI_RelicIcon_15045_2.png"
+      },
+      {
+        "name": "天授之令",
+        "image": "/images/assets/UI_RelicIcon_15045_5.png"
+      },
+      {
+        "name": "天授之禄",
+        "image": "/images/assets/UI_RelicIcon_15045_1.png"
+      },
+      {
+        "name": "天授之冕",
+        "image": "/images/assets/UI_RelicIcon_15045_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15046",
+    "catalogId": 15046,
+    "name": "影中沉凝的幻灭",
+    "releaseVersion": "6.6",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "止于荣礼的缎彩",
+        "image": "/images/assets/UI_RelicIcon_15046_4.png"
+      },
+      {
+        "name": "止于妙想成型的锋毫",
+        "image": "/images/assets/UI_RelicIcon_15046_2.png"
+      },
+      {
+        "name": "止于宏伟梦醒的时刻",
+        "image": "/images/assets/UI_RelicIcon_15046_5.png"
+      },
+      {
+        "name": "止于祝庆的喝礼",
+        "image": "/images/assets/UI_RelicIcon_15046_1.png"
+      },
+      {
+        "name": "止于阔步跌坠的灵摆",
+        "image": "/images/assets/UI_RelicIcon_15046_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15047",
+    "catalogId": 15047,
+    "name": "血红之证",
+    "releaseVersion": "7.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "感谢你的奉献",
+        "image": "/images/assets/UI_RelicIcon_15047_4.png"
+      },
+      {
+        "name": "铭记你的功勋",
+        "image": "/images/assets/UI_RelicIcon_15047_2.png"
+      },
+      {
+        "name": "授予你的年华",
+        "image": "/images/assets/UI_RelicIcon_15047_5.png"
+      },
+      {
+        "name": "饮尽你的血泪",
+        "image": "/images/assets/UI_RelicIcon_15047_1.png"
+      },
+      {
+        "name": "缅怀你的信仰",
+        "image": "/images/assets/UI_RelicIcon_15047_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15048",
+    "catalogId": 15048,
+    "name": "炉火融炼之心",
+    "releaseVersion": "7.0",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "熔铸者的揣度",
+        "image": "/images/assets/UI_RelicIcon_15048_4.png"
+      },
+      {
+        "name": "熔铸者的观测",
+        "image": "/images/assets/UI_RelicIcon_15048_2.png"
+      },
+      {
+        "name": "熔铸者的计算",
+        "image": "/images/assets/UI_RelicIcon_15048_5.png"
+      },
+      {
+        "name": "熔铸者的雅量",
+        "image": "/images/assets/UI_RelicIcon_15048_1.png"
+      },
+      {
+        "name": "熔铸者的继志",
+        "image": "/images/assets/UI_RelicIcon_15048_3.png"
+      }
+    ]
+  }
+]
