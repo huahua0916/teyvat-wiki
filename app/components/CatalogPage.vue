@@ -158,8 +158,9 @@ useSeoMeta({
           v-if="query || element || rarity || weapon || sort !== defaultCatalogSort"
           type="button"
           class="text-button"
+          aria-label="重置筛选"
           @click="reset"
-        >重置筛选 ↺</button>
+        >重置<span class="reset-filter-detail">筛选</span> <span aria-hidden="true">↺</span></button>
       </div>
       <div v-if="kind === 'characters'" class="filter-row">
         <span class="filter-label">元素</span>
@@ -182,7 +183,7 @@ useSeoMeta({
           </button>
         </div>
       </div>
-      <div v-if="weapons.length" class="filter-row">
+      <div v-if="weapons.length" class="filter-row weapon-type-filter">
         <span class="filter-label">武器</span>
         <div class="filter-options">
           <button

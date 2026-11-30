@@ -153,6 +153,7 @@ function reset() {
           <AppSelect
             :label="`当前${kind === 'characters' ? '角色' : '武器'}等级与突破`"
             archive-menu="responsive"
+            :min-menu-width="148"
             search-mode="off"
             compact
             v-model="from"
@@ -163,6 +164,7 @@ function reset() {
           <AppSelect
             :label="`目标${kind === 'characters' ? '角色' : '武器'}等级与突破`"
             archive-menu="responsive"
+            :min-menu-width="148"
             search-mode="off"
             compact
             v-model="to"

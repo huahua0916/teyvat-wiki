@@ -33,10 +33,7 @@
   }
   .catalog-page .filter-top .search-box input { height: 34px; font-size: 12px; }
   :is([data-archive-kind="characters"], [data-archive-kind="weapons"]) .filter-top {
-    flex-wrap: wrap;
-  }
-  :is([data-archive-kind="characters"], [data-archive-kind="weapons"]) .filter-top .search-box {
-    flex-basis: 140px;
+    --archive-select-width: clamp(92px, 24vw, 148px);
   }
   .catalog-page .sort-label { flex: 0 0 var(--archive-select-width, 92px); }
   .catalog-page .sort-label .app-select { width: var(--archive-select-width, 92px); max-width: var(--archive-select-width, 122px); min-width: 0; font-size: 11px; }
@@ -126,6 +123,15 @@
 .material-filter-panel .filter-row button {
   padding-inline: min(13px, 2px + var(--material-filter-extra-width) * 0.035);
 }
+@media (max-width: 760px) {
+  @container (width < 296px) {
+    .material-primary-row .filter-label { display: none; }
+    .material-primary-row .filter-options { grid-column: 1 / -1; }
+    .material-filter-panel .material-primary-row button { padding-inline: 1px; }
+  }
+  .material-search-scope { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .material-search-scope button { white-space: nowrap; }
+}
 @media (min-width: 350px) and (max-width: 760px) {
   .site-shell .catalog-page .entry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -134,9 +140,11 @@
 .talent-view-switch, .resource-description-toggle { display: none; }
 @media (max-width: 400px) {
   .catalog-page .element-dot { margin-right: 4px; }
+  .filter-top .reset-filter-detail { display: none; }
 }
 @media (max-width: 360px) {
-  .talent-block .talent-level-control { flex-direction: column; align-items: flex-end; }
+  .weapon-type-filter .filter-options { column-gap: 2px; }
+  .catalog-page .weapon-type-filter button { padding-inline: 3px; }
 }
 @media (max-width: 760px) {
   .site-shell .detail-page .detail-content .detail-hero { display: flow-root; padding: 0; }
@@ -188,8 +196,8 @@
   .detail-page .talent-block[data-talent-view="description"] .talent-values,
   .detail-page .talent-block[data-talent-view="description"] .talent-level-control,
   .detail-page .talent-block[data-talent-view="values"] .skill-description { display: none; }
-  .site-shell .detail-page .talent-level-control { font-size: 11px; margin: 0; gap: 6px 12px; }
-  .talent-block .talent-level-control { --archive-select-width: 112px; width: auto; justify-self: end; }
+  .site-shell .detail-page .talent-level-control { font-size: 11px; margin: 0; gap: 8px; }
+  .talent-block .talent-level-control { --archive-select-width: clamp(85px, 25vw, 112px); width: auto; justify-self: end; }
   .site-shell .detail-page .talent-level-control .app-select { min-width: 85px; font-size: 11px; }
   .site-shell .detail-page .talent-level-control .app-select-trigger { min-height: 32px; padding: 5px 8px; }
   .site-shell .detail-page .talent-values { border-top: 0; margin-top: 8px; padding-top: 0; gap: 10px; }
@@ -198,12 +206,14 @@
   .site-shell .detail-page .talent-value-row { padding: 5px 0; gap: 8px; font-size: 11px; }
 
   .site-shell .detail-page .growth-calculator { padding: 9px 4px; }
-  .growth-range-table {
+  .growth-calculator[data-kind="characters"] .growth-range-table {
     container: growth-range / inline-size;
     --growth-level-columns: var(--archive-select-width) minmax(12px, 20px) var(--archive-select-width);
     --growth-range-columns: minmax(68px, 1fr) var(--growth-level-columns);
   }
-  .growth-range-table.weapon-level-range { --growth-range-columns: var(--growth-level-columns); }
+  .weapon-level-range {
+    --growth-range-columns: minmax(0, var(--archive-select-width)) 14px minmax(0, var(--archive-select-width));
+  }
   .site-shell .detail-page .growth-plan { gap: 8px 6px; }
   .site-shell .detail-page .growth-calculator .growth-eyebrow { font-size: 13px; line-height: 1.5; }
   .site-shell .detail-page .growth-reset { font-size: 10px; padding: 6px; }
@@ -308,7 +318,8 @@
   .resource-catalog .material-category-section { margin: 16px 0; }
   .resource-catalog .material-category-section .section-heading { margin-bottom: 8px; align-items: center; }
   .resource-catalog .material-category-section .section-heading h2 { font-size: 16px; }
-  .resource-catalog .material-category-section .section-heading .text-button { padding: 4px 0; font-size: 10px; }
+  .resource-catalog .material-category-section .section-heading .text-button { flex: none; white-space: nowrap; padding: 4px 0; font-size: 10px; }
+  .resource-catalog .material-category-section h2 small { white-space: nowrap; }
 }
 
 @media (max-width: 760px) {

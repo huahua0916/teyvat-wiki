@@ -171,8 +171,11 @@
     .series-portraits img { width: 42px; height: 42px; }
     .series-tabs button { min-height: 32px; padding-inline: 8px; }
     .series-tabs.usage-tabs { max-width: none; }
-    .drop-map { --map-control-height: 38px; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; }
-    .drop-map-label { grid-column: 1 / -1; }
+    .drop-map { --map-control-height: 38px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+  }
+  @media (max-width: 400px) {
+    .drop-map .app-select-trigger { padding-inline: 6px; gap: 3px; font-size: 12px; }
+    .drop-map a { padding-inline: 6px; font-size: 12px; }
   }
   @media (max-width: 340px) {
     #uses .series-box { padding-inline: 5px; }

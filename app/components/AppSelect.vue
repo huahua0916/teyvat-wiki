@@ -9,6 +9,7 @@ const props = withDefaults(
     searchMode?: "auto" | "off";
     compact?: boolean;
     archiveMenu?: boolean | "responsive" | "region";
+    minMenuWidth?: number;
   }>(),
   { placeholder: "请选择", searchMode: "auto", compact: false },
 );
@@ -50,7 +51,7 @@ function place() {
   const compact = props.compact || desktopArchive.value;
   const viewportWidth = document.documentElement.clientWidth;
   const menuWidth = alignToTrigger.value ? rect.width : Math.max(rect.width, compact ? 152 : 208);
-  const width = Math.min(menuWidth, viewportWidth - 24);
+  const width = Math.min(Math.max(menuWidth, props.minMenuWidth ?? 0), viewportWidth - 24);
   const below = window.innerHeight - rect.bottom - 18;
   const above = rect.top - 18;
   const maxHeight = compact ? 224 : 340;

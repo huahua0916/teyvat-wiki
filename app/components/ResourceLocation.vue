@@ -118,8 +118,10 @@ async function copyName() {
             rel="noopener noreferrer"
             class="primary-button resource-map-open"
             :aria-label="`前往米游社大地图，查看${target.region}${current.kind === 'entrance' ? '挑战入口' : '点位'}`"
-            >前往米游社大地图 ↗</a
           >
+            <span class="resource-map-full-label">前往米游社大地图 ↗</span>
+            <span class="resource-map-short-label">打开地图 ↗</span>
+          </a>
         </div>
       </template>
       <div v-else class="resource-map-copy">

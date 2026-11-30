@@ -16,7 +16,7 @@ const target = computed(() => props.targets.find(item => keyOf(item) === region.
   <div v-if="target" class="drop-map">
     <span class="drop-map-label">{{ label }}</span>
     <AppSelect :model-value="keyOf(target)" :options="options" :label="`${name}${label}`"
-      search-mode="off" archive-menu="region" @update:model-value="region = String($event)" />
+      search-mode="off" archive-menu="region" :min-menu-width="216" @update:model-value="region = String($event)" />
     <a :href="target.url" target="_blank" rel="noopener noreferrer"
       :aria-label="`打开${name}在${target.region}的点位地图`">打开地图 ↗</a>
   </div>

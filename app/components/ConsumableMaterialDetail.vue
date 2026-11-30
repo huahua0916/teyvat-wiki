@@ -118,6 +118,9 @@ const usageTitle = computed(() => {
 .item-source-copy p + p { margin-top:5px; }
 .item-note, .item-source-copy .item-note { color:var(--drop-muted); }
 .item-map-picker { display:grid; gap:4px; max-width:320px; margin:0 0 9px; font-size:13px; color:var(--green); }
+@media (max-width: 760px) {
+  .item-map-picker { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 7px; }
+}
 .item-more { margin-top:10px; }
 .series-tabs button[aria-pressed="true"] { background:var(--drop-soft); border-color:var(--green); font-weight:600; }
 </style>
