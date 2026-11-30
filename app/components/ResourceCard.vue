@@ -5,17 +5,24 @@ const props = defineProps<{ entry: ResourceEntry }>();
 const name = computed(() => props.entry.familyName || props.entry.name);
 const image = computed(() => props.entry.weeklyBoss?.image || props.entry.referenceImage?.src || props.entry.image);
 const summary = computed(() => resourceCardSummary(props.entry));
+function warmDetail(event: MouseEvent) {
+  const entry = props.entry;
+  if (entry.kind === "materials" && entry.weeklyBoss) warmArchiveOnClick(event, "weekly-bosses", entry.weeklyBoss.id);
+  else if (entry.kind === "materials" && isEnemyDropFamily(entry)) warmArchiveOnClick(event, "enemy-drop-series", entry.id);
+  else warmArchiveOnClick(event, entry.kind, entry.id);
+}
 </script>
 <template>
   <NuxtLink
     :to="`/${entry.kind}/${entry.id}`"
+    @click.capture="warmDetail"
     class="entry-card resource-entry-card"
     :class="[entry.kind, `rarity-${entry.rarity}`]"
     :data-enemy-tier="entry.kind === 'enemies' ? entry.tier : undefined"
     :title="name"
   >
     <div class="card-art">
-      <ArchiveImage
+      <ArchiveImage card
         :src="image"
         :alt="name"
         :class="{ 'weekly-boss-portrait': entry.weeklyBoss?.image }"

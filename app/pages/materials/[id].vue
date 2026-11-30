@@ -3,7 +3,7 @@ import { isEnemyDropFamily } from "~/utils/enemy-drop-family";
 
 definePageMeta({ key: route => route.path });
 const route = useRoute();
-const { familyByMaterialId } = useResources();
+const familyByMaterialId = materialFamilyIndex();
 const family = familyByMaterialId.get(String(route.params.id));
 </script>
 <template>

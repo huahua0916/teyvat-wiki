@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { NuxtLink } from "#components";
 const props = defineProps<{ materialId: string }>();
-const { entries } = useResources();
+import entries from "#build/resource-lookup.json";
 const items = new Map(entries.filter(entry => entry.kind === "materials").map(entry => [entry.id, entry]));
 // ShopGoods 7.2: each fate has separate Primogem, Starglitter and monthly Stardust offers.
 const prices = [{ id: "201", count: 160 }, { id: "221", count: 5 }, { id: "222", count: 75, limit: 5 }];

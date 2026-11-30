@@ -3,7 +3,7 @@ import { NuxtLink } from "#components";
 import type { ResourceDetail } from "~/types";
 import { groupEnemyDrops } from "~/utils/enemy-drops";
 const props = defineProps<{ drops: NonNullable<ResourceDetail["drops"]> }>();
-const { familyByMaterialId } = useResources();
+const familyByMaterialId = materialFamilyIndex();
 const groups = computed(() => groupEnemyDrops(props.drops, familyByMaterialId));
 function dropLink(drop: (typeof props.drops)[number]) {
   if (!drop.kind) return undefined;

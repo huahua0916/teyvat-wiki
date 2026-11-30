@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import meta from "#build/resource-meta.json";
 import type { ResourceLocation } from "~/types";
 import { resourceMapLocations } from "~/utils/resource-acquisition";
 const props = defineProps<{
@@ -8,7 +9,6 @@ const props = defineProps<{
   kind: "materials" | "enemies";
   domainName?: string;
 }>();
-const { meta } = useResources();
 const route = useRoute();
 const copied = ref(false);
 const sourceKey = ref("");

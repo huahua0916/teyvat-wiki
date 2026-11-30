@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import enemies from "#build/enemy-list.json";
 import type { ResourceDetail, ResourceEntry } from "~/types";
 
 const props = defineProps<{ family: ResourceEntry; material: ResourceDetail }>();
-const { entries } = useResources();
+const entries = enemies as ResourceEntry[];
 const enemyCatalog = new Map(entries.filter(e => e.kind === "enemies").map(e => [e.id, e]));
 const bosses = computed(() => {
   const rows = (props.material.enemies || []).map(enemy => {

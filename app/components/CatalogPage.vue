@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escapeHtml } from "@vue/shared";
 import type { Kind } from "~/types";
 import { type CatalogSort, compareCatalogEntries, defaultCatalogSort } from "~/utils/catalog-sort";
 const props = defineProps<{ kind: Kind }>();
@@ -43,6 +44,38 @@ const filtered = computed(() => {
       (!weapon.value || e.weaponType === weapon.value),
   );
   return result.sort((a, b) => compareCatalogEntries(a, b, sort.value));
+});
+const batchSize = 32;
+const savedCounts = useState<Record<string, number>>("catalog-rendered-counts", () => ({}));
+const listUrl = computed(() => route.fullPath.split("#")[0]!);
+const visibleCount = ref(savedCounts.value[listUrl.value] ?? batchSize);
+const more = ref<HTMLButtonElement>();
+// A browser with scripting enabled parses noscript as text. Leave the fallback
+// markup opaque to Vue so it never hydrates or constructs the remaining links.
+const fallbackLinks = computed(() => {
+  if (import.meta.client) return "";
+  return filtered.value.slice(visibleCount.value).map(entry => {
+    const href = router.resolve({ path: `/${entry.kind}/${entry.id}`, query: { element: entry.variantElement } }).href;
+    return `<a href="${escapeHtml(href)}">${escapeHtml(entry.name)}</a>`;
+  }).join(" ");
+});
+function loadMore() {
+  visibleCount.value = Math.min(visibleCount.value + batchSize, filtered.value.length);
+}
+watch(listUrl, url => { visibleCount.value = savedCounts.value[url] ?? batchSize; });
+onBeforeRouteLeave(() => {
+  if (visibleCount.value > batchSize) savedCounts.value[listUrl.value] = visibleCount.value;
+});
+onMounted(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry?.isIntersecting) loadMore();
+  }, { rootMargin: "300px 0px" });
+  const stop = watch([more, visibleCount], () => {
+    observer.disconnect();
+    if (more.value) observer.observe(more.value);
+  }, { immediate: true, flush: "post" });
+  onBeforeUnmount(() => { stop(); observer.disconnect(); });
 });
 const titles = {
   characters: ["CHARACTER ARCHIVE", "每一次相遇，都是旅途的意义。"],
@@ -193,13 +226,17 @@ useSeoMeta({
     </div>
     <div v-if="filtered.length" class="entry-grid">
       <EntryCard
-        v-for="(entry, index) in filtered"
+        v-for="(entry, index) in filtered.slice(0, visibleCount)"
         :key="`${entry.id}:${entry.variantElement || ''}`"
         :entry="entry"
         :index="index"
       />
     </div>
-    <div v-else class="empty-state">
+    <div v-if="filtered.length > visibleCount" class="catalog-more">
+      <button ref="more" class="secondary-button" type="button" @click="loadMore">加载更多（已显示 {{ visibleCount }} / {{ filtered.length }}）</button>
+      <noscript v-html="fallbackLinks" />
+    </div>
+    <div v-if="!filtered.length" class="empty-state">
       <span>✧</span>
       <h2>还没有找到对应资料</h2>
       <p>试试其他名称，或者放宽筛选条件。</p>
@@ -207,3 +244,7 @@ useSeoMeta({
     </div>
   </div>
 </template>
+
+<style scoped>
+.catalog-more { display: flex; justify-content: center; padding: 16px; }
+</style>

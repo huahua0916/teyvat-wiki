@@ -6,7 +6,7 @@ import {
   validArtifactLayout,
 } from "~/calculator/artifact-layout";
 import type { ArtifactMode } from "~/calculator/artifact-layout";
-const props = defineProps<{ open: boolean; equipped: string[] }>();
+const props = defineProps<{ equipped: string[] }>();
 const emit = defineEmits<{ close: []; apply: [ids: string[]] }>();
 const { entries } = useCatalog();
 const images = new Map(
@@ -22,10 +22,10 @@ const items = sets
         : b.rarity - a.rarity || a.catalogId - b.catalogId,
   );
 const info = (id: string) => items.find((s) => s.id === id);
-const dialog = ref<HTMLDialogElement>();
+const dialog = useModalDialog();
 const mode = ref<ArtifactMode>("four");
-const original = ref<string[]>([]);
-const draft = ref<string[]>([]);
+const original = ref([...props.equipped]);
+const draft = ref([...props.equipped]);
 const chosen = ref<string[]>(["", ""]);
 const spare = ref(3);
 const target = ref(0);
@@ -152,61 +152,31 @@ function choose(id: string) {
       changeTarget(1 - target.value);
   }
 }
-let oldOverflow: string | undefined;
-function unlock() {
-  if (oldOverflow !== undefined) {
-    document.body.style.overflow = oldOverflow;
-    oldOverflow = undefined;
+const sizes = Object.entries(counts.value)
+  .filter(([id]) => id !== "none")
+  .map(([, n]) => n);
+mode.value = sizes.some((n) => n >= 4)
+  ? "four"
+  : sizes.filter((n) => n >= 2).length === 2
+    ? "two"
+    : sizes.length
+      ? "custom"
+      : "four";
+inferChoices();
+if (mode.value !== "custom" && chosen.value[0]) {
+  const spareIndex = draft.value.findIndex(
+    (id) => !chosen.value.includes(id),
+  );
+  if (spareIndex >= 0) spare.value = spareIndex;
+  else if (
+    mode.value === "two" &&
+    (counts.value[draft.value[3]!] ?? 0) < 3
+  ) {
+    spare.value = draft.value.findIndex(
+      (id) => (counts.value[id] ?? 0) >= 3,
+    );
   }
 }
-watch(
-  () => props.open,
-  async (open) => {
-    if (open) {
-      original.value = [...props.equipped];
-      draft.value = [...props.equipped];
-      spare.value = 3;
-      target.value = 0;
-      query.value = "";
-      rarity.value = 0;
-      const sizes = Object.entries(counts.value)
-        .filter(([id]) => id !== "none")
-        .map(([, n]) => n);
-      mode.value = sizes.some((n) => n >= 4)
-        ? "four"
-        : sizes.filter((n) => n >= 2).length === 2
-          ? "two"
-          : sizes.length
-            ? "custom"
-            : "four";
-      inferChoices();
-      if (mode.value !== "custom" && chosen.value[0]) {
-        const spareIndex = draft.value.findIndex(
-          (id) => !chosen.value.includes(id),
-        );
-        if (spareIndex >= 0) spare.value = spareIndex;
-        else if (
-          mode.value === "two" &&
-          (counts.value[draft.value[3]!] ?? 0) < 3
-        ) {
-          spare.value = draft.value.findIndex(
-            (id) => (counts.value[id] ?? 0) >= 3,
-          );
-        }
-      }
-      await nextTick();
-      if (!props.open || !dialog.value || dialog.value.open) return;
-      oldOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      dialog.value.showModal();
-    } else {
-      dialog.value?.close();
-      unlock();
-    }
-  },
-  { flush: "post" },
-);
-onBeforeUnmount(unlock);
 function backdrop(event: MouseEvent) {
   if (event.target !== dialog.value) return;
   const rect = dialog.value.getBoundingClientRect();

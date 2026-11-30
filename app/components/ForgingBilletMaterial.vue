@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import enemies from "#build/enemy-list.json";
 import type { RouteLocationRaw } from "vue-router";
-import type { ResourceDetail } from "~/types";
+import type { ResourceDetail, ResourceEntry } from "~/types";
 import recipes from "~/data/billet-weapons.json";
 import { compareCatalogEntries, defaultCatalogSort } from "~/utils/catalog-sort";
 
@@ -9,7 +10,7 @@ const props = defineProps<{
   sourcePlan?: { name: string; to: RouteLocationRaw };
   needed: number;
 }>();
-const { entries: resources } = useResources();
+const resources = enemies as ResourceEntry[];
 const { entries: catalog } = useCatalog();
 const regionOrder = ["蒙德", "璃月", "稻妻", "须弥", "枫丹", "纳塔", "挪德卡莱", "至冬"];
 const regionRanks = new Map(regionOrder.map((region, index) => [region, index]));

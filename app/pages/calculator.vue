@@ -2101,8 +2101,8 @@ async function toggleComparison() {
         3，未声称与当前正式服所有新增机制一致。
       </p>
     </details>
-    <CalcEquipmentPicker
-      :open="equipmentPicker !== null"
+    <LazyCalcEquipmentPicker
+      v-if="equipmentPicker !== null"
       kind="weapon"
       title="选择武器"
       :subtitle="`甘雨 · 弓 · 共 ${weapons.length} 把武器`"
@@ -2111,10 +2111,10 @@ async function toggleComparison() {
       @close="equipmentPicker = null"
       @choose="chooseEquipment"
     />
-    <MyArtifactPicker v-if="artifactPickerOpen" :slot="selectedArtifact" @select="chooseOwnedArtifact" @close="artifactPickerOpen=false" />
-    <MyArtifactEditor v-if="artifactSaveDraft" :initial="artifactSaveDraft" :busy="artifactStore.busy.value" :error="artifactSaveError" @save="saveArtifactToInventory" @close="artifactSaveDraft=undefined" />
-    <CalcArtifactBuilder
-      :open="artifactBuilderOpen"
+    <LazyMyArtifactPicker v-if="artifactPickerOpen" :slot="selectedArtifact" @select="chooseOwnedArtifact" @close="artifactPickerOpen=false" />
+    <LazyMyArtifactEditor v-if="artifactSaveDraft" :initial="artifactSaveDraft" :busy="artifactStore.busy.value" :error="artifactSaveError" @save="saveArtifactToInventory" @close="artifactSaveDraft=undefined" />
+    <LazyCalcArtifactBuilder
+      v-if="artifactBuilderOpen"
       :equipped="build.artifacts.map((a) => a.set)"
       @close="artifactBuilderOpen = false"
       @apply="applyArtifactSelection"

@@ -4,7 +4,7 @@ import type { GatheringRecipe } from "~/utils/gathering-recipes";
 import { unlistedRecipeNames } from "~/utils/gathering-recipes";
 
 const props = defineProps<{ recipes: GatheringRecipe[]; materialId: string; stateKey: string }>();
-const { entries } = useResources();
+import entries from "#build/resource-lookup.json";
 const { entries: archive } = useCatalog();
 const materials = entries.filter(entry => entry.kind === "materials");
 const weapons = archive.filter(entry => entry.kind === "weapons");

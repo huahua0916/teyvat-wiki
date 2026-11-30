@@ -22,14 +22,15 @@ function listEntry(entry: SourceEntry) {
 
 export default defineNuxtModule({
   setup() {
-    addTemplate({
-      filename: "resource-index.json",
-      write: true,
-      getContents: () => JSON.stringify({
-        ...catalog,
-        entries: catalog.entries.map(listEntry),
-        materialFamilies: catalog.materialFamilies.map(listEntry),
-      }),
-    });
+    const indexes = {
+      "resource-meta": catalog.meta,
+      "material-taxonomy": catalog.materialTaxonomy,
+      "enemy-list": catalog.entries.filter(entry => entry.kind === "enemies").map(listEntry),
+      "material-list": catalog.materialFamilies.map(listEntry),
+      "resource-lookup": catalog.entries.map(({ id, kind, name, image, subcategory }) => ({ id, kind, name, image, subcategory })),
+    };
+    for (const [name, index] of Object.entries(indexes)) {
+      addTemplate({ filename: `${name}.json`, write: true, getContents: () => JSON.stringify(index) });
+    }
   },
 });

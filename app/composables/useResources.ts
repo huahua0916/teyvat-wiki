@@ -1,22 +1,13 @@
-import source from "#build/resource-index.json";
+import families from "#build/material-list.json";
 import type { ResourceEntry } from "~/types";
 import { indexMaterialFamilies, materialRouteForFamily } from "~/utils/graded-materials";
-const entries = source.entries as ResourceEntry[];
-const materialFamilies = source.materialFamilies as ResourceEntry[];
-const familyByMaterialId = indexMaterialFamilies(materialFamilies);
-export function materialDetailRoute(id: string) {
-  return materialRouteForFamily(id, familyByMaterialId.get(id));
+
+const familiesById = indexMaterialFamilies(families as ResourceEntry[]);
+
+export function materialFamilyIndex() {
+  return familiesById;
 }
-export function useResources() {
-  return {
-    entries,
-    materialFamilies,
-    familyByMaterialId,
-    taxonomy: source.materialTaxonomy,
-    browseEntries: [
-      ...entries.filter((e) => e.kind === "enemies"),
-      ...materialFamilies,
-    ],
-    meta: source.meta,
-  };
+
+export function materialDetailRoute(id: string) {
+  return materialRouteForFamily(id, familiesById.get(id));
 }

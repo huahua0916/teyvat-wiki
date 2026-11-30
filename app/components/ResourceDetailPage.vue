@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import meta from "#build/resource-meta.json";
 import type { ResourceKind, ResourceDetail, WeeklyBossDetail } from "~/types";
+import entries from "#build/resource-lookup.json";
 import { specialGrowthMaterials } from "~/data/special-growth-materials";
 import { materialAcquisitionSources, resourceMapLocations } from "~/utils/resource-acquisition";
 const props = defineProps<{ kind: ResourceKind }>();
 const route = useRoute();
-const { entries, meta, familyByMaterialId } = useResources();
+const familyByMaterialId = materialFamilyIndex();
 const id = String(route.params.id);
 const materialFamily = computed(() =>
   props.kind === "materials" ? familyByMaterialId.get(id) : undefined,
@@ -114,11 +116,11 @@ useSeoMeta({
   >
     <template #sources><MaterialCollectionMap :material="detail" state-key="specialty-region" /></template>
   </GrowthMaterialLayout>
-  <GatheringMaterialDetail
+  <LazyGatheringMaterialDetail
     v-else-if="kind === 'materials' && detail.category === '采集与加工'"
     :material="detail" :source-plan="sourcePlan" :needed="needed"
   />
-  <ConsumableMaterialDetail
+  <LazyConsumableMaterialDetail
     v-else-if="kind === 'materials' && detail.category === '道具与消耗品'"
     :material="detail" :source-plan="sourcePlan" :needed="needed"
   />
@@ -141,7 +143,7 @@ useSeoMeta({
     :source-plan="sourcePlan"
     :needed="needed"
   />
-  <ForgingBilletMaterial
+  <LazyForgingBilletMaterial
     v-else-if="kind === 'materials' && detail.category === '养成材料' && detail.subcategory === '锻造原胚'"
     :material="detail"
     :source-plan="sourcePlan"

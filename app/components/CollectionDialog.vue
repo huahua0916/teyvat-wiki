@@ -1,21 +1,8 @@
 <script setup lang="ts">
-import { lockCollectionScroll } from "../services/collection-scroll-lock";
 defineProps<{ title: string; description?: string; busy?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
-const dialog = ref<HTMLDialogElement>();
+const dialog = useModalDialog();
 const titleId = useId();
-let trigger: HTMLElement | null = null;
-let unlock: (() => void) | undefined;
-onMounted(() => {
-  trigger = document.activeElement as HTMLElement;
-  unlock = lockCollectionScroll();
-  dialog.value?.showModal();
-});
-onBeforeUnmount(() => {
-  dialog.value?.close();
-  unlock?.();
-  trigger?.focus({ preventScroll: true });
-});
 </script>
 <template>
   <dialog ref="dialog" class="collection-dialog" :aria-labelledby="titleId" @cancel.prevent="!busy && emit('close')">

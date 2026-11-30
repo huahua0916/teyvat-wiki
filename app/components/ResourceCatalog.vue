@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import taxonomy from "#build/material-taxonomy.json";
 import type { ResourceKind, ResourceEntry } from "~/types";
 import {
   enemyCatalogSections,
@@ -7,8 +8,7 @@ import {
   orderEnemies,
   weeklyBossCategory,
 } from "~/utils/enemy-catalog";
-const props = defineProps<{ kind: ResourceKind }>();
-const { entries, materialFamilies, taxonomy } = useResources();
+const props = defineProps<{ kind: ResourceKind; entries: ResourceEntry[] }>();
 const route = useRoute();
 const router = useRouter();
 const labels = { materials: "素材", enemies: "敌人" };
@@ -35,9 +35,7 @@ const tier = computed(() => {
 });
 useArchiveBrowse(props.kind);
 const all = computed(() =>
-  props.kind === "materials"
-    ? materialFamilies
-    : orderEnemies(entries.filter((e) => e.kind === "enemies")),
+  props.kind === "materials" ? props.entries : orderEnemies(props.entries),
 );
 const enemyCategories = computed(() => [...new Set(
   all.value.filter((e) => (!tier.value || (e.tier || "其他") === tier.value) && e.category !== weeklyBossCategory)

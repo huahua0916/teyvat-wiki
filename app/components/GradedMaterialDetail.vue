@@ -14,7 +14,6 @@ const requestedId = computed(() => members.find(m => m.id === route.query.materi
 const hydrated = ref(!useNuxtApp().isHydrating);
 const initialId = useState(`material-initial-grade:${entryId}`, () => requestedId.value);
 const selectedId = computed(() => hydrated.value ? requestedId.value : initialId.value);
-const { sourcePlan, needed } = useResourcePlanContext(selectedId);
 
 function selectGrade(id: string) {
   const target = materialDetailRoute(id);
@@ -35,10 +34,8 @@ onMounted(() => {
   }
 });
 
-// Load the family once so switching grades updates the current page immediately.
-const records = await Promise.all(members.map(m => useArchiveData<ResourceDetail>("materials", m.id)));
-const selected = computed(() => records[members.findIndex(m => m.id === selectedId.value)]!);
-const material = computed(() => selected.value.data.value);
+const { data: material, status, refresh } = await useArchiveData<ResourceDetail>("materials", selectedId);
+const { sourcePlan, needed } = useResourcePlanContext(() => material.value?.id ?? selectedId.value);
 if (import.meta.server && !material.value) setResponseStatus(503);
 useHead({ link: [{ rel: "canonical", href: router.resolve(familyPath).href }] });
 useSeoMeta({
@@ -60,8 +57,8 @@ function moveGrade(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-  <ArchiveLoadError v-if="!material" kind="materials" :name="family.name" :pending="selected.status.value === 'pending'" @retry="selected.refresh()" />
-  <GrowthMaterialLayout v-else class="graded-material-detail" :class="picker.pageClass"
+  <ArchiveLoadError v-if="!material" kind="materials" :name="family.name" :pending="status === 'pending'" @retry="refresh()" />
+  <GrowthMaterialLayout v-else class="graded-material-detail" :class="picker.pageClass" :aria-busy="status === 'pending'"
     :material="material" :title="family.familyName || family.name" :picker="picker"
     :usage-kind="family.subcategory === '武器突破' ? 'weapons' : 'characters'"
     :usage-label="picker.usage" :source-plan="sourcePlan" :needed="needed">
@@ -69,7 +66,7 @@ function moveGrade(event: KeyboardEvent, index: number) {
       <div class="material-grades" :class="picker.id" :style="{ '--grade-count': members.length }"
         role="group" :aria-label="`选择${picker.label}`">
         <button v-for="(grade, index) in members" :key="grade.id" type="button"
-          :aria-pressed="grade.id === material.id" :aria-label="grade.name"
+          :aria-pressed="grade.id === selectedId" :aria-label="grade.name"
           @click="selectGrade(grade.id)" @keydown="moveGrade($event, index)">
           <ArchiveImage :src="grade.image" alt="" eager />
           <span>{{ gradeLabels[index] }}</span>
@@ -79,7 +76,7 @@ function moveGrade(event: KeyboardEvent, index: number) {
     <template #sources>
       <ExperienceMaterialSources v-if="family.subcategory === '经验与强化'" :material="material" />
       <MaterialDomainSources v-else-if="picker.domain" :material="material" :label="picker.domain" />
-      <AscensionGemSources v-else :family="family" :material="material" />
+      <LazyAscensionGemSources v-else :family="family" :material="material" />
     </template>
   </GrowthMaterialLayout>
 </template>

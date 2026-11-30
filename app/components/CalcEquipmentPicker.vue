@@ -8,7 +8,6 @@ interface PickerItem {
 }
 const props = defineProps<{
   hint?: string;
-  open: boolean;
   title: string;
   subtitle: string;
   items: PickerItem[];
@@ -16,7 +15,7 @@ const props = defineProps<{
   kind: "weapon" | "artifact";
 }>();
 const emit = defineEmits<{ close: []; choose: [id: string] }>();
-const dialog = ref<HTMLDialogElement>();
+const dialog = useModalDialog();
 const query = ref("");
 const rarity = ref(0);
 const filtered = computed(() =>
@@ -34,32 +33,6 @@ const rarities = computed(() =>
 const current = computed(() =>
   props.items.find((item) => item.id === props.selected),
 );
-let oldOverflow: string | undefined;
-function unlock() {
-  if (oldOverflow !== undefined) {
-    document.body.style.overflow = oldOverflow;
-    oldOverflow = undefined;
-  }
-}
-watch(
-  () => props.open,
-  async (open) => {
-    if (open) {
-      query.value = "";
-      rarity.value = 0;
-      await nextTick();
-      if (!props.open || !dialog.value || dialog.value.open) return;
-      oldOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      dialog.value.showModal();
-    } else {
-      dialog.value?.close();
-      unlock();
-    }
-  },
-  { flush: "post" },
-);
-onBeforeUnmount(unlock);
 function backdrop(event: MouseEvent) {
   if (event.target !== dialog.value) return;
   const rect = dialog.value.getBoundingClientRect();
