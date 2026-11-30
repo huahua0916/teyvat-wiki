@@ -1,4 +1,4 @@
-import type { Material, ResourceEntry } from "../types.ts";
+import type { Material, GrowthFamily } from "../types.ts";
 
 const categories = [
   { name: "经验与摩拉", hint: "升级经验与养成费用" },
@@ -24,7 +24,7 @@ interface GrowthMaterialFamily {
 /** Presentation only: retain each grade's exact quantity and source link. */
 export function groupGrowthMaterials(
   items: Material[],
-  familyByMaterialId: ReadonlyMap<string, ResourceEntry>,
+  familyByMaterialId: ReadonlyMap<string, GrowthFamily>,
 ) {
   const groups = new Map<string, Map<string, GrowthMaterialFamily>>();
   for (const item of items) {

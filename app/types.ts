@@ -84,6 +84,7 @@ export interface EnemyCombat {
   sourceNote: string;
 }
 export interface Detail extends Entry {
+  growthFamilies?: GrowthFamily[];
   weaponProgression?: "temporary" | "resonance";
   refinementMaterial?: Pick<Material, "id" | "name">;
   refinementNote?: string;
@@ -148,8 +149,14 @@ export interface ResourceEntry extends Omit<Entry, "kind"> {
   referenceImage?: { src: string; label: string; source: string };
   tier?: string;
   family?: string;
-  location: ResourceLocation | null;
+  location: (Pick<ResourceLocation, "labelId" | "kind" | "name" | "regions"> & {
+    focusTargets: Pick<ResourceLocation["focusTargets"][number], "region" | "pointCount" | "url">[];
+  }) | null;
 }
+/** Fields needed to group growth costs and link each grade to its archive. */
+export type GrowthFamily = Pick<ResourceEntry, "id" | "name" | "familyName" | "category" | "subcategory" | "grouping"> & {
+  members?: { id: string }[];
+};
 export interface ResourceLink {
   id: string;
   kind: Kind | ResourceKind;
@@ -166,6 +173,7 @@ export interface ResourceLink {
   }[];
 }
 export interface ResourceDetail extends ResourceEntry {
+  location: ResourceLocation | null;
   effect?: string;
   recordNote?: string;
   recipes?: CraftRecipe[];

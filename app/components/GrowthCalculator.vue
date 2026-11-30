@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GrowthTalent, MaterialGroup } from "~/types";
+import type { GrowthFamily, GrowthTalent, MaterialGroup } from "~/types";
 import experience from "~/data/progression.json";
 import { groupGrowthMaterials } from "~/utils/growth-materials";
 import {
@@ -15,6 +15,7 @@ const props = defineProps<{
   name: string;
   materials: MaterialGroup[];
   talents: GrowthTalent[];
+  families: GrowthFamily[];
 }>();
 const states = computed(() => growthStates(props.kind, props.rarity));
 const growthKey = `growth:${props.kind}:${props.entryId}:${props.variantElement ?? ""}`;
@@ -76,9 +77,9 @@ const result = computed(() =>
     experience,
   ),
 );
-const { familyByMaterialId } = useResources();
+const familyByMaterialId = computed(() => indexMaterialFamilies(props.families));
 const materialCategories = computed(() => {
-  const categories = groupGrowthMaterials(result.value.items, familyByMaterialId);
+  const categories = groupGrowthMaterials(result.value.items, familyByMaterialId.value);
   if (props.kind !== "characters") return categories;
   const isSingle = (category: (typeof categories)[number]) =>
     category.families.length === 1 && category.families[0]!.items.length === 1;
@@ -92,10 +93,11 @@ const materialCategories = computed(() => {
   ];
 });
 function materialLink(id: string, count: number) {
-  const target = materialDetailRoute(id);
+  const family = familyByMaterialId.value.get(id);
+  const target = materialRouteForFamily(id, family);
   return {
     path: target.path,
-    hash: familyByMaterialId.get(id)?.grouping === "weekly-boss" ? `#material-${id}` : undefined,
+    hash: family?.grouping === "weekly-boss" ? `#material-${id}` : undefined,
     query: {
       ...target.query,
       from: `${props.kind}/${props.entryId}`,

@@ -9,8 +9,22 @@ export const gradedMaterialSections = {
 
 export type GradedMaterialFamily = ResourceEntry & { subcategory: keyof typeof gradedMaterialSections };
 
-export function isGradedMaterialFamily(family?: ResourceEntry): family is GradedMaterialFamily {
+export function isGradedMaterialFamily<T extends Pick<ResourceEntry, "category" | "subcategory">>(
+  family?: T,
+): family is T & { subcategory: keyof typeof gradedMaterialSections } {
   return family?.category === "养成材料" && !!family.subcategory && Object.hasOwn(gradedMaterialSections, family.subcategory);
+}
+
+export function indexMaterialFamilies<T extends { members?: { id: string }[] }>(families: T[]) {
+  return new Map(families.flatMap(family => (family.members || []).map(member => [member.id, family] as const)));
+}
+
+export function materialRouteForFamily(id: string, family?: Pick<ResourceEntry, "id" | "category" | "subcategory">) {
+  const seriesId = isGradedMaterialFamily(family) ? family.id : id;
+  return {
+    path: `/materials/${seriesId}`,
+    query: { material: seriesId === id ? undefined : id },
+  };
 }
 
 export function materialGradeLabels(family: GradedMaterialFamily): string[] {

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { groupGrowthMaterials } from "../app/utils/growth-materials.ts";
+import { indexMaterialFamilies, materialRouteForFamily } from "../app/utils/graded-materials.ts";
+import { growthFamiliesFor } from "../server/lib/public-archive.ts";
 import { calculateProgression } from "../app/utils/progression.ts";
 import type { ResourceEntry, Material, Detail } from "../app/types.ts";
 const read = (path: string) =>
@@ -89,4 +91,20 @@ test("unknown materials remain visible and empty plans have no sections", () => 
     { id: "future", name: "New material", image: "", count: 9 },
   ]);
   assert.equal(groups[0]!.name, "其他材料");
+});
+
+test("detail family summaries preserve groups and grade links for weapons and every traveler element", () => {
+  for (const [kind, id] of [["characters", "10000005"], ["characters", "10000002"], ["weapons", "15502"]]) {
+    const detail: Detail = read(`../app/data/details/${kind}/${id}.json`);
+    const local = indexMaterialFamilies(growthFamiliesFor(detail, families));
+    const experience = exp.materials[kind === "characters" ? "104003" : "104013"];
+    for (const plan of [detail, ...(detail.variants || [])]) {
+      const costs = [...plan.materials, ...(plan.growthTalents || []).flatMap(talent => talent.costs)];
+      const items: Material[] = [experience, exp.materials["202"], ...costs.flatMap(cost => cost.items)];
+      assert.deepEqual(groupGrowthMaterials(items, local), groupGrowthMaterials(items, families));
+      for (const item of items) {
+        assert.deepEqual(materialRouteForFamily(item.id, local.get(item.id)), materialRouteForFamily(item.id, families.get(item.id)));
+      }
+    }
+  }
 });

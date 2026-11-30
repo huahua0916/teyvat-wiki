@@ -487,6 +487,7 @@ useSeoMeta({
             :name="displayName"
             :materials="materials"
             :talents="growthTalents"
+            :families="detail.growthFamilies || []"
           />
         </section>
         <p v-if="kind === 'characters' && !sections.length" class="data-hint">

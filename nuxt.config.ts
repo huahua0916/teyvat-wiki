@@ -1,10 +1,24 @@
 import catalog from "./app/data/catalog.json";
 import resources from "./app/data/resource-catalog.json";
+import type { Entry } from "./app/types";
+import { expandTravelerEntries } from "./app/utils/traveler-variants";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+
+const archiveCounts = {
+  characters: 0,
+  weapons: 0,
+  artifacts: 0,
+  materials: resources.materialFamilies.length,
+  enemies: resources.entries.filter(entry => entry.kind === "enemies").length,
+};
+const visibleEntries = (catalog.entries as Entry[]).filter(entry => !entry.hidden);
+for (const entry of expandTravelerEntries(visibleEntries)) archiveCounts[entry.kind]++;
+
 export default defineNuxtConfig({
   compatibilityDate: "2026-10-12",
   devtools: { enabled: false },
+  appConfig: { archiveCounts, catalogMeta: catalog.meta },
   hooks: {
     async "nitro:build:public-assets"(nitro) {
       const { optimizeImages } = await import("./scripts/optimize-images");

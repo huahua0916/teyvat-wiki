@@ -29,6 +29,8 @@ const isPortal = computed(
           v-for="item in archiveNav"
           :key="item.to"
           :to="item.to"
+          prefetch
+          prefetch-on="interaction"
           :class="{ active: route.path.startsWith(item.to) }"
           >{{ item.name }}</NuxtLink
         >

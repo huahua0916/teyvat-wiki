@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { meta } = useCatalog();
+const { catalogMeta: meta } = useAppConfig();
 const archives = [
   { to: "/characters", name: "角色图鉴" },
   { to: "/weapons", name: "武器图鉴" },

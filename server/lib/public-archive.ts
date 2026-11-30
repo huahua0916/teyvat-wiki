@@ -1,10 +1,34 @@
 import { createError } from "h3";
-import type { Detail, ResourceDetail, ResourceEntry, WeeklyBossDetail } from "../../app/types.ts";
+import type { Detail, GrowthFamily, ResourceDetail, ResourceEntry, WeeklyBossDetail } from "../../app/types.ts";
 
 export type ArchiveKind = "characters" | "weapons" | "artifacts" | "materials" | "enemies";
 type ReadDetail = (kind: ArchiveKind, id: string) => Promise<Detail | ResourceDetail | null>;
 const kinds = new Set<string>(["characters", "weapons", "artifacts", "materials", "enemies"]);
 const notFound = () => createError({ statusCode: 404, statusMessage: "Archive entry not found", message: "没有找到这条资料" });
+
+export function growthFamiliesFor(detail: Detail, byMaterialId: ReadonlyMap<string, ResourceEntry>): GrowthFamily[] {
+  // The progression calculator adds experience and Mora to the listed upgrade costs.
+  const materialIds = new Set(["202", detail.kind === "characters" ? "104003" : "104013"]);
+  for (const plan of [detail, ...(detail.variants || [])]) {
+    const costs = [...plan.materials, ...(plan.growthTalents || []).flatMap(talent => talent.costs)];
+    for (const group of costs) {
+      for (const material of group.items) materialIds.add(material.id);
+    }
+  }
+  const families = new Set<ResourceEntry>();
+  for (const id of materialIds) {
+    const family = byMaterialId.get(id);
+    if (family) families.add(family);
+  }
+  return Array.from(families, family => ({
+    id: family.id,
+    name: family.familyName || family.name,
+    category: family.category,
+    subcategory: family.subcategory,
+    grouping: family.grouping,
+    members: family.members?.map(member => ({ id: member.id })),
+  }));
+}
 
 export async function readPublicArchive(
   kind: string,

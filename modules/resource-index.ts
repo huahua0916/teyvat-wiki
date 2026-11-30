@@ -1,0 +1,35 @@
+import { addTemplate, defineNuxtModule } from "nuxt/kit";
+import catalog from "../app/data/resource-catalog.json";
+
+type SourceEntry = (typeof catalog.entries)[number] | (typeof catalog.materialFamilies)[number];
+
+function listEntry(entry: SourceEntry) {
+  const location = entry.location;
+  if (!location) return entry;
+  // Gem source cards link to the first usable enemy map target. Detail routes
+  // load their complete map data separately, including coordinates and routes.
+  const target = entry.kind === "enemies"
+    ? location.focusTargets.find(t => t.pointCount > 0 && t.url)
+    : undefined;
+  return {
+    ...entry,
+    location: {
+      labelId: location.labelId, kind: location.kind, name: location.name, regions: location.regions,
+      focusTargets: target ? [{ region: target.region, pointCount: target.pointCount, url: target.url }] : [],
+    },
+  };
+}
+
+export default defineNuxtModule({
+  setup() {
+    addTemplate({
+      filename: "resource-index.json",
+      write: true,
+      getContents: () => JSON.stringify({
+        ...catalog,
+        entries: catalog.entries.map(listEntry),
+        materialFamilies: catalog.materialFamilies.map(listEntry),
+      }),
+    });
+  },
+});

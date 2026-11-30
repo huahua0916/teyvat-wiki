@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { meta } = useCatalog();
+const { catalogMeta: meta } = useAppConfig();
 useSeoMeta({
   title: "使用指南与站点说明 · 提瓦特图鉴",
   description:

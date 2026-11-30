@@ -1,6 +1,5 @@
 <script setup lang="ts">
-const { browseEntries } = useCatalog();
-const { browseEntries: resources } = useResources();
+const { archiveCounts } = useAppConfig();
 const categories = [
   {
     kind: "characters",
@@ -47,13 +46,7 @@ const categories = [
     mark: "♜",
     text: "了解强敌与掉落，规划下一次讨伐。",
   },
-].map((category) => ({
-  ...category,
-  count: (category.kind === "materials" || category.kind === "enemies"
-    ? resources
-    : browseEntries
-  ).filter((entry) => entry.kind === category.kind).length,
-}));
+] as const;
 </script>
 <template>
   <HomeFeaturePanel
@@ -68,6 +61,8 @@ const categories = [
         v-for="category in categories"
         :key="category.kind"
         :to="`/${category.kind}`"
+        prefetch
+        prefetch-on="interaction"
         class="category-card"
         :aria-label="category.name"
         ><span class="category-mark" aria-hidden="true">{{
@@ -79,7 +74,7 @@ const categories = [
         <div class="category-top">
           <span>{{ category.english }}</span
           ><span
-            >{{ category.count }}
+            >{{ archiveCounts[category.kind] }}
             {{ category.kind === "materials" ? "组素材" : "条资料" }} ↗</span
           >
         </div>
@@ -88,7 +83,7 @@ const categories = [
           ><span class="category-short-name">{{ category.shortName }}</span>
         </h3>
         <span class="category-mobile-count"
-          >{{ category.count }}
+          >{{ archiveCounts[category.kind] }}
           {{ category.kind === "materials" ? "组" : "条" }}</span
         >
         <p>{{ category.text }}</p></NuxtLink
