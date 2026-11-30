@@ -40,7 +40,7 @@ const records = await Promise.all(members.map(m => useArchiveData<ResourceDetail
 const selected = computed(() => records[members.findIndex(m => m.id === selectedId.value)]!);
 const material = computed(() => selected.value.data.value);
 if (import.meta.server && !material.value) setResponseStatus(503);
-useHead({ link: [{ rel: "canonical", href: familyPath }] });
+useHead({ link: [{ rel: "canonical", href: router.resolve(familyPath).href }] });
 useSeoMeta({
   title: () => `${material.value?.name || props.family.name} · 素材图鉴`,
   description: () => material.value?.description,

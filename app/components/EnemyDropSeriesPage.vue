@@ -76,7 +76,7 @@ watch(data, () => {
   if (!uses.value.some(g => g.value === usageKind.value)) usageKind.value = uses.value[0]?.value || "";
 }, { immediate: true });
 useSeoMeta({ title: () => `${title.value} · 素材图鉴`, description: () => material.value?.description });
-useHead({ link: [{ rel: "canonical", href: `/materials/${props.family.id}` }] });
+useHead({ link: [{ rel: "canonical", href: router.resolve(`/materials/${props.family.id}`).href }] });
 </script>
 <template>
   <ArchiveLoadError v-if="!data || !material" kind="materials" :name="title" :pending="status === 'pending'" @retry="refresh()" />

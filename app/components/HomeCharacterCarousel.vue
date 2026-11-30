@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import slides from "~/data/home-characters.json";
+const imageUrl = usePublicImageUrl();
 const active = ref(0);
 const paused = ref(false);
 const hovering = ref(false);
@@ -42,7 +43,7 @@ function onMotionChange() {
 }
 function preloadNext() {
   const image = new Image();
-  image.src = slides[(active.value + 1) % slides.length]!.image;
+  image.src = imageUrl(slides[(active.value + 1) % slides.length]!.image);
 }
 watch([active, paused, hovering], () => {
   if (mounted) {
@@ -95,7 +96,7 @@ onBeforeUnmount(() => {
         <img
           :key="current.id"
           class="carousel-art"
-          :src="current.image"
+          :src="imageUrl(current.image)"
           :alt="`${current.name}角色立绘`"
           :style="{ transform: `translateX(-${current.focus}%)` }"
           decoding="async"
