@@ -1,9 +1,17 @@
 import catalog from "./app/data/catalog.json";
 import resources from "./app/data/resource-catalog.json";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 export default defineNuxtConfig({
   compatibilityDate: "2026-10-12",
   devtools: { enabled: false },
+  hooks: {
+    async "nitro:build:public-assets"(nitro) {
+      const { optimizeImages } = await import("./scripts/optimize-images");
+      const publicDir = nitro.options.output.publicDir;
+      await optimizeImages(join(publicDir, "images"), join(publicDir, "images-webp"));
+    },
+  },
   experimental: {
     // Initial data stays in HTML; client navigation uses named archive APIs.
     payloadExtraction: false,

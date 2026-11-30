@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import slides from "~/data/home-characters.json";
 const imageUrl = usePublicImageUrl();
+const mobileMedia = "(max-width: 760px)";
+const artwork = useTemplateRef<HTMLImageElement>("artwork");
+const preloaded = new Set<string>();
 const active = ref(0);
 const paused = ref(false);
 const hovering = ref(false);
@@ -17,7 +20,9 @@ function stop() {
 }
 function schedule() {
   stop();
-  if (!mounted || paused.value || hovering.value || document.hidden) return;
+  const visibleArt = artwork.value;
+  if (!mounted || paused.value || hovering.value || document.hidden || !visibleArt?.complete) return;
+  if (visibleArt.naturalWidth && !usingDataSaver()) preloadNext(visibleArt);
   timer = setTimeout(() => {
     active.value = (active.value + 1) % slides.length;
   }, 6000);
@@ -41,23 +46,27 @@ function onPointerUp(event: PointerEvent) {
 function onMotionChange() {
   if (motion?.matches) paused.value = true;
 }
-function preloadNext() {
-  const image = new Image();
-  image.src = imageUrl(slides[(active.value + 1) % slides.length]!.image);
+function usingDataSaver() {
+  return (navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData === true;
 }
-watch([active, paused, hovering], () => {
-  if (mounted) {
-    preloadNext();
-    schedule();
-  }
-});
+function preloadNext(visibleArt: HTMLImageElement) {
+  const next = slides[(active.value + 1) % slides.length]!.image;
+  const url = visibleArt.currentSrc === visibleArt.src
+    ? imageUrl(next)
+    : imageUrl(next, window.matchMedia(mobileMedia).matches ? "small" : "webp");
+  if (preloaded.has(url)) return;
+  preloaded.add(url);
+  const image = new Image();
+  image.fetchPriority = "low";
+  image.src = url;
+}
+watch([active, paused, hovering], schedule, { flush: "post" });
 onMounted(() => {
   mounted = true;
   motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  paused.value = motion.matches;
+  paused.value = motion.matches || usingDataSaver();
   motion.addEventListener("change", onMotionChange);
   document.addEventListener("visibilitychange", schedule);
-  preloadNext();
   schedule();
 });
 onBeforeUnmount(() => {
@@ -93,16 +102,22 @@ onBeforeUnmount(() => {
         >TRAVELERS OF TEYVAT</span
       >
       <Transition name="character-fade">
-        <img
-          :key="current.id"
-          class="carousel-art"
-          :src="imageUrl(current.image)"
-          :alt="`${current.name}角色立绘`"
-          :style="{ transform: `translateX(-${current.focus}%)` }"
-          decoding="async"
-          :fetchpriority="active === 0 ? 'high' : 'auto'"
-          draggable="false"
-        />
+        <picture :key="current.id" class="carousel-picture">
+          <source :media="mobileMedia" type="image/webp" :srcset="imageUrl(current.image, 'small')" />
+          <source type="image/webp" :srcset="imageUrl(current.image, 'webp')" />
+          <img
+            ref="artwork"
+            class="carousel-art"
+            :src="imageUrl(current.image)"
+            :alt="`${current.name}角色立绘`"
+            :style="{ transform: `translateX(-${current.focus}%)` }"
+            decoding="async"
+            :fetchpriority="active === 0 ? 'high' : 'auto'"
+            draggable="false"
+            @load="schedule"
+            @error="schedule"
+          />
+        </picture>
       </Transition>
     </div>
     <div class="carousel-caption">
@@ -202,6 +217,10 @@ onBeforeUnmount(() => {
   inset: 20px;
   border: 1px dashed color-mix(in srgb, var(--slide-accent) 20%, transparent);
   border-radius: 50%;
+}
+.carousel-picture {
+  position: absolute;
+  inset: 0;
 }
 .carousel-art {
   position: absolute;

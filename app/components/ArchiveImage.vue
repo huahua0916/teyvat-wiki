@@ -1,22 +1,27 @@
 <script setup lang="ts">
 const props = defineProps<{ src: string; alt: string; eager?: boolean }>();
 const imageUrl = usePublicImageUrl();
-const failed = ref(false);
+const format = ref<"webp" | "original" | "failed">("webp");
+const original = computed(() => imageUrl(props.src));
+const url = computed(() => format.value === "webp" ? imageUrl(props.src, "webp") : original.value);
 watch(
   () => props.src,
   () => {
-    failed.value = false;
+    format.value = "webp";
   },
 );
+function retryOriginal() {
+  format.value = url.value === original.value ? "failed" : "original";
+}
 </script>
 <template>
   <img
-    v-if="src && !failed"
-    :src="imageUrl(src)"
+    v-if="src && format !== 'failed'"
+    :src="url"
     :alt="alt"
     :loading="eager ? 'eager' : 'lazy'"
     decoding="async"
-    @error="failed = true"
+    @error="retryOriginal"
   />
   <span
     v-else

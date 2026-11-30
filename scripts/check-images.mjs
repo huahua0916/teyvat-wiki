@@ -87,6 +87,14 @@ for (const path of paths) {
       file.equals(original),
       `${root}${path}: stale image in generated site`,
     );
+    if (root !== "public" && path.endsWith(".png")) {
+      const stem = root + path.replace("/images/", "/images-webp/").slice(0, -4);
+      const variants = path.startsWith("/images/home/") ? [".webp", ".small.webp"] : [".webp"];
+      for (const suffix of variants) {
+        const optimized = await readFile(stem + suffix);
+        assert.equal(optimized.toString("ascii", 8, 12), "WEBP", stem + suffix);
+      }
+    }
   }
   bytes += original.length;
 }
