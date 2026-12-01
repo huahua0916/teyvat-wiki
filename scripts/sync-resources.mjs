@@ -1,4 +1,5 @@
 import db from "./lib/source-db.mjs";
+import field from "./data/enemy-field-records-7.2.json" with { type: "json" };
 import { travelerMaterialElements } from "../app/utils/traveler-variants.ts";
 import materialDisplay from "./data/material-display-7.2.json" with { type: "json" };
 import { createLocationResolver } from "./lib/resource-locations.mjs";
@@ -118,6 +119,7 @@ for (const id of [
 }
 const {
   resolve: location,
+  byName,
   entrance,
   sourceLocations,
 } = createLocationResolver(map);
@@ -144,6 +146,7 @@ const base = (x, kind) => ({
 const enemyDetails = enemies.map((x) => {
   // The handbook and combat template can assign different ranks to the same enemy.
   const handbookTier = x.investigation?.categoryText;
+  const record = field.records[x.id];
   const tier =
     x.categoryType === "CODEX_SUBTYPE_BOSS"
       ? "征讨强敌"
@@ -153,7 +156,7 @@ const enemyDetails = enemies.map((x) => {
     category: x.categoryText || "其他敌人",
     tier,
     secondary: tier,
-    family: x.investigation?.name || x.name,
+    family: x.investigation?.name || record?.family || x.name,
     location: location(x, "enemies"),
   };
   entry.tags = [
@@ -162,12 +165,23 @@ const enemyDetails = enemies.map((x) => {
     entry.tier,
     entry.family,
     ...(x.specialNames || []),
-    ...(entry.location?.regions || []),
+    ...(entry.location?.regions || (record?.fieldMap ? [record.fieldMap.region] : [])),
   ];
+  const artifacts = archive.filter(item => item.kind === "artifacts");
+  const extraMaterials = (record?.materials || []).map(id => {
+    const material = materialMap.get(id);
+    if (!material) throw new Error("Unknown enemy drop " + id);
+    return { id, name: material.name };
+  });
+  const extraSets = (record?.artifacts || []).map(id => {
+    const artifact = artifacts.find(set => set.id === String(id));
+    if (!artifact) throw new Error("Unknown artifact drop " + id);
+    return { name: artifact.name };
+  });
   const drops = dropLinks(
-    x.rewardPreview,
+    [...(x.rewardPreview || []), ...extraMaterials, ...extraSets],
     materialMap,
-    archive.filter((x) => x.kind === "artifacts"),
+    artifacts,
   ).map((d) => ({
     ...d,
     image:
@@ -204,10 +218,12 @@ const enemyDetails = enemies.map((x) => {
   ];
   const detail = {
     ...entry,
-    version: x.version || "",
+    version: record?.version || x.version || "",
     specialNames: x.specialNames || [],
     investigation: clean(x.investigation?.description),
     drops,
+    ...(record?.dropNote && { dropNote: record.dropNote }),
+    ...(record?.locationNote && { locationNote: record.locationNote }),
     stats,
     domainPlaces,
   };
@@ -227,18 +243,14 @@ for (const x of materials) {
   const droppingEnemies = enemyDetails.filter((e) =>
     e.drops.some((d) => d.kind === "materials" && d.id === String(x.id)),
   );
-  // Its monster reward table is empty, but all three material records name the enemy.
-  if (sources.some(s => /^(?:\d+级以上)?深邃拟覆叶掉落$/.test(s))) {
-    const enemy = enemyDetails.find(e => e.name === "深邃拟覆叶");
-    if (enemy && !droppingEnemies.includes(enemy)) {
-      droppingEnemies.push(enemy);
-      enemy.drops.push({ id: String(x.id), kind: "materials", name: clean(x.name), rarity: x.rarity, image: icons.get(String(x.id)) });
-    }
-  }
   const dropLocations = [
     ...new Map(
       [
-        ...droppingEnemies.filter((e) => e.location).map((e) => e.location),
+        ...droppingEnemies.filter(e => e.location).map(e => {
+          // The material series uses the whole map layer shared by its dropping enemies.
+          const record = field.records[e.id];
+          return record?.pointIds ? byName(record.mapLabel) : e.location;
+        }),
         ...sourceLocations(sources),
       ].map((l) => [`${l.labelId}/${l.pointId || ""}`, l]),
     ).values(),

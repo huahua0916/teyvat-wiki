@@ -13,6 +13,8 @@ const load = async (id: string) => JSON.parse(await readFile(new URL(`resources/
 const grouped = new Map([
   ["112005", [9, 4, 6, 5, 3]],
   ["112014", [5, 3]],
+  ["112017", [5, 3]],
+  ["112020", [4, 3]],
   ["112023", [1, 1, 1]],
   ["112032", [6, 1, 2]],
   ["112041", [1, 1, 1]],

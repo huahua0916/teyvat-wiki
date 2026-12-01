@@ -9,6 +9,10 @@ const enemyTiers = [
 
 export const weeklyBossCategory = "值得铭记的强敌";
 
+export function enemyTierTitle(value?: string) {
+  return enemyTiers.find(tier => tier.value === value)?.title || value || "";
+}
+
 export function enemyTierChoices(entries: ResourceEntry[]) {
   const values = new Set(entries.map((entry) => entry.tier || "其他"));
   const choices = enemyTiers.filter(({ value }) => values.has(value));
@@ -37,8 +41,9 @@ export function orderEnemies(entries: ResourceEntry[]) {
 }
 
 export function enemyMatchesQuery(entry: ResourceEntry, query: string) {
-  const title = enemyTiers.find((tier) => tier.value === entry.tier)?.title || "";
-  return title.includes(query) || entry.tags.join(" ").toLocaleLowerCase().includes(query);
+  const title = enemyTierTitle(entry.tier);
+  return title.includes(query) || !!entry.location?.name.toLocaleLowerCase().includes(query) ||
+    entry.tags.join(" ").toLocaleLowerCase().includes(query);
 }
 
 function overviewCards(items: ResourceEntry[]) {

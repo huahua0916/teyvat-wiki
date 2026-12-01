@@ -1,7 +1,7 @@
 import db from "genshin-db";
 import supplement from "../data/source-supplement-7.2.json" with { type: "json" };
 
-// The npm release omits ten material records and two source enemies from 7.2.
+// The npm release omits some material and enemy records from 7.2.
 // Import the original records from the pinned upstream commit, without
 // replacing records supplied by future package releases.
 db.addData(supplement, false);

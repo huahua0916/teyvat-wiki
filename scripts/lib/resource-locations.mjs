@@ -1,4 +1,6 @@
-import { mapUrl } from "./map-focus.mjs";
+import { focusPoints, mapUrl } from "./map-focus.mjs";
+import field from "../data/enemy-field-records-7.2.json" with { type: "json" };
+import patrols from "../data/enemy-patrols.json" with { type: "json" };
 import { cleanResourceText } from "./resource-links.mjs";
 // Explicit aliases, never fuzzy-match unrelated enemy variants.
 const enemyAliases = {
@@ -25,6 +27,7 @@ const normalize = (s) =>
     .replace(/菫/g, "堇")
     .replace(/[「」【】“”\s]/g, "");
 export function createLocationResolver(snapshot) {
+  const areaNames = new Map(snapshot.areas.map(a => [a.id, a.name]));
   const mapName = (id) =>
     id === 2
       ? "提瓦特"
@@ -114,9 +117,18 @@ export function createLocationResolver(snapshot) {
         exact.length ? exact : leaves.filter((l) => l.name === entry.name),
       );
     }
+    const record = field.records[entry.id];
+    if (record?.pointIds) {
+      const matches = leaves.filter(l => l.name === record.mapLabel).map(label => {
+        const points = patrols.encounterPoints.filter(p => p.mapId === label.mapId && p.labelId === label.id && record.pointIds.includes(p.id));
+        return { ...label, name: entry.name, focuses: focusPoints(points, areaNames), routes: [] };
+      });
+      return fromLabels(matches);
+    }
     return (
       byName(entry.name) ||
       byName(entry.investigation?.name) ||
+      byName(record?.mapLabel) ||
       byName(
         enemyAliases[entry.name] || enemyAliases[entry.investigation?.name],
       ) ||
@@ -130,5 +142,5 @@ export function createLocationResolver(snapshot) {
       .map((name) => byName(name === "愚人众·先遣队" ? "愚人众先遣队" : name))
       .filter(Boolean);
   }
-  return { resolve, entrance, sourceLocations };
+  return { resolve, byName, entrance, sourceLocations };
 }

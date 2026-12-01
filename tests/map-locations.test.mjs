@@ -57,6 +57,47 @@ test("coordinate order, map and zoom are encoded without losing zero values", ()
   assert.equal(q.get("zoom"), "0");
   assert.equal(q.get("shown_types"), "333");
 });
+test("every enemy has a drop disposition and a destination appropriate to its encounter", () => {
+  const { records } = read("scripts/data/enemy-field-records-7.2.json");
+  const { groups, encounterPoints } = read("scripts/data/enemy-patrols.json");
+  const entries = read("app/data/resource-catalog.json").entries.filter(e => e.kind === "enemies");
+  for (const entry of entries) {
+    const d = read(`app/data/resources/enemies/${entry.id}.json`);
+    if (d.id === "22020201") {
+      assert.deepEqual(d.drops, []);
+      assert.match(d.dropNote, /无常规讨伐掉落/);
+      assert.match(d.locationNote, /无常驻讨伐点/);
+      assert(!d.location && !d.fieldMap && !d.patrolRoutes);
+      continue;
+    }
+    assert.ok(d.drops.length, d.name);
+    const targets = d.fieldMap ? [d.fieldMap.target] : d.location.focusTargets;
+    assert(targets.length, d.name);
+    const record = records[d.id];
+    for (const [region, stops] of Object.entries(d.patrolRoutes || {})) {
+      const target = targets.find(t => region === t.mapId + "/" + t.areaId);
+      assert(target && stops.length >= 2 && stops.length <= target.pointCount, d.name);
+      assert.equal(new Set(stops.map(s => s.id)).size, stops.length, d.name);
+      const labelId = d.location?.labelId;
+      const markers = record?.fieldMap?.stops || (record?.pointIds
+        ? encounterPoints.filter(p => record.pointIds.includes(p.id) && p.area_id === target.areaId && p.mapId === target.mapId)
+            .map(p => ({ id: p.id, center: [p.y_pos, p.x_pos] }))
+        : groups[labelId + "/" + region]);
+      for (const stop of stops) {
+        assert(!record?.oncePoints?.includes(stop.id), d.name);
+        const marker = markers.find(p => p.id === stop.id);
+        assert(marker, d.name);
+        assert.equal(stop.url, mapUrl({ mapId: target.mapId, labelId, center: marker.center, zoom: 1 }), d.name);
+      }
+    }
+    if (d.id === "22030201") {
+      assert.match(d.locationNote, /一次性/);
+      assert(!d.patrolRoutes && !d.location.routes.length);
+    } else if (["普通", "精英"].includes(d.tier)) {
+      assert(d.location?.routes.length || Object.keys(d.patrolRoutes || {}).length, d.name);
+    }
+  }
+});
 test("focus uses a real point in a dense patch, separates regions and ignores invalid coordinates", () => {
   const points = [
     { id: 1, area_id: 1, x_pos: 10, y_pos: 10 },
@@ -116,6 +157,21 @@ test("independent underground maps and cross-map distributions remain selectable
     new Set(coral.focusTargets.map((f) => `${f.mapId}/${f.areaId}`)).size,
     coral.focusTargets.length,
   );
+});
+test("the two 7.2 chimera variants use verified repeatable encounters within the shared layer", () => {
+  const expected = {
+    26310701: ["嵌合鳄蹄兽", [106845, 106838, 106834, 106831, 106826, 106824]],
+    26310801: ["嵌合蝎尾怪", [106845, 106840, 106832, 106828, 106824]],
+  };
+  for (const [id, [name, ids]] of Object.entries(expected)) {
+    const enemy = read(`app/data/resources/enemies/${id}.json`);
+    assert.equal(enemy.name, name);
+    assert.equal(enemy.family, "异种合成魔兽");
+    assert.deepEqual(enemy.drops.map(d => d.id).sort(), ["112149", "112150", "112151", "202"]);
+    assert.equal(enemy.location.labelId, 845);
+    assert.equal(enemy.location.pointCount, ids.length);
+    assert.deepEqual(new Set(enemy.patrolRoutes["2/16"].map(p => p.id)), new Set(ids));
+  }
 });
 test("Fontaine artifact entrances with unnamed map markers resolve to their surface coordinates", () => {
   for (const [name, pointId, center] of [

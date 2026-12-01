@@ -316,6 +316,34 @@
               "rarity": 3
             }
           ]
+        },
+        "chimericcrocohoof": {
+          "id": 26310701,
+          "monsterId": 26310701,
+          "name": "嵌合鳄蹄兽",
+          "specialNames": [
+            "嵌合鳄蹄兽"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "COMMON",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "异种魔兽",
+          "description": "冻土之上一度盛行的生物炼金的产物，异种合成魔兽。\n以「陆上的凶兽」为概念而制造的合成兽兵，从一开始就是为了能够在战场上大量投放而被制造了出来，四蹄是为与高速行进的兽潮相撞，巨大的裂口则是为了撕开漆黑的战线。唯一可惜的是，在陆上的鳄兽无法像水中的原型那样翻滚撕咬，不过世上的事总是这样，有舍有得。",
+          "rewardPreview": []
+        },
+        "chimericskorp": {
+          "id": 26310801,
+          "monsterId": 26310801,
+          "name": "嵌合蝎尾怪",
+          "specialNames": [
+            "嵌合蝎尾怪"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "COMMON",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "异种魔兽",
+          "description": "生物炼金的产物，成型十分特殊的合成魔兽。\n传闻中，蝎尾鸡身的怪物拥有一旦对视就会令人石化的恐怖能力。创造者当然确信自己并没有令其拥有这样恐怖的功能，但为何有这样的说法流传，稍加思索后他认为…「或许只是因其身带的毒素能令人肌肉僵硬导致的吧。」",
+          "rewardPreview": []
         }
       }
     },
@@ -633,6 +661,34 @@
               "rarity": 3
             }
           ]
+        },
+        "chimericcrocohoof": {
+          "id": 26310701,
+          "monsterId": 26310701,
+          "name": "Chimeric Crocohoof",
+          "specialNames": [
+            "Chimeric Crocohoof"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "COMMON",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "Mystical Beasts",
+          "description": "These Aberrant Chimeric Monsters are products of the bio-alchemy that once flourished across the frozen wastes.\nThese creatures, pawns of artifice, were engineered as \"terrestrial predatory beasts\" and designed from the outset for mass deployment on the battlefield. Their hooves were built to withstand collisions with high-speed stampeding monstrous herds, while their massive, gaping maws were meant to tear through the pitch-black battle lines. The only drawback is that these land-based crocodilian beasts cannot execute the \"death roll\" and tearing bite of their aquatic progenitors — equivalent exchange keeps the world turning, as they say.",
+          "rewardPreview": []
+        },
+        "chimericskorp": {
+          "id": 26310801,
+          "monsterId": 26310801,
+          "name": "Chimeric Skorp",
+          "specialNames": [
+            "Chimeric Skorp"
+          ],
+          "monsterType": "MONSTER_ORDINARY",
+          "enemyType": "COMMON",
+          "categoryType": "CODEX_SUBTYPE_BEAST",
+          "categoryText": "Mystical Beasts",
+          "description": "A product of bio-alchemy that has taken a particularly unique shape.\nLegend has it that this monster, possessing the body of a rooster and the tail of a scorpion, wields a terrifying power that turns anyone who meets its gaze to stone. Its creator could've sworn that he had not endowed it with such a horrific ability. Yet, after a moment's reflection on why such a rumor might persist, he reasoned... \"Perhaps it stems from the fact that its toxins cause muscle rigidity.\"",
+          "rewardPreview": []
         }
       }
     }
@@ -678,6 +734,12 @@
       "wavebinder": {
         "filename_icon": "UI_MonsterIcon_Volkodlak_Whale",
         "filename_investigationIcon": "UI_MonsterIcon_Volkodlak_Whale"
+      },
+      "chimericcrocohoof": {
+        "filename_icon": "UI_MonsterIcon_Chimera_CrocodileBoar"
+      },
+      "chimericskorp": {
+        "filename_icon": "UI_MonsterIcon_Chimera_ScorpionChicken"
       }
     }
   },
@@ -724,15 +786,21 @@
       "enemies": {
         "namemap": {
           "iceboundreflection": "冰结镜映体",
-          "wavebinder": "浪涛锚定者"
+          "wavebinder": "浪涛锚定者",
+          "chimericcrocohoof": "嵌合鳄蹄兽",
+          "chimericskorp": "嵌合蝎尾怪"
         },
         "names": {
           "冰结镜映体": "iceboundreflection",
-          "浪涛锚定者": "wavebinder"
+          "浪涛锚定者": "wavebinder",
+          "嵌合鳄蹄兽": "chimericcrocohoof",
+          "嵌合蝎尾怪": "chimericskorp"
         },
         "aliases": {
           "20090101": "iceboundreflection",
-          "25134601": "wavebinder"
+          "25134601": "wavebinder",
+          "26310701": "chimericcrocohoof",
+          "26310801": "chimericskorp"
         }
       }
     },
@@ -778,15 +846,21 @@
       "enemies": {
         "namemap": {
           "iceboundreflection": "Icebound Reflection",
-          "wavebinder": "Wavebinder"
+          "wavebinder": "Wavebinder",
+          "chimericcrocohoof": "Chimeric Crocohoof",
+          "chimericskorp": "Chimeric Skorp"
         },
         "names": {
           "Icebound Reflection": "iceboundreflection",
-          "Wavebinder": "wavebinder"
+          "Wavebinder": "wavebinder",
+          "Chimeric Crocohoof": "chimericcrocohoof",
+          "Chimeric Skorp": "chimericskorp"
         },
         "aliases": {
           "20090101": "iceboundreflection",
-          "25134601": "wavebinder"
+          "25134601": "wavebinder",
+          "26310701": "chimericcrocohoof",
+          "26310801": "chimericskorp"
         }
       }
     }
@@ -836,14 +910,61 @@
           "attack": "GROW_CURVE_ATTACK_2",
           "defense": "GROW_CURVE_DEFENSE"
         }
+      },
+      "chimericcrocohoof": {
+        "resistance": {
+          "physical": 0.1,
+          "pyro": 0.1,
+          "dendro": 0.1,
+          "hydro": 0.2,
+          "geo": 0.1,
+          "anemo": 0.1,
+          "cryo": 0.1,
+          "electro": 0.1
+        },
+        "base": {
+          "hp": 27.168,
+          "attack": 30.144,
+          "defense": 500
+        },
+        "curve": {
+          "hp": "GROW_CURVE_HP_2",
+          "attack": "GROW_CURVE_ATTACK_2",
+          "defense": "GROW_CURVE_DEFENSE"
+        }
+      },
+      "chimericskorp": {
+        "resistance": {
+          "physical": 0.1,
+          "pyro": 0.1,
+          "dendro": 0.3,
+          "hydro": 0.1,
+          "geo": 0.1,
+          "anemo": 0.1,
+          "cryo": 0.1,
+          "electro": 0.1
+        },
+        "base": {
+          "hp": 114.1056,
+          "attack": 55.264,
+          "defense": 500
+        },
+        "curve": {
+          "hp": "GROW_CURVE_HP_2",
+          "attack": "GROW_CURVE_ATTACK_2",
+          "defense": "GROW_CURVE_DEFENSE"
+        }
       }
     }
   },
   "version": {
     "enemies": {
       "iceboundreflection": "7.2",
-      "wavebinder": "7.2"
+      "wavebinder": "7.2",
+      "chimericcrocohoof": "7.2",
+      "chimericskorp": "7.2"
     }
   },
-  "additionalMaterialsRetrievedAt": "2026-11-25"
+  "additionalMaterialsRetrievedAt": "2026-11-25",
+  "additionalEnemiesRetrievedAt": "2026-12-01"
 }

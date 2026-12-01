@@ -47334,5 +47334,29 @@
   "https://static.nanoka.cc/assets/gi/UI_ItemIcon_112158.webp": {
     "path": "/images/assets/UI_ItemIcon_112158.png",
     "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112158.png"
+  },
+  "asset:UI_MonsterIcon_Chimera_CrocodileBoar": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_CrocodileBoar.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_CrocodileBoar.png"
+  },
+  "https://enka.network/ui/UI_MonsterIcon_Chimera_CrocodileBoar.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_CrocodileBoar.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_CrocodileBoar.png"
+  },
+  "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_CrocodileBoar.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_CrocodileBoar.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_CrocodileBoar.png"
+  },
+  "asset:UI_MonsterIcon_Chimera_ScorpionChicken": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_ScorpionChicken.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png"
+  },
+  "https://enka.network/ui/UI_MonsterIcon_Chimera_ScorpionChicken.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_ScorpionChicken.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png"
+  },
+  "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_ScorpionChicken.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png"
   }
 }

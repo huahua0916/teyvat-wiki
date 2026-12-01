@@ -285,23 +285,12 @@
   .site-shell .detail-page .material-series-options a { padding: 5px; gap: 4px; }
   .site-shell .detail-page .recipe-card { padding: 9px; }
   .site-shell .detail-page .recipe-items img { width: 28px; height: 28px; }
-  .site-shell .detail-page .enemy-drop-groups { gap: 10px; }
-  .site-shell .detail-page .enemy-drop-group h3 { font-size: 12px; margin-bottom: 6px; }
-  .site-shell .detail-page .enemy-drop-family { padding: 6px; }
-  .site-shell .detail-page .enemy-drop-grades { grid-template-columns: repeat(var(--drop-grades), minmax(0, 1fr)); gap: 3px; }
-  .site-shell .detail-page .enemy-drop-item { padding: 5px 3px; gap: 2px; }
-  .site-shell .detail-page .enemy-drop-item img,
-  .site-shell .detail-page .enemy-drop-placeholder { width: 28px; height: 28px; }
-  .site-shell .detail-page .enemy-drop-copy strong { font-size: 10px; }
 }
 
 @media (max-width: 760px) {
   .site-shell .detail-page .compact-resource-description:not(.expanded) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .site-shell .detail-page .resource-description-toggle { display: block; font-size: 11px; min-height: 28px; padding: 3px 0; margin: 0; }
   .site-shell .detail-page .scaling-legend { font-size: 10px; line-height: 1.6; margin: 6px 0; }
-  .site-shell .detail-page .resistance-grid div { padding: 6px 4px; }
-  .site-shell .detail-page .resistance-grid dt { font-size: 10px; }
-  .site-shell .detail-page .resistance-grid dd { font-size: 14px; margin-top: 3px; }
   .site-shell .detail-page .material-series-title { flex-direction: row; align-items: baseline; gap: 6px; margin-bottom: 7px; }
   .site-shell .detail-page .material-series-title > span { font-size: 10px; }
   .site-shell .detail-page .material-series-options { grid-template-columns: repeat(var(--member-count), minmax(0, 1fr)); gap: 4px; }

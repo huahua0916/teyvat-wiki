@@ -1,4 +1,11 @@
 import db from "./lib/source-db.mjs";
+import templates from "./data/enemy-templates-7.2.json" with { type: "json" };
+import field from "./data/enemy-field-records-7.2.json" with { type: "json" };
+import phaseMechanics from "./data/enemy-phase-mechanics-7.2.json" with { type: "json" };
+import mechanicNotes from "./data/enemy-mechanic-notes-7.2.json" with { type: "json" };
+import patrols from "./data/enemy-patrols.json" with { type: "json" };
+import { patrolStops } from "./lib/enemy-patrols.mjs";
+import { mapUrl } from "./lib/map-focus.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createLocationResolver } from "./lib/resource-locations.mjs";
 import { weaponWishAcquisition } from "./lib/weapon-wishes.mjs";
@@ -176,6 +183,20 @@ const base = (physical = 10) => ({
   草: 10,
 });
 let combatCount = 0;
+
+// World Level table (Adventure Rank) and the separate Andrius encounter table.
+// https://genshin-impact.fandom.com/wiki/Adventure_Rank#World_Level_and_Ascension
+// https://genshin-impact.fandom.com/wiki/Lupus_Boreas
+const fieldUpperLevels = [36, 39, 40, 51, 62, 73, 84, 92, 98, 103];
+const worldBossLevels = [36, 37, 41, 50, 62, 72, 83, 91, 93, 103];
+const wolfLevels = [null, 39, 42, 51, 63, 73, 84, 92, 94, 104];
+const singleMechanics = new Map();
+for (const group of mechanicNotes.groups) {
+  for (const [id, revision] of Object.entries(group.enemies)) {
+    if (singleMechanics.has(id)) throw new Error("Duplicate enemy mechanic for " + id);
+    singleMechanics.set(id, { group, revision });
+  }
+}
 for (const enemy of enemies) {
   let states = [],
     notes = [],
@@ -184,7 +205,6 @@ for (const enemy of enemies) {
   if (enemy.name in ruins) {
     states = [{ name: "通常状态", resistances: base(ruins[enemy.name]) }];
     if (enemy.name === "遗迹守卫") {
-      notes = ["头部眼睛与背部核心是弱点。短时间内连续命中弱点可使其瘫痪。"];
       source =
         "https://library.keqingmains.com/enemy-data/automatons/ruin-guard";
     }
@@ -195,7 +215,6 @@ for (const enemy of enemies) {
     states = [
       { name: "通常状态", resistances: { ...base(), [element]: "免疫" } },
     ];
-    notes = ["免疫自身对应元素的伤害；免疫与护盾是不同机制。"];
     source = "https://library.keqingmains.com/enemy-data/elementals/slime";
   }
   if (/^无相之[火水雷冰风岩草]$/.test(enemy.name)) {
@@ -203,7 +222,6 @@ for (const enemy of enemies) {
     states = [
       { name: "核心暴露时", resistances: { ...base(), [element]: "免疫" } },
     ];
-    notes = ["仅在可受击阶段应用此表，外壳保护与特殊阶段不可按普通抗性计算。"];
   }
   if (enemy.name === "恒常机关阵列") {
     states = [
@@ -216,6 +234,10 @@ for (const enemy of enemies) {
       },
     ];
     notes = ["瘫痪时所有抗性降低50个百分点。"];
+  }
+  if (enemy.id === "29020101") {
+    states = [{ name: "通常状态", resistances: { ...base(), 冰: "免疫", 风: "免疫" } }];
+    source = "https://library.keqingmains.com/enemy-data/bosses/weekly-bosses/andrius-boreas";
   }
   const whopperElement = {
     冰霜骗骗花: "冰",
@@ -236,18 +258,94 @@ for (const enemy of enemies) {
       },
     ];
   }
-  enemy.combat = states.length
-    ? {
-        states,
-        notes,
-        source,
-        sourceNote:
-          source === kqm
-            ? "KQM 抗性资料表（标注更新至3.4）；特殊个体与后续改动需另行核对。"
-            : "KQM 敌人资料；仅对应此处列出的状态。",
-      }
-    : null;
-  if (states.length) combatCount++;
+  const record = field.records[enemy.id];
+  const template = templates.records[enemy.id];
+  if (!template) throw new Error("Missing enemy combat template " + enemy.id);
+  if (record?.states) {
+    states = record.states;
+    source = field.wiki + record.revision;
+  } else if (!states.length) {
+    states = [{ name: "基础抗性", resistances: template.resistances }];
+    source = templates.source;
+  }
+  if (record?.combatNotes) notes.push(...record.combatNotes);
+  const single = singleMechanics.get(enemy.id);
+  if (single) {
+    if (states.length !== 1) throw new Error("Single-state mechanic on selectable enemy " + enemy.name);
+    notes = [single.group.note];
+  }
+  const mechanics = phaseMechanics[enemy.id];
+  if (mechanics) {
+    states = states.map(state => {
+      const description = mechanics.descriptions[state.name];
+      if (!description) throw new Error(`Missing combat description for ${enemy.name} / ${state.name}`);
+      return { ...state, description };
+    });
+  }
+  enemy.combat = { states, notes, source,
+    sourceNote: source === templates.source ? "7.2 敌人模板基础抗性。" : "对应所列战斗状态。" };
+  const sources = new Set([source]);
+  if (single) {
+    sources.add(field.wiki + single.revision);
+    if (single.group.textMapHashes?.length) sources.add(mechanicNotes.textMapSource);
+    for (const reference of single.group.references || []) sources.add(reference);
+  }
+  if (record?.combatNotes || record?.phaseActorId) {
+    sources.add(field.wiki + record.revision);
+    sources.add(templates.source);
+  }
+  if (mechanics) {
+    sources.add(field.wiki + mechanics.revision);
+    for (const reference of mechanics.references || []) sources.add(reference);
+  }
+  if (sources.size > 1) enemy.combat.sources = [...sources];
+  const attributesAt = (level, attributes = template.attributes) => Object.fromEntries(Object.entries(attributes).map(([key, [base, curve]]) => {
+    const value = base * templates.curves[curve][level - 1];
+    if (!Number.isFinite(value)) throw new Error("Invalid stat for " + enemy.name + " at level " + level);
+    return [key, Math.round(value)];
+  }));
+  enemy.stats = enemy.stats.map(({ level }) => ({ level, ...attributesAt(level) }));
+  if (template.trounce) {
+    enemy.domainStats = template.trounce.levels.map((level, index) => ({
+      difficulty: index + 1, level,
+      forms: template.trounce.forms.map(form => ({ name: form.name, ...attributesAt(level, form.attributes) })),
+    }));
+  } else {
+    delete enemy.domainStats;
+  }
+  const levels = enemy.id === "29020101" ? wolfLevels : {
+    普通: fieldUpperLevels, 精英: fieldUpperLevels, 首领: worldBossLevels,
+  }[enemy.tier];
+  if (levels) {
+    enemy.overworldStats = levels.flatMap((level, world) => {
+      if (level === null) return [];
+      return [{ world, level, ...attributesAt(level) }];
+    });
+  } else {
+    delete enemy.overworldStats;
+  }
+  delete enemy.patrolRoutes;
+  delete enemy.fieldMap;
+  if (record?.fieldMap) {
+    const { image, region, areaId, stops } = record.fieldMap;
+    const mapId = 2;
+    const route = stops.map(({ id, center }) => ({ id, url: mapUrl({ mapId, center, zoom: 1 }) }));
+    enemy.fieldMap = { image, target: { mapId, areaId, region, pointCount: route.length, url: route[0].url } };
+    enemy.patrolRoutes = { [mapId + "/" + areaId]: route };
+  } else if (enemy.location && !enemy.location.routes.length && ["普通", "精英"].includes(enemy.tier)) {
+    const labelId = enemy.location.labelId;
+    const routes = {};
+    for (const { mapId, areaId, pointId } of enemy.location.focusTargets) {
+      const region = mapId + "/" + areaId;
+      const stops = record?.pointIds
+        ? patrolStops(patrols.encounterPoints.filter(p => p.mapId === mapId && p.area_id === areaId &&
+            record.pointIds.includes(p.id) && !record.oncePoints?.includes(p.id)), pointId)
+        : patrols.groups[labelId + "/" + region];
+      if (stops?.length) routes[region] = stops.map(({ id, center }) => ({ id, url: mapUrl({ mapId, labelId, center, zoom: 1 }) }));
+    }
+    if (Object.keys(routes).length) enemy.patrolRoutes = routes;
+  }
+  combatCount++;
   await save(`app/data/resources/enemies/${enemy.id}.json`, enemy);
 }
 console.log({ weaponCount, artifactCount, recipes, combatCount });

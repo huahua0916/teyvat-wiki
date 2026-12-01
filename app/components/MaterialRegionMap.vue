@@ -19,5 +19,6 @@ const target = computed(() => props.targets.find(item => keyOf(item) === region.
       search-mode="off" archive-menu="region" :min-menu-width="216" @update:model-value="region = String($event)" />
     <a :href="target.url" target="_blank" rel="noopener noreferrer"
       :aria-label="`打开${name}在${target.region}的点位地图`">打开地图 ↗</a>
+    <slot :region-key="keyOf(target)" :region="target.region" />
   </div>
 </template>

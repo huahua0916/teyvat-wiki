@@ -1,6 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { flattenLabels, recommendedMapRoutes } from "./lib/resource-links.mjs";
 import { focusPoints } from "./lib/map-focus.mjs";
+import { collectEnemyPatrols } from "./lib/enemy-patrols.mjs";
+const patrols = { groups: {}, encounterPoints: [] };
 const base = "https://waf-api-takumi.mihoyo.com/common/map_user/ys_obc";
 // These two Teyvat markers omit the domain's name. Match the location
 // maps in the two HoYoWiki entries while preserving the original point text.
@@ -80,6 +82,8 @@ for (const mapId of maps) {
       routes: recommendedMapRoutes(x),
     });
   }
+  const enemyLabels = new Set(flattenLabels(tree.tree.filter(root => root.name === "敌人")).map(label => label.id));
+  collectEnemyPatrols(patrols, mapId, labels.filter(l => l.mapId === mapId && (enemyLabels.has(l.id) || l.name === "大伟丘")), data.point_list);
   const domainLabels = new Set(
     labels
       .filter((l) => l.mapId === mapId && l.name === "秘境")
@@ -122,6 +126,7 @@ const data = {
   entrances,
 };
 await writeFile("scripts/data/map-labels.json", JSON.stringify(data));
+await writeFile("scripts/data/enemy-patrols.json", JSON.stringify(patrols));
 console.log(
   `Saved ${labels.length} map categories across ${maps.length} maps; ${entrances.length} entrance descriptions.`,
 );

@@ -22,10 +22,16 @@ function listEntry(entry: SourceEntry) {
 
 export default defineNuxtModule({
   setup() {
+    const enemies = catalog.entries.filter(entry => entry.kind === "enemies");
+    const mapGroups = Map.groupBy(
+      enemies.filter(entry => entry.location?.kind === "distribution"),
+      entry => entry.location!.name,
+    );
     const indexes = {
       "resource-meta": catalog.meta,
       "material-taxonomy": catalog.materialTaxonomy,
-      "enemy-list": catalog.entries.filter(entry => entry.kind === "enemies").map(listEntry),
+      "enemy-list": enemies.map(listEntry),
+      "shared-enemy-map-labels": [...mapGroups].filter(([, group]) => group.length > 1).map(([name]) => name),
       "material-list": catalog.materialFamilies.map(listEntry),
       "resource-lookup": catalog.entries.map(({ id, kind, name, image, subcategory }) => ({ id, kind, name, image, subcategory })),
     };

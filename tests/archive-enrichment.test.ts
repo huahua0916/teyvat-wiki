@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import db from "genshin-db";
+import db from "../scripts/lib/source-db.mjs";
 import { domainDay } from "../app/utils/domain-day.ts";
 import { weaponWishAcquisition } from "../scripts/lib/weapon-wishes.mjs";
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
@@ -207,7 +207,15 @@ test("character stat panels include base recharge and round healing bonuses", ()
     assert.equal(rows.at(-1).values.find((item: { label: string }) => item.label === "治疗加成").value, "22.2%");
   }
 });
-test("resistance states preserve immunity, negative resistance and unknown enemies", () => {
+test("every enemy has eight sourced resistances, including immunity and phase changes", () => {
+  for (const entry of resources.filter(e => e.kind === "enemies")) {
+    const { combat } = json(`app/data/resources/enemies/${entry.id}.json`);
+    assert.ok(combat.states.length && combat.source.startsWith("https://"), entry.name);
+    for (const phase of combat.states) {
+      assert.deepEqual(Object.keys(phase.resistances), ["物理", "火", "水", "雷", "冰", "风", "岩", "草"], entry.name);
+      assert(Object.values(phase.resistances).every(v => Number.isFinite(v) || v === "免疫"), entry.name);
+    }
+  }
   const guard = json("app/data/resources/enemies/24010101.json");
   assert.equal(guard.combat.states[0].resistances["物理"], 70);
   const array = resources.find((e) => e.name === "恒常机关阵列");
@@ -219,7 +227,130 @@ test("resistance states preserve immunity, negative resistance and unknown enemi
       .resistances["火"],
     "免疫",
   );
-  assert.equal(json("app/data/resources/enemies/29130201.json").combat, null);
+  assert.equal(json("app/data/resources/enemies/29130201.json").combat.states[0].name, "基础抗性");
+  assert.equal(json("app/data/resources/enemies/29060201.json").combat.states[1].resistances.火, 210);
+  assert.deepEqual(json("app/data/resources/enemies/20090101.json").combat.states.map(state => state.resistances.冰), ["免疫", 30]);
+  const papilla = json("app/data/resources/enemies/22120101.json").combat.states;
+  for (const [name, resistance] of [["通常状态", 20], ["开场", 320], ["瘫痪", -50], ["瘫痪后恢复", -15]]) {
+    assert.deepEqual(Object.values(papilla.find(state => state.name === name).resistances), Array(8).fill(resistance));
+  }
+  assert.deepEqual(json("app/data/resources/enemies/29020101.json").combat.states[0].resistances,
+    { 物理: 10, 火: 10, 水: 10, 雷: 10, 冰: "免疫", 风: "免疫", 岩: 10, 草: 10 });
+});
+test("Azhdaha includes every gem grade from all four weekly rotations", () => {
+  const boss = json("app/data/resources/enemies/29040101.json");
+  const gems = boss.drops.filter(drop => Number(drop.id) >= 104110 && Number(drop.id) < 104180);
+  const expected = [104110, 104120, 104140, 104160, 104170].flatMap(base => [1, 2, 3, 4].map(grade => String(base + grade)));
+  assert.deepEqual(gems.map(drop => drop.id).sort(), expected);
+  for (const id of expected) assert.ok(json(`app/data/resources/materials/${id}.json`).enemies.some(e => e.id === boss.id));
+});
+test("each selectable enemy state publishes its own matching mechanic", () => {
+  const mechanics = json("scripts/data/enemy-phase-mechanics-7.2.json");
+  const selectable = new Set<string>();
+  for (const entry of resources.filter(e => e.kind === "enemies")) {
+    const { combat } = json(`app/data/resources/enemies/${entry.id}.json`);
+    if (combat.states.length === 1) {
+      assert.equal(combat.states[0].description, undefined, entry.name);
+      continue;
+    }
+    selectable.add(entry.id);
+    const record = mechanics[entry.id];
+    assert.ok(record, entry.name);
+    const descriptions = combat.states.map(phase => {
+      assert.ok(phase.description?.trim(), entry.name + " / " + phase.name);
+      assert.equal(phase.description, record.descriptions[phase.name]);
+      return phase.description;
+    });
+    assert.equal(Object.keys(record.descriptions).length, descriptions.length, entry.name);
+    assert.equal(new Set(descriptions).size, descriptions.length, entry.name);
+    assert.ok([combat.source, ...(combat.sources || [])].includes("https://wiki.biligame.com/ys/index.php?oldid=" + record.revision));
+  }
+  assert.deepEqual(selectable, new Set(Object.keys(mechanics)));
+});
+test("single-state enemies show one verified mechanic only when applicable", () => {
+  const data = json("scripts/data/enemy-mechanic-notes-7.2.json");
+  const annotated = new Set<string>();
+  for (const group of data.groups) {
+    assert.ok(group.note.trim());
+    for (const [id, revision] of Object.entries(group.enemies)) {
+      assert.ok(!annotated.has(id), id);
+      annotated.add(id);
+      const { combat } = json(`app/data/resources/enemies/${id}.json`);
+      assert.equal(combat.states.length, 1, id);
+      assert.deepEqual(combat.notes, [group.note], id);
+      const sources = [combat.source, ...(combat.sources || [])];
+      assert.ok(sources.includes("https://wiki.biligame.com/ys/index.php?oldid=" + revision), id);
+      if (group.textMapHashes?.length) assert.ok(sources.includes(data.textMapSource), id);
+      for (const reference of group.references || []) assert.ok(sources.includes(reference), id);
+    }
+  }
+  for (const { id } of resources.filter(e => e.kind === "enemies" && !annotated.has(e.id))) {
+    const { combat } = json(`app/data/resources/enemies/${id}.json`);
+    if (combat.states.length === 1) assert.deepEqual(combat.notes, [], id);
+  }
+  const notes = (id: string) => json(`app/data/resources/enemies/${id}.json`).combat.notes.join("");
+  assert.match(notes("24010201"), /升空.*核心.*瘫痪/);
+  assert.match(notes("25135001"), /冰棺.*直接将它击败/);
+  assert.match(notes("25135202"), /冰棺.*虚弱/);
+  assert.equal(notes("21010101"), "");
+});
+test("overworld levels and stats use the correct encounter and source template", () => {
+  const { curves, records } = json("scripts/data/enemy-templates-7.2.json");
+  assert.equal(records["26060101"].actorId, 26060101);
+  assert.equal(records["26060301"].actorId, 26060301);
+  assert.equal(records["26160302"].actorId, 26170101);
+  for (const enemy of resources.filter(entry => entry.kind === "enemies")) {
+    const rows = json(`app/data/resources/enemies/${enemy.id}.json`).overworldStats;
+    const wolf = enemy.id === "29020101";
+    if (enemy.tier === "征讨强敌" && !wolf) {
+      assert.equal(rows, undefined, enemy.name);
+      continue;
+    }
+    const levels = wolf ? [39, 42, 51, 63, 73, 84, 92, 94, 104] :
+      enemy.tier === "首领" ? [36, 37, 41, 50, 62, 72, 83, 91, 93, 103] : [36, 39, 40, 51, 62, 73, 84, 92, 98, 103];
+    assert.equal(rows.length, levels.length, enemy.name);
+    levels.forEach((level, index) => {
+      const attributes = records[enemy.id].attributes as Record<string, [number, string]>;
+      const stats = Object.fromEntries(Object.entries(attributes).map(([name, [base, curve]]) =>
+        [name, Math.round(base * curves[curve][level - 1])]));
+      assert.deepEqual(rows[index], { world: index + (wolf ? 1 : 0), level, ...stats }, enemy.name);
+    });
+  }
+});
+test("trounce difficulties use the playable encounter and its individual health bars", () => {
+  const { curves, records } = json("scripts/data/enemy-templates-7.2.json");
+  let domains = 0, difficulties = 0;
+  for (const { id } of resources.filter(entry => entry.kind === "enemies")) {
+    const enemy = json(`app/data/resources/enemies/${id}.json`);
+    if (enemy.tier !== "征讨强敌" || id === "29020101") {
+      assert.equal(enemy.domainStats, undefined, enemy.name);
+      continue;
+    }
+    const rows = enemy.domainStats;
+    assert.deepEqual(rows.map(row => row.level), id === "29010101" ? [40, 50, 60, 70, 80, 90] : [60, 70, 80, 90]);
+    assert.equal(enemy.overworldStats, undefined);
+    for (const [index, row] of rows.entries()) {
+      assert.equal(row.difficulty, index + 1);
+      const forms = records[id].trounce.forms;
+      assert.deepEqual(row.forms.map(form => form.name), forms.map(form => form.name));
+      for (const [i, form] of forms.entries()) {
+        for (const key of ["hp", "attack", "defense"]) {
+          const [base, curve] = form.attributes[key];
+          assert.equal(row.forms[i][key], Math.round(base * curves[curve][row.level - 1]), enemy.name);
+        }
+      }
+    }
+    domains++;
+    difficulties += rows.length;
+  }
+  assert.equal(domains, 13);
+  assert.equal(difficulties, 54);
+  const hpAt90 = (id: string) => json(`app/data/resources/enemies/${id}.json`).domainStats.at(-1).forms.map(form => form.hp);
+  assert.deepEqual(hpAt90("29030101"), [146125, 146125, 243541]);
+  assert.deepEqual(hpAt90("29050101"), [371003, 742006]);
+  assert.deepEqual(hpAt90("29122000"), [1187209, 445203, 1855014, 1855014]);
+  assert.deepEqual(hpAt90("29130201"), [4637536]);
+  assert.deepEqual(hpAt90("29150101"), [3561628, 2374418]);
 });
 test("domain opening switches at server 04:00 rather than local midnight", () => {
   assert.equal(domainDay(Date.parse("2026-10-12T19:59:59Z"), "asia"), "周一");

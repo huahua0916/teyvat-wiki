@@ -1,6 +1,7 @@
 // Official map coordinates use Leaflet's [y, x] order.
 export function mapUrl({ mapId = 2, labelId, center, zoom = 0 }) {
-  const query = new URLSearchParams({ shown_types: String(labelId) });
+  const query = new URLSearchParams();
+  if (labelId != null) query.set("shown_types", String(labelId));
   if (center?.length === 2 && center.every(Number.isFinite)) {
     query.set("center", center.map((n) => n.toFixed(2)).join(","));
     query.set("zoom", String(zoom));

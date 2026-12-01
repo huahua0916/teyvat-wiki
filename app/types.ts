@@ -78,9 +78,10 @@ export interface CraftRecipe {
   items: { id: string; name: string; count: number; image?: string }[];
 }
 export interface EnemyCombat {
-  states: { name: string; resistances: Record<string, number | string> }[];
+  states: { name: string; resistances: Record<string, number | string>; description?: string }[];
   notes: string[];
   source: string;
+  sources?: string[];
   sourceNote: string;
 }
 export interface Detail extends Entry {
@@ -172,6 +173,11 @@ export interface ResourceLink {
     levels: number[];
   }[];
 }
+export interface EnemyAttributes {
+  hp: number;
+  attack: number;
+  defense: number;
+}
 export interface ResourceDetail extends ResourceEntry {
   location: ResourceLocation | null;
   effect?: string;
@@ -179,6 +185,13 @@ export interface ResourceDetail extends ResourceEntry {
   recipes?: CraftRecipe[];
   acquisitionNote?: string;
   combat?: EnemyCombat | null;
+  dropNote?: string;
+  locationNote?: string;
+  fieldMap?: {
+    image: string;
+    target: Pick<ResourceLocation["focusTargets"][number], "mapId" | "areaId" | "region" | "pointCount" | "url">;
+  };
+  patrolRoutes?: Record<string, { id: number; url: string }[]>;
   version: string;
   dropLocations?: ResourceLocation[];
   sources?: string[];
@@ -195,7 +208,9 @@ export interface ResourceDetail extends ResourceEntry {
     rarity: number;
     image?: string;
   }[];
-  stats?: { level: number; hp: number; attack: number; defense: number }[];
+  stats?: (EnemyAttributes & { level: number })[];
+  overworldStats?: (EnemyAttributes & { world: number; level: number })[];
+  domainStats?: { difficulty: number; level: number; forms: (EnemyAttributes & { name: string })[] }[];
   domainPlaces?: { name: string; region: string }[];
 }
 

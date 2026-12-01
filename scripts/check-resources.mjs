@@ -20,13 +20,13 @@ const enemySources = new Map(db.enemies("names", {
   matchCategories: true, verboseCategories: true, resultLanguage: "ChineseSimplified",
 }).map((enemy) => [String(enemy.id), enemy]));
 const all = [...catalog.entries, ...archive.entries];
-const keys = new Set(all.map((e) => `${e.kind}/${e.id}`));
+const entriesByKey = new Map(all.map((e) => [`${e.kind}/${e.id}`, e]));
 const recordedDrops = new Map();
 const dropsByMaterial = new Map();
 const images = new Set();
 let links = 0;
 function linked(e) {
-  assert(keys.has(`${e.kind}/${e.id}`), `Broken link: ${e.kind}/${e.id}`);
+  assert(entriesByKey.has(`${e.kind}/${e.id}`), `Broken link: ${e.kind}/${e.id}`);
   links++;
 }
 for (const kind of ["materials", "enemies"]) {
@@ -54,6 +54,8 @@ for (const e of catalog.entries) {
       ({ COMMON: "普通", ELITE: "精英", BOSS: "首领" }[rank] || "其他");
     assert.equal(e.tier, tier, e.name);
     assert.equal(d.tier, tier, e.name);
+    assert.match(d.version, /^\d+\.\d+$/, `${e.name}: missing enemy release version`);
+    assert.equal(e.image, cachedImage(imageSpec(source.images), imageCache)?.path, e.name);
     assert(e.tags.includes(tier), e.name);
   }
   if (e.kind === "materials") {
@@ -118,6 +120,8 @@ for (const e of catalog.entries) {
   for (const drop of d.drops || []) {
     if (drop.kind) {
       linked(drop);
+      const target = entriesByKey.get(`${drop.kind}/${drop.id}`);
+      for (const key of ["name", "image", "rarity"]) assert.equal(drop[key], target[key], `${e.name} → ${drop.name}`);
       images.add(drop.image);
     }
     assert(!("count" in drop), "Drop preview must not claim guaranteed counts");
@@ -207,7 +211,7 @@ if (process.argv.includes("--built")) {
     if (entry.kind === "materials" && weeklyMaterials.has(entry.id)) continue;
     const detail = await json(`.output/public/api/archive/${path}`);
     assert.equal(`${detail.kind}/${detail.id}`, path);
-    if (entry.kind === "materials")
+    if (entry.kind === "materials" || entry.kind === "enemies")
       assert.deepEqual(detail, await json(`app/data/resources/${path}.json`), entry.name);
   }
 }
