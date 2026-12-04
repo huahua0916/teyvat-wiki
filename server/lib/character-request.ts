@@ -54,7 +54,10 @@ export async function handleCharacterRequest(auth: AccountAuth, store: Character
                 id: string;
             }) => a.id)).size !== items.length)
                 return reply({ message: '存在重复的角色编号。' }, 400);
-            return reply(await store.add(userId, items));
+            const importShowcase = body.mode === 'showcase';
+            if (importShowcase && items.some((item: ReturnType<typeof validateCharacter>) => !item.showcase || item.plans.length))
+                return reply({ message:'请选择有效的展柜角色。' }, 400);
+            return reply(await store.add(userId, items, importShowcase));
         }
         if (!Number.isSafeInteger(body?.version) || body.version < 1)
             return reply({ message: '数据版本无效，请刷新后重试。' }, 400);

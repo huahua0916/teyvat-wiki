@@ -68,6 +68,7 @@ export default defineNuxtConfig({
       routes: [
         "/",
         "/calculator",
+        "/calculator/ganyu",
         "/my-artifacts",
         "/my-characters",
         "/archive",

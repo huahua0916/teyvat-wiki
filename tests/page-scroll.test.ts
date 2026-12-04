@@ -42,6 +42,14 @@ for (const kind of kinds) {
   });
 }
 
+test("Ganyu returns to the filtered calculator roster at its saved position", () => {
+  const list = route("/calculator?element=冰&weapon=弓");
+  const visit = { url: list.fullPath, top: 480 };
+  const ganyu = route("/calculator/ganyu");
+  assert.deepEqual(pageScrollTarget(list, ganyu, null, visit), { left: 0, top: 480 });
+  assert.deepEqual(pageScrollTarget(route("/calculator"), ganyu, null, visit), top);
+});
+
 test("history restores the actual position, even when the URL contains a stale anchor", () => {
   const saved = { left: 0, top: 2456 };
   assert.deepEqual(

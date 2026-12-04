@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Kind, ResourceKind } from "~/types";
 import type { PageVisit } from "~/utils/page-history";
-const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools'; mobileBack?: () => void }>();
+const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools'; mobileBack?: () => void; hideToolLinks?: boolean }>();
 const router = useRouter();
 const route = useRoute();
 const visits = useState<PageVisit[]>("page-history", () => []);
@@ -63,7 +63,7 @@ function scrollToTop() {
     <span class="pagebar-title" :title="title">{{ title }}</span>
     <NuxtLink
       class="pagebar-home"
-      to="/"
+      :to="section === 'tools' ? '/#damage-calculator' : '/'"
       aria-label="返回首页"
       title="返回首页"
     >
@@ -72,10 +72,10 @@ function scrollToTop() {
       </svg>
     </NuxtLink>
   </nav>
-  <nav v-if="section === 'tools'" class="tool-switcher" aria-label="配装与计算导航">
-    <NuxtLink v-for="item in toolLinks" :key="item.to" :to="item.to" :aria-current="route.path === item.to ? 'page' : undefined">{{ item.label }}</NuxtLink>
+  <nav v-if="section === 'tools' && !hideToolLinks" class="tool-switcher" aria-label="配装与计算导航">
+    <NuxtLink v-for="item in toolLinks" :key="item.to" :to="item.to" :aria-current="route.path === item.to || route.path.startsWith(item.to + '/') ? 'page' : undefined">{{ item.label }}</NuxtLink>
   </nav>
-  <nav v-else-if="!kind" class="archive-switcher" aria-label="图鉴分类">
+  <nav v-else-if="!kind && section !== 'tools'" class="archive-switcher" aria-label="图鉴分类">
     <NuxtLink
       v-for="(label, key) in labels"
       :key="key"

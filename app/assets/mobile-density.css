@@ -87,16 +87,6 @@
   .site-shell .my-characters-page .character-plans { padding: 9px; }
   .site-shell .my-characters-page .plans-heading { padding-bottom: 8px; margin-bottom: 8px; }
 
-  .site-shell .calculator-page .calc-heading { margin-bottom: 12px; gap: 10px; }
-  .site-shell .calculator-page .calc-heading h1 { font-size: 24px; }
-  .site-shell .calculator-page .calc-eyebrow { display: none; }
-  .site-shell .calculator-page .calc-jump-nav { padding: 6px 0; margin-bottom: 8px; gap: 6px; }
-  .site-shell .calculator-page .calc-jump-nav a { padding: 8px 6px; font-size: 12px; }
-  .site-shell .calculator-page .calc-workspace { gap: 16px; }
-  .site-shell .calculator-page .calc-zone-heading { padding: 12px; }
-  .site-shell .calculator-page .calc-zone-heading h2 { font-size: 18px; }
-  .site-shell .calculator-page .calc-editor-body { padding: 12px; }
-
   .site-shell main .home-landing { padding-top: 12px; }
   .site-shell .home-landing .landing-copy .eyebrow { display: none; }
   .site-shell .home-landing .landing-copy h1 { font-size: 25px; margin: 4px 0 6px; }

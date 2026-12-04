@@ -1,3 +1,5 @@
+import { validateShowcase, type CharacterShowcase } from './character-showcase.ts';
+import artifactValues from './artifact-values.json' with {type:'json'};
 import { fullLevelMainValue } from './artifact-entry.ts';
 import catalog from '../data/catalog.json' with { type: 'json' };
 import { artifactCatalog, type Affix, validateArtifact, toCalculatorArtifact, ArtifactValidationError, type ArtifactInput } from './my-artifacts.ts';
@@ -6,7 +8,7 @@ export const CHARACTER_LIMIT = characterCatalog.length;
 export const PLAN_LIMIT = 20;
 export const GANYU_ID = '10000037';
 export interface CharacterPlan { id: string; name: string; artifacts: ArtifactInput[] }
-export interface CharacterInput { id: string; plans: CharacterPlan[] }
+export interface CharacterInput { id: string; plans: CharacterPlan[]; showcase?: CharacterShowcase; otherShowcases?: CharacterShowcase[] }
 export interface OwnedCharacter extends CharacterInput { version: number; createdAt: string; updatedAt: string }
 export class CharacterValidationError extends Error {}
 export function validatePlan(value: unknown): CharacterPlan {
@@ -28,11 +30,21 @@ export function validateCharacter(value: unknown): CharacterInput {
   const plans = c.plans.map(validatePlan);
   if (new Set(plans.map(p => p.id)).size !== plans.length) throw new CharacterValidationError('存在重复的方案编号。');
   if (new Set(plans.map(p => p.name)).size !== plans.length) throw new CharacterValidationError('同一角色下的方案名称不能重复。');
-  return { id: c.id, plans };
+  if (c.showcase === undefined) return {id:c.id, plans};
+  try {
+    const showcase = validateShowcase(c.showcase);
+    if (c.otherShowcases !== undefined && !Array.isArray(c.otherShowcases)) throw new Error();
+    const others = (c.otherShowcases ?? []).map(validateShowcase);
+    if (new Set([showcase.uid, ...others.map(s => s.uid)]).size !== others.length + 1) throw new Error();
+    return {id:c.id, plans, showcase, ...(others.length ? {otherShowcases:others} : {})};
+  }
+  catch { throw new CharacterValidationError('展柜角色或装备数据不完整。'); }
 }
-export function planToCalculator(characterId: string, plan: CharacterPlan) {
+export function planToCalculator(characterId: string, plan: CharacterPlan, preserveGrade = false) {
   if (characterId !== GANYU_ID) throw new CharacterValidationError('该角色暂未接入伤害计算，可先保存配装方案。');
-  return validatePlan(plan).artifacts.map(toCalculatorArtifact);
+  return validatePlan(plan).artifacts.map(a => preserveGrade
+    ? {...toCalculatorArtifact(a), rarity:a.rarity, level:a.level}
+    : toCalculatorArtifact(a));
 }
 export function parseCharacterBackup(text: string): CharacterInput[] {
   if (text.length > 16000000) throw new CharacterValidationError('备份文件不能超过 16 MB。');
@@ -44,12 +56,32 @@ export function parseCharacterBackup(text: string): CharacterInput[] {
   return items;
 }
 
-export function calculatorToPlan(name: string, pieces: {set:string;main:Affix;subs:Affix[]}[], id: string): CharacterPlan {
+export function calculatorToPlan(name: string, pieces: {set:string;main:Affix;subs:Affix[];rarity?:number;level?:number}[], id: string): CharacterPlan {
   return validatePlan({id,name,artifacts:pieces.map((a,slot)=>{
     const set=artifactCatalog.find(s=>s.id===a.set);
     if(!set)throw new CharacterValidationError(`请先为第 ${slot+1} 个部位选择具体套装。`);
-    const rarity=[5,4].find(r=>set.rarities.includes(r) && Math.abs(fullLevelMainValue(r,slot,a.main.stat)-a.main.value)<0.051);
+    const rarity=a.rarity ?? [5,4].find(r=>set.rarities.includes(r) && Math.abs(fullLevelMainValue(r,slot,a.main.stat)-a.main.value)<0.051);
     if(!rarity)throw new CharacterValidationError(`第 ${slot+1} 个部位的主词条不符合四星或五星满级数值，请先检查。`);
-    return {id:crypto.randomUUID(),set:a.set,slot,rarity,level:rarity===5?20:16,main:{...a.main},subs:a.subs.filter(s=>s.value>0).map(s=>({...s})),note:'',locked:false};
+    const level=a.level ?? (rarity===5?20:16);
+    const table=artifactValues.main[String(rarity) as keyof typeof artifactValues.main] as Partial<Record<Affix['stat'],number[]>> | undefined;
+    const expected=table?.[a.main.stat]?.[level];
+    const flat=['hp','atk','def','em'].includes(a.main.stat);
+    if(expected===undefined || Math.abs(expected-a.main.value)>(flat?0.501:0.051))throw new CharacterValidationError(`第 ${slot+1} 个部位的主词条与星级和强化等级不匹配。`);
+    return {id:crypto.randomUUID(),set:a.set,slot,rarity,level,main:{...a.main},subs:a.subs.filter(s=>s.value>0).map(s=>({...s})),note:'',locked:false};
   })});
+}
+
+export function characterShowcases(c: CharacterInput) {
+  return c.showcase ? [c.showcase, ...(c.otherShowcases ?? [])] : [];
+}
+
+// A fresh lookup may contain a new read time even when the equipment is identical.
+export function mergeCharacterShowcase(existing: CharacterInput, incoming: CharacterInput) {
+  const gear = incoming.showcase;
+  if (!gear) return null;
+  const records = characterShowcases(existing);
+  const previous = records.find(s => s.uid === gear.uid);
+  if (previous && JSON.stringify({...previous, at:gear.at}) === JSON.stringify(gear)) return null;
+  const others = records.filter(s => s.uid !== gear.uid);
+  return {...existing, showcase:gear, ...(others.length ? {otherShowcases:others} : {})};
 }

@@ -38,7 +38,7 @@ const isPortal = computed(
       <AccountButton class="header-account" />
     </header>
     <main id="main-content"><slot /></main>
-    <SiteFooter />
+    <SiteFooter v-if="route.path === '/'" />
     <AccountDialog />
   </div>
 </template>

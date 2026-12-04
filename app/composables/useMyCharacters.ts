@@ -80,12 +80,13 @@ export function useMyCharacters() {
             busy.value = false;
         }
     }
-    const add = (inputs: CharacterInput[]) => mutate(scope => {
+    const add = (inputs: CharacterInput[], importShowcase = false) => mutate(scope => {
         const clean = inputs.map(validateCharacter);
-        return scope === 'guest' ? guestCharacters.add(clean) : $fetch<{
+        return scope === 'guest' ? guestCharacters.add(clean, importShowcase) : $fetch<{
             added: number;
             skipped: number;
-        }>('/api/my-characters', { method: 'POST', body: { items: clean }, retry: 0, timeout: 15000 });
+            updated?: number;
+        }>('/api/my-characters', { method: 'POST', body: { items: clean, ...(importShowcase ? {mode:'showcase'} : {}) }, retry: 0, timeout: 15000 });
     });
     const update = (input: CharacterInput, version: number) => mutate(async (scope) => {
         const item = validateCharacter(input);

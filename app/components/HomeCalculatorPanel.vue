@@ -9,11 +9,11 @@
     <div class="calculator-modes">
       <NuxtLink to="/my-artifacts" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的圣遗物">
         <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></svg><span class="mode-status">本机 / 账号</span></div>
-        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>手动录入，计算时直接选用</small>
+        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>手动录入，角色配装时选用</small>
       </NuxtLink>
       <NuxtLink to="/my-characters" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的角色">
-        <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M6 28v-3a10 10 0 0 1 20 0v3M24 4v8M20 8h8"/></svg><span class="mode-status">多套配装</span></div>
-        <h3>我的角色 <span aria-hidden="true">↗</span></h3><p>角色收藏 · 配装管理</p><small>五件搭配，保存多种可能</small>
+        <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M6 28v-3a10 10 0 0 1 20 0v3M24 4v8M20 8h8"/></svg><span class="mode-status">UID 展柜</span></div>
+        <h3>我的角色 <span aria-hidden="true">↗</span></h3><p>展柜角色 · 当前配装</p><small>按 UID 查看面板与装备</small>
       </NuxtLink>
       <NuxtLink
         to="/calculator"

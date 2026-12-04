@@ -642,5 +642,50 @@ export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
     result.superconduct += 0.8;
     if (e.superconductActive) result.targetCR += 0.16;
   }
+  // Teammate elements affect only the equipped weapon and set passives.
+  const p = b.equipmentParty;
+  if (p) {
+    const triggers = b.partyProcs ?? {};
+    switch (w) {
+      case 15512:
+        add("atkPct", Math.min(p.same, 2) * 0.16 * scale);
+        break;
+      case 15435:
+        add("em", 64 * scale * p.same);
+        add("atkPct", 0.12 * scale * p.other);
+        break;
+      case 15514: {
+        const others = Math.min(2, p.other);
+        result.charged += [0, 0.20, 0.48][others]! * scale;
+        result.burst += [0, 0.10, 0.24][others]! * scale;
+        break;
+      }
+      case 15431:
+        add("atkPct", p.chain * 0.048 * scale);
+        if (p.chain === 3) add("em", 24 * scale);
+        break;
+      case 15416:
+        // Ganyu's own 60 energy is already counted in the base passive.
+        result.burst += (Math.min(0.40, 0.0012 * (60 + p.energy)) - 0.072) * scale;
+        break;
+      case 15433:
+        if (p.moon === 2 && triggers.snareActive) add("em", 60 * scale);
+        break;
+      case 15410:
+        result.all += (triggers.ptAlley ?? 0) * 0.02 * scale;
+        break;
+      case 15434:
+        add("atkPct", (triggers.ptRainbow ?? 0) * 0.28 * scale);
+        break;
+    }
+    if (has("15026") && triggers.ptGilded) {
+      add("atkPct", 0.14 * p.same);
+      add("em", 50 * p.other);
+    }
+    if (has("15041") && triggers.ptMoonCrit) add("cr", 0.15 * p.moon);
+    if (has("15042") && triggers.ptMoonEM) add("em", 60 * p.moon);
+    if (has("15032") && triggers.ptTroupe) result.skill += 0.25;
+    if (has("15021") && triggers.ptHusk) add("defPct", triggers.ptHusk * 0.06);
+  }
   return result;
 }

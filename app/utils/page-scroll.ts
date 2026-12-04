@@ -31,7 +31,7 @@ export function pageScrollTarget(
     }
   }
   if (
-    /^\/(characters|weapons|artifacts|materials|enemies)$/.test(to.path) &&
+    /^\/(characters|weapons|artifacts|materials|enemies|calculator)$/.test(to.path) &&
     from.path.startsWith(`${to.path}/`) &&
     visit?.url === browseUrl(to.fullPath)
   )

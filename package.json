@@ -14,7 +14,7 @@
     "images:home": "node scripts/cache-home-art.mjs",
     "images:cache": "node scripts/cache-images.mjs",
     "calculator:data": "node scripts/export-calculator.mjs",
-    "test:calculator": "node --experimental-strip-types --test tests/calculator.test.ts",
+    "test:calculator": "node --experimental-strip-types --test tests/calculator.test.ts tests/ganyu-calculator.test.mjs",
     "test:ui": "node --experimental-strip-types --test tests/scaling-numbers.test.ts tests/damage-elements.test.ts",
     "images:check": "node scripts/check-images.mjs",
     "test:progression": "node --experimental-strip-types --test tests/progression.test.ts tests/growth-materials.test.ts",

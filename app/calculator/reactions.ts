@@ -1,6 +1,6 @@
 import levelMultipliers from "./reaction-levels.json" with { type: "json" };
 
-// KQM TCL player level curve (1–90), and post-5.2 Superconduct coefficient.
+// KQM TCL player level curve (1–100), and post-5.2 Superconduct coefficient.
 // https://github.com/KQM-git/TCL/blob/master/src/data/elemental_curves/player.json
 // https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions
 export const auraOptions = [
@@ -117,64 +117,3 @@ export function superconductDamage(
     resistance
   );
 }
-export const reactionApplicability = [
-  {
-    name: "融化",
-    status: "可计算",
-    detail: "冰命中火或燃烧附着，按所选伤害段触发。",
-  },
-  {
-    name: "冻结",
-    status: "状态效果",
-    detail: "冰命中水；无额外伤害，区分冻结首击、已冻结目标与冻结免疫。",
-  },
-  {
-    name: "超导",
-    status: "可计算",
-    detail: "冰命中雷；额外冰伤独立计算，物理抗性降低 40% 的持续状态单独设置。",
-  },
-  {
-    name: "碎冰",
-    status: "甘雨不适用",
-    detail: "需要钝击。当前甘雨的弓箭、技能和弓下落攻击不作为碎冰触发源。",
-  },
-  {
-    name: "蒸发／超载／感电",
-    status: "甘雨不适用",
-    detail: "需要火水、火雷或水雷触发元素；甘雨单人的冰／物理攻击不能触发。",
-  },
-  {
-    name: "扩散／结晶",
-    status: "甘雨不适用",
-    detail: "需风或岩作为触发来源。其他来源的反应、减抗与护盾不自动计入甘雨。",
-  },
-  {
-    name: "燃烧／绽放／烈绽放／超绽放",
-    status: "甘雨不适用",
-    detail:
-      "需要草火、草水，或火／雷命中草原核。冰可以参与维持某些队伍条件，但不是这些反应的触发者。",
-  },
-  {
-    name: "原激化／超激化／蔓激化",
-    status: "甘雨不适用",
-    detail: "需要草雷触发元素；冰与草、纯激化附着不直接反应。",
-  },
-  {
-    name: "月感电／月绽放／月结晶",
-    status: "尚未接入",
-    detail:
-      "需要对应角色及月曜反应条件。图鉴中的反应标签不代表当前甘雨单人计算器已支持该反应。",
-  },
-  {
-    name: "星超导／星扩散",
-    status: "尚未接入",
-    detail:
-      "需对应角色及星烁反应条件；当前不模拟极星辉域、星辉风旋或角色专属星反应伤害。",
-  },
-  {
-    name: "丰穰之核／诳言之核",
-    status: "需对应角色",
-    detail:
-      "丰穰之核属于特殊绽放草伤；诳言之核为特殊资源，不按独立伤害计算。当前甘雨单人配置不生成这些核心。",
-  },
-] as const;

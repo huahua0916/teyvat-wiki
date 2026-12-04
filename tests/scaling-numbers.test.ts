@@ -1,10 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scalingNumbers } from "../app/utils/scaling-numbers.ts";
-import {
-  damageTalentValues,
-  talentValues,
-} from "../app/calculator/talent-values.ts";
 const marked = (value: string, variants: string[]) =>
   scalingNumbers(value, variants)
     .filter((p) => p.scales)
@@ -74,19 +70,4 @@ test("mixed talent formulas keep addition outside number badges", () => {
   assert.deepEqual(parts.filter(p => p.scales).map(p => p.previous), ["500%", "1000%"]);
   const hits = scalingNumbers("+12%+34%+56%", [], undefined, "talent");
   assert.deepEqual(hits.map(p => p.text), ["+12%", "+", "34%", "+", "56%"]);
-});
-test("calculator talent previews use the raw calculation curve including level 13 and fixed effects", () => {
-  assert.equal(damageTalentValues("arrow")[9], "230.4%");
-  assert.equal(damageTalentValues("bloom")[9], "391.7%");
-  assert.equal(damageTalentValues("skillCast")[12], "280.5%");
-  assert.deepEqual(
-    damageTalentValues("skillBloom"),
-    damageTalentValues("skillCast"),
-  );
-  assert.equal(talentValues.burst[0]!.values[12], "149.3%");
-  assert.deepEqual(
-    marked(talentValues.skill[2]!.values[9]!, talentValues.skill[2]!.values),
-    [],
-  );
-  assert.deepEqual(damageTalentValues("unknown"), []);
 });

@@ -497,7 +497,7 @@ a {
     transform 0.2s,
     box-shadow 0.2s;
 }
-.entry-card:hover {
+:where(a).entry-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 24px #3f523a0c;
 }
@@ -535,10 +535,10 @@ a {
   transform: scale(1.08);
   transform-origin: bottom;
 }
-.entry-card:hover .card-art > img {
+:where(a).entry-card:hover .card-art > img {
   transform: scale(1.08);
 }
-.characters.entry-card:hover .card-art > img {
+:where(a).characters.entry-card:hover .card-art > img {
   transform: scale(1.15);
 }
 .weapons .card-art > img,
@@ -3877,8 +3877,8 @@ select {
     letter-spacing: 1px;
     bottom: 5px;
   }
-  .catalog-page .entry-card:hover,
-  .catalog-page .entry-card:hover .card-art > img {
+  .catalog-page :where(a).entry-card:hover,
+  .catalog-page :where(a).entry-card:hover .card-art > img {
     transform: none;
   }
   .resource-catalog .resource-card {
@@ -4295,18 +4295,9 @@ html:has(.has-quick-nav) { scroll-padding-top: 76px; }
   .catalog-page .catalog-heading { margin-top: 20px; }
 }
 
-/* Personal collections share the archive page bar; calculators stack their
-   section shortcuts below it rather than drawing both bars at the top edge. */
-@media (max-width: 850px) {
-  html:has(.calculator-page.has-quick-nav) { scroll-padding-top: calc(130px + var(--page-safe-top)); }
-  .calculator-page.has-quick-nav .calc-jump-nav { top: calc(var(--archive-bar-height) + var(--page-safe-top)); }
-  .calculator-page.has-quick-nav .calc-config-zone,
-  .calculator-page.has-quick-nav .calc-results,
-  .calculator-page.has-quick-nav .calc-comparison { scroll-margin-top: 0; }
-}
 @media (max-width: 760px) {
   .tool-page.has-quick-nav { padding-top: 0 !important; }
-  html:has(.tool-page):not(:has(.calculator-page)) { scroll-padding-top: calc(68px + var(--page-safe-top)); }
+  html:has(.tool-page) { scroll-padding-top: calc(68px + var(--page-safe-top)); }
 }
 
 /* Only standalone windows need the device inset; browser chrome already owns it. */

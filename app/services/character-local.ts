@@ -1,4 +1,4 @@
-import { CHARACTER_LIMIT, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
+import { CHARACTER_LIMIT, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
 let database: Promise<IDBDatabase> | undefined;
 function open() {
     return database ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -30,7 +30,7 @@ async function transaction<T>(write: boolean, work: (store: IDBObjectStore) => P
 }
 export const guestCharacters = {
     list: () => transaction(false, s => request(s.getAll()) as Promise<OwnedCharacter[]>),
-    add: (items: CharacterInput[]) => transaction(true, async (s) => {
+    add: (items: CharacterInput[], importShowcase = false) => transaction(true, async (s) => {
         const all = await request(s.getAllKeys());
         const ids = new Set(all);
         const added = items.filter(x => !ids.has(x.id));
@@ -38,13 +38,21 @@ export const guestCharacters = {
             throw new Error('角色数量已达上限。');
         const now = new Date().toISOString();
         await Promise.all(added.map(a => request(s.add({ ...a, version: 1, createdAt: now, updatedAt: now }))));
-        return { added: added.length, skipped: items.length - added.length };
+        let updated = 0;
+        if (importShowcase) for (const item of items.filter(item => ids.has(item.id))) {
+            const old = await request(s.get(item.id)) as OwnedCharacter;
+            const merged = mergeCharacterShowcase(old,item);
+            if (!merged) continue;
+            await request(s.put({...merged, createdAt:old.createdAt, version:old.version+1, updatedAt:now}));
+            updated++;
+        }
+        return { added:added.length, skipped:items.length-added.length-updated, ...(importShowcase ? {updated} : {}) };
     }),
     update: (a: CharacterInput, version: number) => transaction(true, async (s) => {
         const old = await request(s.get(a.id)) as OwnedCharacter | undefined;
         if (!old || old.version !== version)
             throw new Error('该角色配装已被修改或删除，请刷新后重新编辑。');
-        const item = { ...a, version: version + 1, createdAt: old.createdAt, updatedAt: new Date().toISOString() };
+        const item = { ...old, ...a, version: version + 1, createdAt: old.createdAt, updatedAt: new Date().toISOString() };
         await request(s.put(item));
         return item;
     }),

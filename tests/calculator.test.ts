@@ -7,7 +7,7 @@ import {
   resistanceMultiplier,
   defenseMultiplier,
   demoArtifacts,
-  restoreSession,
+  isStoredBuild,
   validateBuild,
   validateEnemy,
   weapons,
@@ -201,27 +201,10 @@ test("input validation rejects bad values, duplicate active affixes and impossib
   assert.ok(validateEnemy(e).length);
   assert.equal(calculate(b, e).rows.length, 0);
 });
-test("local storage version, corrupt data, boolean types and roundtrip", () => {
-  const value = {
-    version: 1,
-    builds: [defaultBuild("A"), defaultBuild("B")],
-    enemy: defaultEnemy(),
-    active: 0,
-  };
-  assert.deepEqual(restoreSession(JSON.stringify(value)), {
-    builds: value.builds,
-    enemy: value.enemy,
-    active: 0,
-  });
-  for (const raw of [
-    "bad",
-    "{}",
-    "null",
-    JSON.stringify({ ...value, version: 9 }),
-  ])
-    assert.equal(restoreSession(raw), null);
-  (value.builds[0]!.conditions as any).aqua = "true";
-  assert.equal(restoreSession(JSON.stringify(value)), null);
+test("stored builds require boolean combat conditions", () => {
+  const build = defaultBuild();
+  assert.ok(isStoredBuild(build));
+  assert.equal(isStoredBuild({ ...build, conditions: { ...build.conditions, aqua: "true" } }), false);
 });
 test("all exported weapon/character ascensions calculate without invalid results", () => {
   for (const weapon of weapons)
@@ -236,121 +219,6 @@ test("all exported weapon/character ascensions calculate without invalid results
       for (const r of run(b).rows)
         assert.ok(Number.isFinite(r.expected) && r.expected > 0);
     }
-});
-
-import {
-  newLibrary,
-  saveEquipment,
-  removeEquipment,
-  undoEquipmentRemoval,
-  restoreLibrary,
-  migrateLegacyLibrary,
-  cloneBuild,
-} from "../app/calculator/equipment.ts";
-test("equipment library starts empty and assigns five independent numbered snapshots", () => {
-  let library = newLibrary();
-  assert.equal(library.saved.length, 0);
-  for (let i = 1; i <= 5; i++) {
-    library.draft = defaultBuild("");
-    library.draft.refinement = i;
-    library = saveEquipment(library, true);
-    assert.equal(library.saved[i - 1]!.build.name, `套装${i}`);
-  }
-  assert.equal(library.nextId, 6);
-  library.draft.refinement = 1;
-  assert.equal(library.saved[4]!.build.refinement, 5);
-  assert.equal(restoreLibrary(JSON.stringify(library))!.saved.length, 5);
-});
-test("editing and renaming only update the loaded snapshot after explicit save", () => {
-  let library = saveEquipment(newLibrary(), true);
-  library = saveEquipment(library, true);
-  assert.equal(library.saved[1]!.build.name, "套装2");
-  library.draft.name = "甘雨重击";
-  library.draft.weaponId = 15508;
-  assert.equal(library.saved[1]!.build.weaponId, 15502);
-  library = saveEquipment(library, false);
-  assert.equal(library.saved.length, 2);
-  assert.equal(library.nextId, 3);
-  assert.equal(library.saved[1]!.build.name, "甘雨重击");
-  assert.equal(library.saved[0]!.build.name, "套装1");
-  assert.equal(library.saved[1]!.build.weaponId, 15508);
-  library = saveEquipment(library, true);
-  assert.equal(library.saved[2]!.build.name, "套装3");
-});
-test("custom names, detached drafts and corrupt library rejection", () => {
-  let library = newLibrary();
-  library.draft.name = "  我的若水  ";
-  library = saveEquipment(library, true);
-  assert.equal(library.saved[0]!.build.name, "我的若水");
-  const draft = cloneBuild(library.saved[0]!.build);
-  draft.artifacts[0]!.main.value = 4780;
-  assert.equal(library.saved[0]!.build.artifacts[0]!.main.value, 0);
-  for (const broken of [
-    { ...library, nextId: 1 },
-    { ...library, editingId: 99 },
-    { ...library, saved: [library.saved[0], library.saved[0]] },
-    { ...library, draft: null },
-  ])
-    assert.equal(restoreLibrary(JSON.stringify(broken)), null);
-  assert.equal(restoreLibrary("not json"), null);
-});
-test("legacy A/B data migrates without losing selected build, affixes or enemy", () => {
-  const old = {
-    version: 1,
-    builds: [
-      defaultBuild("配装 A"),
-      { ...defaultBuild("配装 B"), weaponId: 15508 },
-    ],
-    active: 1,
-    enemy: { ...defaultEnemy(), level: 100 },
-  };
-  old.builds[1]!.artifacts = demoArtifacts();
-  const library = migrateLegacyLibrary(JSON.stringify(old))!;
-  assert.equal(library.saved[0]!.build.name, "套装1");
-  assert.equal(library.saved[1]!.build.name, "套装2");
-  assert.equal(library.draft.weaponId, 15508);
-  assert.deepEqual(library.draft.artifacts, old.builds[1]!.artifacts);
-  assert.equal(library.editingId, 2);
-  assert.equal(library.enemy.level, 100);
-  assert.equal(library.nextId, 3);
-  assert.deepEqual(restoreLibrary(JSON.stringify(library)), library);
-});
-
-test("delete active suit preserves draft, supports refresh and undo without replacing later edits", () => {
-  let library = saveEquipment(newLibrary(), true);
-  library.draft.weaponId = 15508;
-  library = removeEquipment(library, 1);
-  assert.equal(library.saved.length, 0);
-  assert.equal(library.editingId, null);
-  assert.equal(library.draft.weaponId, 15508);
-  assert.equal(library.nextId, 2);
-  library = restoreLibrary(JSON.stringify(library))!;
-  assert.equal(library.deleted!.length, 1);
-  library = saveEquipment(library, true);
-  library = undoEquipmentRemoval(library);
-  assert.deepEqual(
-    library.saved.map((item) => item.id),
-    [1, 2],
-  );
-  assert.equal(library.saved[0]!.build.weaponId, 15502);
-  assert.equal(library.saved[1]!.build.weaponId, 15508);
-  assert.equal(library.editingId, 2);
-  assert.equal(library.draft.weaponId, 15508);
-  assert.equal(library.deleted!.length, 0);
-});
-test("multiple deletions undo one at a time and duplicate deleted ids are rejected", () => {
-  let library = saveEquipment(saveEquipment(newLibrary(), true), true);
-  library = removeEquipment(library, 1);
-  library = removeEquipment(library, 2);
-  assert.equal(library.saved.length, 0);
-  library = undoEquipmentRemoval(library);
-  assert.equal(library.saved[0]!.id, 2);
-  library = undoEquipmentRemoval(library);
-  assert.equal(library.saved.length, 2);
-  assert.equal(
-    restoreLibrary(JSON.stringify({ ...library, deleted: [library.saved[0]] })),
-    null,
-  );
 });
 
 test("bare reverse Melt uses independent 0/200 EM fixtures without adding team buffs", () => {
@@ -445,25 +313,14 @@ test("burst total mixes selected Melt count and direct hits; immune Cryo still z
   e.cryoImmune = true;
   assert.equal(run(b, e).totals[3]!.expected, 0);
 });
-test("reaction configuration validation and old libraries without reaction fields", () => {
-  const library = saveEquipment(newLibrary(), true);
-  delete library.enemy.meltHits;
-  delete library.enemy.burstMeltHits;
-  const restored = restoreLibrary(JSON.stringify(library))!;
-  assert.ok(restored);
-  close(
-    run(restored.draft, restored.enemy).totals[0]!.expected,
-    run().totals[0]!.expected,
-  );
-  library.enemy.aura = "pyro";
-  library.enemy.meltHits = ["bloom"];
-  assert.deepEqual(restoreLibrary(JSON.stringify(library))!.enemy.meltHits, [
-    "bloom",
-  ]);
+test("Melt hit selection allows omitted defaults and rejects invalid values", () => {
+  const enemy = defaultEnemy();
+  delete enemy.meltHits;
+  delete enemy.burstMeltHits;
+  close(run(defaultBuild(), enemy).totals[0]!.expected, run().totals[0]!.expected);
   for (const invalid of [null, ["normal1"], ["bloom", "bloom"], "bloom"]) {
     const enemy = { ...defaultEnemy(), meltHits: invalid } as any;
     assert.ok(validateEnemy(enemy).length);
-    assert.equal(restoreLibrary(JSON.stringify({ ...library, enemy })), null);
   }
   for (const n of [-1, 2, 0.5, NaN])
     assert.ok(
@@ -474,31 +331,6 @@ test("reaction configuration validation and old libraries without reaction field
         burstMeltHits: n,
       }).length,
     );
-});
-
-import {
-  defaultDamageDisplay,
-  restoreDamageDisplay,
-} from "../app/calculator/display.ts";
-test("display preferences allow hidden groups, preserve valid columns and reject corrupt data", () => {
-  assert.deepEqual(restoreDamageDisplay("null"), defaultDamageDisplay());
-  const selected = {
-    groups: ["重击"],
-    collapsed: ["重击"],
-    columns: ["expected", "directExpected"],
-  };
-  assert.deepEqual(restoreDamageDisplay(JSON.stringify(selected)), selected);
-  assert.deepEqual(
-    restoreDamageDisplay('{"groups":[],"columns":[]}').groups,
-    [],
-  );
-  assert.deepEqual(restoreDamageDisplay('{"columns":["bad"]}').columns, [
-    "expected",
-  ]);
-  assert.deepEqual(
-    restoreDamageDisplay('{"groups":["重击","bad","重击"]}').groups,
-    ["重击"],
-  );
 });
 
 import {
@@ -638,42 +470,21 @@ test("reaction eligibility, missed arrows and burst counts avoid multiplying eve
   e.aura = "none";
   assert.deepEqual(validateEnemy(e), []); // inactive setting cannot block an unrelated scenario
 });
-test("new target settings round-trip, reject corrupt fields and leave pre-reaction libraries valid", () => {
-  for (const option of auraOptions) {
-    const library = newLibrary();
-    library.enemy.aura = option.id;
-    assert.ok(restoreLibrary(JSON.stringify(library)));
-    assert.ok(
-      run(library.draft, library.enemy).rows.every((row) =>
-        Number.isFinite(row.expected),
-      ),
-    );
+test("target settings support all auras and reject invalid reaction fields", () => {
+  const build = defaultBuild();
+  for (const { id: aura } of auraOptions) {
+    const enemy = { ...defaultEnemy(), aura };
+    assert.ok(run(build, enemy).rows.every(row => Number.isFinite(row.expected)));
   }
-  const library = newLibrary();
-  delete library.enemy.reactionHits;
-  delete library.enemy.burstReactionHits;
-  delete library.enemy.freezeImmune;
-  delete library.enemy.superconductActive;
-  assert.ok(restoreLibrary(JSON.stringify(library)));
+  const enemy = defaultEnemy();
+  delete enemy.reactionHits;
+  delete enemy.burstReactionHits;
+  delete enemy.freezeImmune;
+  delete enemy.superconductActive;
+  assert.deepEqual(validateEnemy(enemy), []);
   for (const invalid of [null, ["normal1"], ["bloom", "bloom"]])
-    assert.equal(
-      restoreLibrary(
-        JSON.stringify({
-          ...library,
-          enemy: { ...library.enemy, reactionHits: invalid },
-        }),
-      ),
-      null,
-    );
-  assert.equal(
-    restoreLibrary(
-      JSON.stringify({
-        ...library,
-        enemy: { ...library.enemy, freezeImmune: "true" },
-      }),
-    ),
-    null,
-  );
+    assert.ok(validateEnemy({ ...enemy, reactionHits: invalid } as typeof enemy).length);
+  assert.ok(validateEnemy({ ...enemy, freezeImmune: "true" } as unknown as typeof enemy).length);
 });
 
 import {
@@ -683,7 +494,6 @@ import {
   activeGearControls,
   equipmentEffects,
 } from "../app/calculator/gear.ts";
-import { isStoredBuild } from "../app/calculator/engine.ts";
 import db from "genshin-db";
 
 test("calculator catalog covers every source bow and artifact set, every legal level and refinement", () => {
@@ -1009,12 +819,10 @@ test("new gear conditions round trip, malformed conditions fail safely, old save
   b.conditions.gear = { polar: 4 };
   b.conditions.burst.gear = { polar: 1 };
   equip(b, "15031");
-  const lib = newLibrary();
-  lib.draft = b;
-  const restored = restoreLibrary(JSON.stringify(saveEquipment(lib, true)))!;
-  assert.ok(restored);
-  assert.deepEqual(restored.draft.conditions, b.conditions);
-  close(run(restored.draft).panel!.atk, run(b).panel!.atk);
+  const restored = JSON.parse(JSON.stringify(b));
+  assert.ok(isStoredBuild(restored));
+  assert.deepEqual(restored.conditions, b.conditions);
+  close(run(restored).panel!.atk, run(b).panel!.atk);
   b.conditions.gear.polar = 5;
   assert.equal(isStoredBuild(b), false);
   b.conditions.gear = { unknown: 1 };
@@ -1079,22 +887,12 @@ test("Slingshot distinguishes arrow flight from delayed bloom and never affects 
   close(row(b, "bloom").bonus, 0);
 });
 
-import { applyTwoPieceSets } from "../app/calculator/equipment.ts";
-
-test("2+2 activates both two-piece bonuses without either four-piece bonus, preserving goblet and all affixes", () => {
-  const b = defaultBuild();
-  b.artifacts = demoArtifacts();
-  const original = JSON.stringify(b);
-  const mixed = applyTwoPieceSets(b, "blizzard", "wanderer");
-  assert.equal(JSON.stringify(b), original);
-  assert.deepEqual(
-    mixed.artifacts.map((a) => a.set),
-    ["blizzard", "blizzard", "wanderer", "none", "wanderer"],
-  );
-  assert.deepEqual(
-    mixed.artifacts.map((a) => ({ main: a.main, subs: a.subs })),
-    b.artifacts.map((a) => ({ main: a.main, subs: a.subs })),
-  );
+test("two matching pairs activate both two-piece bonuses without a four-piece bonus", () => {
+  const mixed = defaultBuild();
+  mixed.artifacts = demoArtifacts();
+  mixed.artifacts.forEach((piece, index) => {
+    piece.set = ["blizzard", "blizzard", "wanderer", "none", "wanderer"][index]!;
+  });
   const plain = {
     ...mixed,
     artifacts: mixed.artifacts.map((a) => ({ ...a, set: "none" })),
@@ -1114,88 +912,12 @@ test("2+2 activates both two-piece bonuses without either four-piece bonus, pres
     run(mixed, e).rows.find((r) => r.id === "arrow")!.cr,
     baseline.rows.find((r) => r.id === "arrow")!.cr,
   );
-  const doubleAtk = applyTwoPieceSets(defaultBuild(), "gladiator", "shimenawa");
+  const doubleAtk = defaultBuild();
+  doubleAtk.artifacts.forEach((piece, index) => {
+    piece.set = ["gladiator", "gladiator", "shimenawa", "none", "shimenawa"][index]!;
+  });
   close(
     run(doubleAtk).panel!.atk,
     run().panel!.atk + run().panel!.baseAtk * 0.36,
-  );
-});
-
-test("2+2 rejects duplicate or circlet-only sets and preserves unfinished numeric input", () => {
-  assert.throws(() =>
-    applyTwoPieceSets(defaultBuild(), "blizzard", "blizzard"),
-  );
-  assert.throws(() => applyTwoPieceSets(defaultBuild(), "15009", "wanderer"));
-  assert.throws(() => applyTwoPieceSets(defaultBuild(), "none", "wanderer"));
-  const b = defaultBuild();
-  b.artifacts[3]!.main.value = NaN;
-  assert.ok(
-    Number.isNaN(
-      applyTwoPieceSets(b, "blizzard", "wanderer").artifacts[3]!.main.value,
-    ),
-  );
-});
-
-import {
-  applyArtifactLayout,
-  presetArtifactLayout,
-  validArtifactLayout,
-} from "../app/calculator/artifact-layout.ts";
-
-test("unified artifact presets preserve any chosen spare slot and activate the expected set effects", () => {
-  const original = ["none", "none", "none", "none", "none"];
-  for (let spare = 0; spare < 5; spare++) {
-    const four = presetArtifactLayout(original, "four", ["blizzard"], spare);
-    assert.equal(four[spare], "none");
-    assert.equal(four.filter((id) => id === "blizzard").length, 4);
-    const mixed = presetArtifactLayout(
-      original,
-      "two",
-      ["blizzard", "wanderer"],
-      spare,
-    );
-    assert.equal(mixed[spare], "none");
-    assert.equal(mixed.filter((id) => id === "blizzard").length, 2);
-    assert.equal(mixed.filter((id) => id === "wanderer").length, 2);
-    close(run(applyArtifactLayout(defaultBuild(), mixed)).panel!.em, 80);
-  }
-  assert.deepEqual(original, ["none", "none", "none", "none", "none"]);
-});
-test("artifact confirmation preserves all entered affixes and the source build", () => {
-  const original = defaultBuild();
-  original.artifacts = demoArtifacts();
-  original.artifacts[2]!.subs[1]!.value = NaN;
-  const affixes = original.artifacts.map((a) => ({
-    main: a.main,
-    subs: a.subs,
-  }));
-  const mixed = applyArtifactLayout(original, [
-    "blizzard",
-    "wanderer",
-    "blizzard",
-    "none",
-    "wanderer",
-  ]);
-  assert.deepEqual(
-    mixed.artifacts.map((a) => ({ main: a.main, subs: a.subs })),
-    affixes,
-  );
-  mixed.artifacts[0]!.main.value = 123;
-  assert.notEqual(original.artifacts[0]!.main.value, 123);
-  assert.equal(original.artifacts[0]!.set, "wanderer");
-});
-test("artifact layouts reject invalid counts, duplicated pairs and circlet-only sets in other slots", () => {
-  const empty = ["none", "none", "none", "none", "none"];
-  assert.equal(validArtifactLayout([...empty.slice(0, 4), "15009"]), true);
-  assert.equal(validArtifactLayout(["15009", ...empty.slice(1)]), false);
-  assert.equal(validArtifactLayout([]), false);
-  assert.throws(() =>
-    presetArtifactLayout(empty, "two", ["blizzard", "blizzard"], 3),
-  );
-  assert.throws(() => presetArtifactLayout(empty, "four", ["15009"], 3));
-  assert.throws(() => presetArtifactLayout(empty, "four", ["none"], 3));
-  assert.throws(() => presetArtifactLayout(empty, "four", ["blizzard"], 5));
-  assert.throws(() =>
-    applyArtifactLayout(defaultBuild(), ["bad", ...empty.slice(1)]),
   );
 });

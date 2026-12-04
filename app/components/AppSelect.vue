@@ -10,6 +10,7 @@ const props = withDefaults(
     compact?: boolean;
     archiveMenu?: boolean | "responsive" | "region";
     minMenuWidth?: number;
+    fitOptions?: boolean;
   }>(),
   { placeholder: "请选择", searchMode: "auto", compact: false },
 );
@@ -51,7 +52,19 @@ function place() {
   const compact = props.compact || desktopArchive.value;
   const viewportWidth = document.documentElement.clientWidth;
   const menuWidth = alignToTrigger.value ? rect.width : Math.max(rect.width, compact ? 152 : 208);
-  const width = Math.min(Math.max(menuWidth, props.minMenuWidth ?? 0), viewportWidth - 24);
+  let width = Math.min(Math.max(menuWidth, props.minMenuWidth ?? 0), viewportWidth - 24);
+  let left = Math.max(12, Math.min(rect.left, viewportWidth - width - 12));
+  if (props.fitOptions) {
+    const bounds = trigger.value.closest('dialog, article')?.getBoundingClientRect();
+    const start = Math.max(8, (bounds?.left ?? 0) + 4);
+    const end = Math.min(viewportWidth - 8, (bounds?.right ?? viewportWidth) - 4);
+    const popup = panel.value;
+    popup.style.width = 'max-content';
+    popup.style.minWidth = Math.min(rect.width, end - start) + 'px';
+    popup.style.maxWidth = (end - start) + 'px';
+    width = popup.getBoundingClientRect().width;
+    left = Math.max(start, Math.min(rect.left, end - width));
+  }
   const below = window.innerHeight - rect.bottom - 18;
   const above = rect.top - 18;
   const maxHeight = compact ? 224 : 340;
@@ -63,7 +76,7 @@ function place() {
   const upwards = below < desired && above > below;
   position.value = {
     width: `${width}px`,
-    left: `${Math.max(12, Math.min(rect.left, viewportWidth - width - 12))}px`,
+    left: `${left}px`,
     maxHeight: `${Math.max(80, Math.min(maxHeight, upwards ? above : below))}px`,
     top: upwards ? "auto" : `${rect.bottom + 6}px`,
     bottom: upwards ? `${window.innerHeight - rect.top + 6}px` : "auto",
@@ -90,8 +103,8 @@ async function show(last = false) {
   active.value = index >= 0 ? index : last ? props.options.length - 1 : 0;
   await nextTick();
   if (!open.value || !panel.value) return;
-  place();
   panel.value.showPopover();
+  place();
   if (searchable.value) search.value?.focus({ preventScroll: true });
   await nextTick();
   reveal();
@@ -237,7 +250,7 @@ onBeforeUnmount(cleanup);
         ref="panel"
         popover="auto"
         class="app-select-popup"
-        :class="{ 'is-compact': compact || desktopArchive, 'is-archive-menu': alignToTrigger, 'is-region-menu': regionMenu }"
+        :class="{ 'fits-options': fitOptions, 'is-compact': compact || desktopArchive, 'is-archive-menu': alignToTrigger, 'is-region-menu': regionMenu }"
         :style="position"
         @toggle="toggle"
         @keydown="onKey"

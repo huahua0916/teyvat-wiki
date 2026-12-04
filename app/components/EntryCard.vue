@@ -1,12 +1,25 @@
 <script setup lang="ts">
 import type { Entry, ResourceEntry } from "~/types";
-const props = defineProps<{ entry: Entry | ResourceEntry; index?: number }>();
+import { NuxtLink } from "#components";
+const props = defineProps<{ entry: Entry | ResourceEntry; index?: number; to?: string | null }>();
 const color = computed(() => elementColors[props.entry.element] || "#c9a56c");
+const linkProps = computed(() => {
+  if (props.to === null) return {};
+  if (props.to !== undefined) return { to: props.to };
+  const entry = props.entry;
+  return {
+    to: {
+      path: `/${entry.kind}/${entry.id}`,
+      query: 'variantElement' in entry && entry.variantElement ? { element: entry.variantElement } : {},
+    },
+    onClickCapture: (event: MouseEvent) => warmArchiveOnClick(event, entry.kind, entry.id),
+  };
+});
 </script>
 <template>
-  <NuxtLink
-    :to="{ path: `/${entry.kind}/${entry.id}`, query: 'variantElement' in entry && entry.variantElement ? { element: entry.variantElement } : {} }"
-    @click.capture="warmArchiveOnClick($event, entry.kind, entry.id)"
+  <component
+    :is="to === null ? 'article' : NuxtLink"
+    v-bind="linkProps"
     class="entry-card"
     :class="[`rarity-${entry.rarity}`, entry.kind]"
     :style="{ '--element': color }"
@@ -15,7 +28,7 @@ const color = computed(() => elementColors[props.entry.element] || "#c9a56c");
       <span v-if="entry.element" class="element-badge">{{
         entry.element
       }}</span>
-      <span class="card-number">{{
+      <span v-if="to === undefined" class="card-number">{{
         String((index ?? 0) + 1).padStart(2, "0")
       }}</span>
       <ArchiveImage card :src="entry.image" :alt="entry.name" />
@@ -37,8 +50,8 @@ const color = computed(() => elementColors[props.entry.element] || "#c9a56c");
               : entry.kind === "artifacts"
                 ? entry.secondary || "套装效果"
                 : entry.secondary
-        }}<span>↗</span>
+        }}<span v-if="to === undefined">↗</span>
       </p>
     </div>
-  </NuxtLink>
+  </component>
 </template>

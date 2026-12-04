@@ -1,5 +1,5 @@
 import db from "./lib/source-db.mjs";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { version } = createRequire(import.meta.url)("genshin-db/package.json");
 db.setOptions({
@@ -38,10 +38,12 @@ const legacySets = {
   15020: "emblem",
 };
 const clean = (text) => (text || "").replace(/<[^>]*>/g, "");
+const archive = JSON.parse(await readFile(new URL("../app/data/catalog.json", import.meta.url), "utf8"));
+const weaponImages = new Map(archive.entries.filter(entry => entry.kind === "weapons").map(entry => [Number(entry.id), entry.image]));
 const data = {
   source: `genshin-db@${version}`,
   rulesVersion: 2,
-  character: { id: ganyu.id, name: ganyu.name, states: states(ganyu) },
+  character: { id: ganyu.id, name: ganyu.name, states: [...states(ganyu), ...[95, 100].map(level => ganyu.stats(level, 6))] },
   talents: Object.fromEntries(
     ["combat1", "combat2", "combat3"].map((key) => [
       key,
@@ -53,6 +55,8 @@ const data = {
     .map((w) => ({
       id: w.id,
       name: w.name,
+      image: weaponImages.get(w.id),
+      passiveName: w.effectName || "",
       rarity: w.rarity,
       stat: w.mainStatType || "",
       maxAscension: w.rarity <= 2 ? 4 : 6,

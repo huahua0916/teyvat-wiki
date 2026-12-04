@@ -3,14 +3,15 @@ import {
   browseUrl,
   type ArchiveBrowseState as BrowseState,
 } from "~/utils/page-scroll";
-export function useArchiveReturn(kind: Kind | ResourceKind) {
+type BrowseKind = Kind | ResourceKind | "calculator";
+export function useArchiveReturn(kind: BrowseKind) {
   const visits = useState<Record<string, BrowseState>>(
     "archive-browse",
     () => ({}),
   );
   return computed(() => visits.value[kind]?.url || `/${kind}`);
 }
-export function useArchiveBrowse(kind: Kind | ResourceKind) {
+export function useArchiveBrowse(kind: BrowseKind) {
   const route = useRoute();
   const visits = useState<Record<string, BrowseState>>(
     "archive-browse",

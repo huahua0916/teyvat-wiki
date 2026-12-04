@@ -21,7 +21,6 @@ import {
 } from "./gear.ts";
 import type { GearState } from "./gear.ts";
 export { sets } from "./gear.ts";
-export const dataSource = data.source;
 export const weapons = data.weapons;
 export const ascensionRanges = [
   [1, 20],
@@ -37,6 +36,8 @@ import type { Stat, Affix, SetId } from "../domain/artifact-stats.ts";
 export { statLabels, slots, mainStats, subStats };
 export type { Stat, Affix, SetId };
 export interface Artifact {
+  rarity?: number;
+  level?: number;
   source?: { id:string; version:number; owner:string; snapshot:string };
   set: SetId;
   main: Affix;
@@ -48,6 +49,11 @@ export interface CastState {
   noblesse: boolean;
 }
 export interface Build {
+  /** Directly selected in-game levels include any constellation increases. */
+  talentMode?: "effective";
+  equipmentParty?: { same: number; other: number; chain: number; energy: number; moon: number };
+  partyProcs?: Record<string, number>;
+  heartGrace?: boolean;
   name: string;
   level: number;
   ascension: number;
@@ -64,6 +70,7 @@ export interface Build {
     c1: boolean;
     arrowHits: boolean;
     weakspot: boolean;
+    bloomWeakspot?: boolean;
     c4: number;
     amosStacks: number;
     aqua: boolean;
@@ -92,6 +99,7 @@ export interface Enemy {
   burstReactionHits?: number;
   freezeImmune?: boolean;
   superconductActive?: boolean;
+  bloomAuraSpent?: boolean;
   // Optional fields preserve saved libraries created before reactions were supported.
   meltHits?: MeltHitId[];
   burstMeltHits?: number;
@@ -202,6 +210,13 @@ export function demoArtifacts(): Artifact[] {
           ],
   }));
 }
+export const talentTableMax = {
+  normal: data.talents.combat1.param1.length,
+  skill: data.talents.combat2.param1.length,
+  burst: data.talents.combat3.param1.length,
+};
+export const characterBase = (b: Pick<Build, "level" | "ascension">) =>
+  data.character.states.find(s => s.level === b.level && s.ascension === b.ascension)!;
 export const talentCap = (ascension: number) =>
   [1, 1, 2, 4, 6, 8, 10][ascension] ?? 1;
 const finite = (n: unknown): n is number =>
@@ -210,12 +225,11 @@ const inRange = (n: unknown, min: number, max: number, integer = false) =>
   finite(n) && n >= min && n <= max && (!integer || Number.isInteger(n));
 export function validateBuild(b: Build): string[] {
   const errors: string[] = [];
-  const characterRange = ascensionRanges[b.ascension] ?? [1, 90];
   const selectedWeapon = weapons.find((w) => w.id === b.weaponId);
   const weaponRange = ascensionRanges[b.weaponAscension] ?? [1, 90];
   if (
     !inRange(b.ascension, 0, 6, true) ||
-    !inRange(b.level, characterRange[0]!, characterRange[1]!, true)
+    !characterBase(b)
   )
     errors.push("角色等级与突破阶段不匹配。");
   if (
@@ -231,11 +245,11 @@ export function validateBuild(b: Build): string[] {
   )
     errors.push("精炼或命座超出范围。");
   if (
-    Object.values(b.talents).some(
-      (v) => !inRange(v, 1, talentCap(b.ascension), true),
+    (Object.keys(talentTableMax) as (keyof Build["talents"])[]).some(
+      key => !inRange(b.talents[key], 1, b.talentMode === "effective" ? talentTableMax[key] : talentCap(b.ascension), true)
     )
   )
-    errors.push("基础天赋等级超出当前突破阶段上限。");
+    errors.push(b.talentMode === "effective" ? "请选择有效的天赋等级。" : "基础天赋等级超出当前突破阶段上限。");
   if (b.artifacts.length !== 5) errors.push("需要五个圣遗物部位。");
   b.artifacts.forEach((a, i) => {
     if (
@@ -345,7 +359,7 @@ export function setCounts(b: Build) {
   return counts;
 }
 
-export function calculate(b: Build, e: Enemy) {
+export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: number }) {
   const errors = [...validateBuild(b), ...validateEnemy(e)];
   if (errors.length)
     return {
@@ -364,9 +378,7 @@ export function calculate(b: Build, e: Enemy) {
       panel: null,
       sets: [] as typeof sets,
     };
-  const character = data.character.states.find(
-    (s) => s.level === b.level && s.ascension === b.ascension,
-  )!;
+  const character = characterBase(b);
   const weapon = weapons.find((w) => w.id === b.weaponId)!;
   const weaponStats = weapon.states.find(
     (s) => s.level === b.weaponLevel && s.ascension === b.weaponAscension,
@@ -407,6 +419,11 @@ export function calculate(b: Build, e: Enemy) {
   };
   const weaponStat = weaponStatMap[weapon.stat];
   if (weaponStat) stats[weaponStat] += weaponStats.specialized;
+  // The ranking simulation exchanges only equipment crit, before passives and character bonuses.
+  if (equipmentCrit) {
+    stats.cr = equipmentCrit.cr / 100;
+    stats.cd = equipmentCrit.cd / 100;
+  }
   const counts = setCounts(b),
     has = (id: string, n: number) => (counts[id] ?? 0) >= n;
   const r = b.refinement;
@@ -456,8 +473,8 @@ export function calculate(b: Build, e: Enemy) {
   const normal = data.talents.combat1 as Record<string, number[]>;
   const skill = data.talents.combat2 as Record<string, number[]>;
   const burst = data.talents.combat3 as Record<string, number[]>;
-  const skillLevel = b.talents.skill + (b.constellation >= 5 ? 3 : 0);
-  const burstLevel = b.talents.burst + (b.constellation >= 3 ? 3 : 0);
+  const skillLevel = b.talents.skill + (b.talentMode !== "effective" && b.constellation >= 5 ? 3 : 0);
+  const burstLevel = b.talents.burst + (b.talentMode !== "effective" && b.constellation >= 3 ? 3 : 0);
   const rows: DamageRow[] = [];
   const add = (
     id: string,
@@ -500,7 +517,7 @@ export function calculate(b: Build, e: Enemy) {
       bonus +=
         distance === 0 ? -0.1 : distance === 2 ? 0.36 + 0.06 * (r - 1) : 0;
     }
-    if (b.weaponId === 15302 && c.weakspot && isCharged && id !== "bloom")
+    if (b.weaponId === 15302 && isCharged && (id === "bloom" ? c.bloomWeakspot : c.weakspot))
       bonus += 0.24 + 0.06 * (r - 1);
     bonus += b.constellation >= 4 ? c.c4 * 0.05 : 0;
     if (b.weaponId === 15508 && c.aqua) bonus += 0.15 + 0.05 * r;
@@ -539,9 +556,10 @@ export function calculate(b: Build, e: Enemy) {
       (id === "bloom" &&
         c.arrowHits &&
         ["none", "dendro", "quicken", "dendro_core"].includes(e.aura));
+    const hitAura = id === "bloom" && e.bloomAuraSpent ? "none" : e.aura;
     const reaction =
       eligible && !(id === "bloom" && arrowFrozeTarget)
-        ? reactionForAura(e.aura, e.freezeImmune)
+        ? reactionForAura(hitAura, e.freezeImmune)
         : "none";
     const melts = reaction === "melt";
     const superconducts =
@@ -554,12 +572,12 @@ export function calculate(b: Build, e: Enemy) {
           ? 0.2
           : 0
       : 0;
-    const pyroOnTarget = ["pyro", "burning"].includes(e.aura);
+    const pyroOnTarget = ["pyro", "burning"].includes(hitAura);
     const electroOnTarget = [
       "electro",
       "electro_charged",
       "quicken_electro",
-    ].includes(e.aura);
+    ].includes(hitAura);
     const hydroOnTarget =
       ["hydro", "electro_charged"].includes(e.aura) && !frozenBeforeHit;
     if (b.weaponId === 15301 && (pyroOnTarget || hydroOnTarget))
@@ -567,7 +585,7 @@ export function calculate(b: Build, e: Enemy) {
     if (has("14003", 4) && pyroOnTarget) bonus += 0.35;
     if (has("14002", 4) && electroOnTarget) bonus += 0.35;
     const guaranteed =
-      extra?.forceCrit || (c.weakspot && isCharged && id !== "bloom");
+      extra?.forceCrit || (isCharged && (id === "bloom" ? c.bloomWeakspot : c.weakspot));
     const rate = Math.min(
       1,
       Math.max(
@@ -575,9 +593,12 @@ export function calculate(b: Build, e: Enemy) {
         cr +
           blizzardCR +
           effects.targetCR +
+          (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
+           selectedReactionHits(e).includes("arrow") &&
+           ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? 0.16 : 0) +
           (frost && b.ascension >= 1 && c.a1 ? 0.2 : 0) +
           (isCharged ? effects.chargedCR : 0) +
-          (group === "元素爆发" ? effects.burstCR : 0),
+          (group === "元素爆发" ? (b.weaponId === 15513 && b.heartGrace && canSelfHeal(b) ? 0.28 * (1 + 0.25 * (r - 1)) : effects.burstCR) : 0),
       ),
     );
     const effectiveCR = guaranteed ? 1 : rate;
@@ -786,7 +807,7 @@ export function calculate(b: Build, e: Enemy) {
       0.4 * scale,
       "一次风之眼物理伤害，不自动乘持续跳数",
     );
-  if (b.weaponId === 15305)
+  if (b.weaponId === 15305 && (c.bloomWeakspot === undefined || c.weakspot || c.bloomWeakspot))
     proc(
       "weapon-messenger",
       "信使 · 要害追击",
@@ -944,30 +965,5 @@ export function isStoredBuild(value: unknown): value is Build {
     return true;
   } catch {
     return false;
-  }
-}
-
-// Only restore the known schema. Corrupt or older storage must never enter the engine.
-export function restoreSession(
-  raw: string,
-): { builds: Build[]; enemy: Enemy; active: number } | null {
-  try {
-    const value = JSON.parse(raw);
-    if (
-      value.version !== 1 ||
-      !Array.isArray(value.builds) ||
-      value.builds.length !== 2 ||
-      ![0, 1].includes(value.active)
-    )
-      return null;
-    if (value.builds.some((b: unknown) => !isStoredBuild(b))) return null;
-    if (
-      validateEnemy(value.enemy).length ||
-      typeof value.enemy.cryoImmune !== "boolean"
-    )
-      return null;
-    return { builds: value.builds, enemy: value.enemy, active: value.active };
-  } catch {
-    return null;
   }
 }

@@ -2,7 +2,7 @@
 import { escapeHtml } from "@vue/shared";
 import type { Kind } from "~/types";
 import { type CatalogSort, compareCatalogEntries, defaultCatalogSort } from "~/utils/catalog-sort";
-const props = defineProps<{ kind: Kind }>();
+const props = defineProps<{ kind: Kind; calculatorRoutes?: Readonly<Record<string, string>> }>();
 const { browseEntries } = useCatalog();
 const route = useRoute();
 const router = useRouter();
@@ -23,14 +23,15 @@ const sortOptions = computed(() => [
   { value: defaultCatalogSort, label: "默认排序" },
   { value: "name", label: "名称排序" },
 ]);
-useArchiveBrowse(props.kind);
+useArchiveBrowse(props.calculatorRoutes ? "calculator" : props.kind);
 const all = computed(() => browseEntries.filter((entry) => entry.kind === props.kind));
 const elements = computed(() =>
   [...new Set(all.value.map((e) => e.element).filter(Boolean))].sort(),
 );
-const weapons = computed(() => [
-  ...new Set(all.value.map((e) => e.weaponType).filter(Boolean)),
-]);
+const weapons = computed(() => {
+  const values = [...new Set(all.value.map((e) => e.weaponType).filter(Boolean))];
+  return props.calculatorRoutes ? values.sort() : values;
+});
 const rarities = computed(() =>
   [...new Set(all.value.map((e) => e.rarity))].sort((a, b) => b - a),
 );
@@ -38,17 +39,25 @@ const filtered = computed(() => {
   const q = query.value.trim().toLocaleLowerCase();
   const result = all.value.filter(
     (e) =>
-      (!q || `${e.name} ${e.tags.join(" ")}`.toLocaleLowerCase().includes(q)) &&
+      (!q || `${e.name} ${e.tags.join(" ")} ${e.variantElement ? '旅行者' : ''}`.toLocaleLowerCase().includes(q)) &&
       (!element.value || e.element === element.value) &&
       (!rarity.value || e.rarity === Number(rarity.value)) &&
       (!weapon.value || e.weaponType === weapon.value),
   );
-  return result.sort((a, b) => compareCatalogEntries(a, b, sort.value));
+  const routes = props.calculatorRoutes;
+  return result.sort((a, b) => {
+    if (routes && sort.value === defaultCatalogSort) {
+      const priority = Number(Boolean(routes[b.id])) - Number(Boolean(routes[a.id]));
+      if (priority) return priority;
+    }
+    return compareCatalogEntries(a, b, sort.value);
+  });
 });
 const batchSize = 32;
 const savedCounts = useState<Record<string, number>>("catalog-rendered-counts", () => ({}));
 const listUrl = computed(() => route.fullPath.split("#")[0]!);
 const visibleCount = ref(savedCounts.value[listUrl.value] ?? batchSize);
+const visibleEntries = computed(() => props.calculatorRoutes ? filtered.value : filtered.value.slice(0, visibleCount.value));
 const more = ref<HTMLButtonElement>();
 // A browser with scripting enabled parses noscript as text. Leave the fallback
 // markup opaque to Vue so it never hydrates or constructs the remaining links.
@@ -67,7 +76,7 @@ onBeforeRouteLeave(() => {
   if (visibleCount.value > batchSize) savedCounts.value[listUrl.value] = visibleCount.value;
 });
 onMounted(() => {
-  if (!("IntersectionObserver" in window)) return;
+  if (props.calculatorRoutes || !("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver(([entry]) => {
     if (entry?.isIntersecting) loadMore();
   }, { rootMargin: "300px 0px" });
@@ -82,6 +91,19 @@ const titles = {
   weapons: ["WEAPON ARCHIVE", "锋芒所向，皆有故事。"],
   artifacts: ["ARTIFACT ARCHIVE", "拾起时光散落的回响。"],
 };
+const title = computed(() => props.calculatorRoutes ? "单人伤害计算器" : `${kindLabels[props.kind]}图鉴`);
+const description = computed(() => {
+  const routes = props.calculatorRoutes;
+  if (!routes) return titles[props.kind][1];
+  const available = all.value.filter(entry => routes[entry.id]).map(entry => entry.name);
+  return `选择角色查看伤害，当前已开放${available.join("、")}。`;
+});
+const hasFilters = computed(() => Boolean(query.value.trim() || element.value || weapon.value || rarity.value));
+const subtitle = computed(() => {
+  const routes = props.calculatorRoutes;
+  if (!routes || !hasFilters.value) return description.value;
+  return `匹配 ${filtered.value.length} 项 · 已开放 ${filtered.value.filter(entry => routes[entry.id]).length} 项`;
+});
 let syncingRoute = false;
 watch(
   () => route.query,
@@ -123,20 +145,22 @@ function reset() {
   sort.value = defaultCatalogSort;
 }
 useSeoMeta({
-  title: () => `${kindLabels[props.kind]}图鉴 · 提瓦特图鉴`,
-  description: () => titles[props.kind][1],
+  title: () => `${title.value} · 提瓦特图鉴`,
+  description: () => description.value,
 });
 </script>
 <template>
-  <div class="catalog-page has-quick-nav" :data-archive-kind="kind" :class="{ 'artifact-catalog': kind === 'artifacts' }">
-    <DetailQuickNav :title="`${kindLabels[kind]}图鉴`" />
+  <div class="catalog-page has-quick-nav" :data-archive-kind="kind" :class="{ 'artifact-catalog': kind === 'artifacts', 'tool-page calculator-catalog': calculatorRoutes }">
+    <DetailQuickNav :title="title" :section="calculatorRoutes ? 'tools' : undefined" :hide-tool-links="!!calculatorRoutes"
+      :mobile-back="calculatorRoutes ? () => router.push('/#damage-calculator') : undefined" />
+    <CalculatorModeNav v-if="calculatorRoutes" active="single" />
     <div class="catalog-heading">
       <div>
-        <div class="eyebrow">{{ titles[kind][0] }}</div>
+        <div v-if="!calculatorRoutes" class="eyebrow">{{ titles[kind][0] }}</div>
         <h1>
-          {{ kindLabels[kind] }}图鉴<span> / {{ all.length }}</span>
+          {{ title }}<span> / {{ all.length }}</span>
         </h1>
-        <p>{{ titles[kind][1] }}</p>
+        <p :role="calculatorRoutes ? 'status' : undefined">{{ subtitle }}</p>
       </div>
     </div>
     <div class="filter-panel">
@@ -164,7 +188,7 @@ useSeoMeta({
       </div>
       <div v-if="kind === 'characters'" class="filter-row">
         <span class="filter-label">元素</span>
-        <div class="filter-options">
+        <div class="filter-options" role="group" aria-label="元素">
           <button
             :class="{ selected: !element }"
             :aria-pressed="!element"
@@ -185,7 +209,7 @@ useSeoMeta({
       </div>
       <div v-if="weapons.length" class="filter-row weapon-type-filter">
         <span class="filter-label">武器</span>
-        <div class="filter-options">
+        <div class="filter-options" role="group" aria-label="武器">
           <button
             :class="{ selected: !weapon }"
             :aria-pressed="!weapon"
@@ -205,7 +229,7 @@ useSeoMeta({
       </div>
       <div class="filter-row">
         <span class="filter-label">{{ kind === "artifacts" ? "最高星级" : "星级" }}</span>
-        <div class="filter-options">
+        <div class="filter-options" role="group" aria-label="星级">
           <button
             :class="{ selected: !rarity }"
             :aria-pressed="!rarity"
@@ -223,24 +247,26 @@ useSeoMeta({
           </button>
         </div>
       </div>
-      <span class="visually-hidden" role="status">{{ filtered.length }} 条匹配资料</span>
+      <span v-if="!calculatorRoutes" class="visually-hidden" role="status">{{ filtered.length }} 条匹配资料</span>
     </div>
     <div v-if="filtered.length" class="entry-grid">
       <EntryCard
-        v-for="(entry, index) in filtered.slice(0, visibleCount)"
+        v-for="(entry, index) in visibleEntries"
         :key="`${entry.id}:${entry.variantElement || ''}`"
         :entry="entry"
         :index="index"
+        :to="calculatorRoutes ? calculatorRoutes[entry.id] ?? null : undefined"
+        :aria-label="calculatorRoutes?.[entry.id] ? `${entry.name}，进入伤害计算` : undefined"
       />
     </div>
-    <div v-if="filtered.length > visibleCount" class="catalog-more">
+    <div v-if="filtered.length > visibleEntries.length" class="catalog-more">
       <button ref="more" class="secondary-button" type="button" @click="loadMore">加载更多（已显示 {{ visibleCount }} / {{ filtered.length }}）</button>
       <noscript v-html="fallbackLinks" />
     </div>
     <div v-if="!filtered.length" class="empty-state">
-      <span>✧</span>
-      <h2>还没有找到对应资料</h2>
-      <p>试试其他名称，或者放宽筛选条件。</p>
+      <span v-if="!calculatorRoutes">✧</span>
+      <h2>{{ calculatorRoutes ? '没有找到对应角色' : '还没有找到对应资料' }}</h2>
+      <p v-if="!calculatorRoutes">试试其他名称，或者放宽筛选条件。</p>
       <button class="secondary-button" @click="reset">清除筛选</button>
     </div>
   </div>
@@ -248,4 +274,5 @@ useSeoMeta({
 
 <style scoped>
 .catalog-more { display: flex; justify-content: center; padding: 16px; }
+.calculator-catalog .entry-grid > a { border-color: #97ad8f; }
 </style>

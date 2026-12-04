@@ -87,4 +87,26 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   const piece=lists[1][0]!;await artifacts.remove(userId,piece.id,piece.version);
   assert.equal((await store.list(userId))[0]!.plans[0]!.artifacts.length,5);
 
+  // A UID refresh is an atomic merge of the showcase, including for existing members.
+  const gear={uid:'123456789',at:'read 1',level:90,ascension:6,con:0,weaponId:15502,weaponLevel:90,weaponAscension:6,refine:1,artifacts:[null,null,null,null,null],talents:[9,9,9]};
+  const merge=(showcase:typeof gear, extra:unknown[]=[]) => call('POST',first,{mode:'showcase',items:[{id:GANYU_ID,plans:[],showcase},...extra]});
+  assert.equal((await merge(gear,[{id:'bad',plans:[],showcase:gear}])).status,400);
+  assert.equal((await store.list(userId))[0]!.showcase,undefined);
+  assert.deepEqual(await (await merge(gear)).json(),{added:0,updated:1,skipped:0});
+  const imported=(await store.list(userId))[0]!;
+  assert.deepEqual(imported.plans,c.plans);
+  assert.equal(imported.showcase?.uid,gear.uid);
+  assert.deepEqual(await (await merge({...gear,at:'read 2'})).json(),{added:0,updated:0,skipped:1});
+  assert.equal((await store.list(userId))[0]!.version,imported.version);
+  assert.equal((await call('PUT',first,{item:c,version:imported.version})).status,200);
+  assert.deepEqual((await store.list(userId))[0]!.showcase,imported.showcase);
+  assert.deepEqual(await (await merge({...gear,con:2})).json(),{added:0,updated:1,skipped:0});
+  const secondUid = {...gear, uid:'987654321', con:4};
+  await merge(secondUid);
+  await merge({...gear,con:3});
+  const refreshed = (await store.list(userId))[0]!;
+  assert.equal(refreshed.showcase?.con,3);
+  assert.deepEqual(refreshed.otherShowcases?.map(s => [s.uid,s.con]),[[secondUid.uid,4]]);
+  assert.equal((await (await call('GET',second)).json()).items[0].showcase,undefined);
+
 });

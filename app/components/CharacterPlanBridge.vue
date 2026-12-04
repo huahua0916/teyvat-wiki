@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { GANYU_ID, PLAN_LIMIT, calculatorToPlan, planToCalculator, validateCharacter, type CharacterPlan, type OwnedCharacter } from '../domain/my-characters';
 import type { Artifact } from '../calculator/engine';
-const props = defineProps<{ artifacts: Artifact[]; ready: boolean }>();
+const props = defineProps<{ artifacts: Artifact[]; ready: boolean; preserveGrade?: boolean }>();
 const emit = defineEmits<{ apply: [artifacts: Artifact[], name:string] }>();
 const store = useMyCharacters();
 const route = useRoute();
@@ -18,7 +18,7 @@ const pendingLoad = ref<CharacterPlan>();
 let handledQuery = '';
 watch(store.owner,()=>{selected.value='';saveDialog.value=undefined;pendingLoad.value=undefined;error.value='';notice.value='';handledQuery='';});
 function apply(plan:CharacterPlan) {
-  try {emit('apply',planToCalculator(GANYU_ID,plan),plan.name);selected.value=plan.id;pendingLoad.value=undefined;notice.value=`已载入「${plan.name}」的五件圣遗物；临时修改不会覆盖原方案。`;error.value='';}
+  try {emit('apply',planToCalculator(GANYU_ID,plan,props.preserveGrade),plan.name);selected.value=plan.id;pendingLoad.value=undefined;notice.value=`已载入「${plan.name}」的五件圣遗物；临时修改不会覆盖原方案。`;error.value='';}
   catch(e){error.value=(e as Error).message;}
 }
 watch([()=>props.ready,store.ready,()=>route.fullPath],()=>{
@@ -47,7 +47,7 @@ async function save() {
     if(target.owner!==store.owner.value)throw new Error('账号已切换，请重新保存。');
     const plan={...target.plan,name:name.value};
     const plans=target.record?(target.replace?target.record.plans.map(p=>p.id===plan.id?plan:p):[...target.record.plans,plan]):[plan];
-    const input=validateCharacter({id:GANYU_ID,plans});
+    const input=validateCharacter({...target.record,id:GANYU_ID,plans});
     if(target.record)await store.update(input,target.record.version);
     else {const result=await store.add([input]);if(!result.added)throw new Error('甘雨已在其他页面添加，请重新保存，避免覆盖其他方案。');}
     selected.value=plan.id;saveDialog.value=undefined;notice.value='已保存到我的角色 · 甘雨。';

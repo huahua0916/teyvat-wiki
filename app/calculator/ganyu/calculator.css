@@ -1,0 +1,564 @@
+
+
+.df-phone { color-scheme:light dark; --paper:light-dark(#fbfaf6,#222925); --surface:light-dark(#fffefa,#28322d); --ink:light-dark(#26392f,#e9f0e9); --quiet:light-dark(#586a60,#b8c9ba); --line:light-dark(#d5ded4,#465549); --soft:light-dark(#edf2ea,#324337); --accent:light-dark(#315b49,#b3d5be); --on:light-dark(#fff,#153123); --loss:light-dark(#9c4c32,#f3ad8f); --inset:13px; width:min(100%,394px); margin:auto; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:13px; font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; overflow:hidden; container-type:inline-size; }
+.df-phone,.df-phone * { box-sizing:border-box; }
+.df-phone h2,.df-phone h3,.df-phone p,.df-phone dl,.df-phone dd,.df-phone fieldset { margin:0; }
+.df-head,.df-target summary,.df-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.df-phone small { color:var(--quiet); font-size:12px; }
+.df-body { padding:0 var(--inset) var(--inset); }
+.df-head { min-height:39px; padding:4px 0; }
+.df-head h3,.df-phone legend { color:var(--ink); font-size:15px; font-weight:650; }
+.df-head .df-title { font:650 19px/1.3 "Songti SC",serif; }
+.df-phone button,.df-phone input,.df-phone select { font:inherit; color:var(--ink); }
+.df-phone button { min-height:44px; border:0; background:transparent; padding:4px 6px; color:var(--accent); }
+.df-phone button:focus-visible,.df-phone select:focus-visible,.df-phone input:focus-visible,.df-phone summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.df-phone .df-pick,.df-phone input[type=number] { width:100%; min-width:0; min-height:44px; border:1px solid var(--line); border-radius:6px; padding:4px 6px; background:var(--surface); }
+.df-phone label { display:grid; gap:3px; min-width:0; color:var(--quiet); font-size:12px; }
+.df-phone label .df-pick,.df-phone label input { font-size:14px; color:var(--ink); }
+.df-phone .df-link { padding-inline:0; font-size:13px; font-weight:550; }
+.df-phone .df-target { border-bottom:1px solid var(--line); }
+.df-target summary { list-style:none; min-height:44px; color:var(--quiet); font-size:12px; }
+.df-target summary::-webkit-details-marker { display:none; }
+.df-target summary span:first-child { flex:none; font-weight:600; }
+.df-target summary::after { content:"⌄"; flex:none; }
+.df-target[open] summary::after { content:"⌃"; }
+.df-target summary span:nth-child(2) { margin-left:auto; text-align:right; }
+.df-primary { font-weight:600 !important; border-radius:7px; text-align:center; }
+.df-phone .df-primary { background:var(--accent); color:var(--on); }
+.df-actions { margin-top:10px; }
+.df-actions .df-primary { flex:1; }
+.df-phone .df-note { margin:3px 0 8px; font-size:12px; color:var(--quiet); }
+.df-phone .df-error { color:var(--loss); padding:5px 0; font-size:13px; }
+.df-phone table { width:100%; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
+.df-phone th,.df-phone td { text-align:right; padding:8px 4px; font-size:13px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; vertical-align:middle; }
+.df-phone th { color:var(--quiet); font-weight:500; font-size:12px; }
+.df-phone th:first-child,.df-phone td:first-child { text-align:left; }
+.df-phone .df-single th:first-child { width:64%; }
+.df-phone .df-compare th:first-child { width:34%; }
+.df-phone .df-compare th:last-child { width:22%; }
+.df-phone .up { color:var(--accent); }.df-phone .down { color:var(--loss); }
+@container (max-width:300px) { .df-phone th,.df-phone td { padding-inline:2px; } }
+.df-phone .n-value { display:inline-flex; align-items:baseline; min-width:0; gap:3px; }
+.df-phone .n-option img { width:42px; height:42px; flex:none; object-fit:contain; border-radius:6px; background:var(--soft); }
+.df-phone .n-option { display:flex; width:100%; align-items:center; gap:8px; padding:4px; min-height:46px; border-bottom:1px solid var(--line); text-align:left; color:var(--ink); }
+.df-phone .n-option img { width:34px; height:34px; }
+.df-phone .n-option small { color:var(--quiet); font-size:12px; }
+.df-phone .n-option em { margin-left:auto; color:var(--accent); font-size:12px; font-style:normal; }
+#ganyu-calculator .df-phone {max-height:100%;display:flex;flex-direction:column;--inset:15px;--soft:light-dark(#eef3ef,#32483d);--muter:light-dark(#81705e,#cbb99e);--warm:light-dark(#eee6da,#423c32);--accent:light-dark(#245b4b,#b0e2ca);--on:light-dark(#fff,#0c2920);--line:light-dark(#d9dfd8,#465549);--ink:light-dark(#20382d,#e4f2e4);--paper:light-dark(#fafbf7,#202923);border-radius:12px;box-shadow:0 5px 18px #182b1b0c}
+#ganyu-calculator .df-body {min-height:0;overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#ganyu-calculator button:disabled {opacity:.36}
+#ganyu-calculator .fw-person {display:flex;gap:11px;align-items:center;padding:12px 0;min-height:62px;}
+#ganyu-calculator .fw-person img {width:45px;height:45px;border-radius:50%;object-fit:cover;background:var(--soft)}
+#ganyu-calculator .fw-person h3 {font:650 22px/1.2 "Songti SC",serif;letter-spacing:.02em}
+#ganyu-calculator .fw-person small,#ganyu-calculator .fw-name small {display:block}
+#ganyu-calculator .fw-person button {margin-left:auto;}
+#ganyu-calculator .fw-nav {display:flex;border-bottom:1px solid var(--line);margin-inline:calc(-1 * var(--inset));padding-inline:var(--inset);}
+#ganyu-calculator .fw-nav button {flex:1;min-height:44px;border-radius:0;border-bottom:2px solid transparent;color:var(--quiet)}
+#ganyu-calculator .fw-nav button[aria-current="page"] {color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+#ganyu-calculator .fw-name {display:flex;align-items:center;gap:9px;}
+#ganyu-calculator .fw-name strong {font-size:15px}
+#ganyu-calculator .fw-name img {width:40px;height:40px;border-radius:6px;background:var(--warm);object-fit:contain}
+#ganyu-calculator .fw-name button {margin-left:auto;flex:none}
+#ganyu-calculator .fw-items {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#ganyu-calculator .fw-item {display:grid;align-content:start;justify-items:center;row-gap:3px;min-width:0;padding:2px 0;color:var(--ink);font-size:12px}
+#ganyu-calculator .fw-item .fw-art {display:grid;place-items:center;width:100%;height:44px;background:var(--warm);border-radius:6px;color:var(--muter);font-size:17px;}
+#ganyu-calculator .fw-art img {height:40px;width:40px;object-fit:contain}
+#ganyu-calculator .fw-item small {font-size:11px;max-width:100%}
+#ganyu-calculator .df-head small,#ganyu-calculator .df-note {overflow-wrap:anywhere}
+#ganyu-calculator .df-phone .df-actions>.df-primary {min-width:0}
+@container (max-width:320px) {#ganyu-calculator .df-head small {font-size:11px}#ganyu-calculator .fw-item small {letter-spacing:-.04em}}
+
+#ganyu-calculator {padding:7px 2px;}
+#ganyu-calculator .df-phone {max-height:none;}
+#ganyu-calculator .df-body {overflow:visible;}
+#ganyu-calculator .pf-role {margin:0 0 4px;}
+#ganyu-calculator .pf-settings {background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:3px 10px;}
+#ganyu-calculator .pf-basics {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;}
+#ganyu-calculator .pf-field {position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px;gap:6px;min-width:0;}
+#ganyu-calculator .pf-caption {white-space:nowrap;font-size:12px;font-weight:400;color:var(--quiet);}
+#ganyu-calculator .df-phone .df-pick {
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px;font-weight:400;line-height:1.5;font-variant-numeric:normal;
+  text-align:left;color:light-dark(#385545,#c4d8c8);
+}
+#ganyu-calculator .pf-field>.df-pick {position:absolute;inset:0;width:100%;height:100%;min-height:44px;opacity:0;margin:0;}
+#ganyu-calculator .pf-talents {margin:0;padding:0;min-width:0;border:0;border-top:1px solid var(--line);}
+#ganyu-calculator .pf-three {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+#ganyu-calculator .pf-weapon {margin:6px 0 2px;}
+@container (max-width:370px) {#ganyu-calculator .pf-extra {display:none;}}
+@container (max-width:315px) {
+ #ganyu-calculator .pf-settings {padding-inline:6px;}
+ #ganyu-calculator .pf-basics {grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:5px;}
+ #ganyu-calculator .pf-three {gap:3px;}
+ #ganyu-calculator .pf-field {gap:4px;}
+}
+
+#ganyu-calculator .df-phone {
+  --paper:light-dark(#f7f7f2,#202923);
+  --settings-fill:light-dark(#fdfdf8,#28322d);
+  --settings-edge:light-dark(#e3e6db,#465549);
+  --select-fill:light-dark(#fcfdf9,#29362e);
+  --select-edge:light-dark(#d8e2d4,#546758);
+}
+#ganyu-calculator .pf-settings {
+  background-color:var(--settings-fill);
+  border-color:var(--settings-edge);
+}
+#ganyu-calculator .pf-talents {border-color:var(--settings-edge);}
+
+
+#ganyu-calculator .pf-field {isolation:auto;}
+#ganyu-calculator .pf-field .pf-caption,#ganyu-calculator .df-phone label.archive-field-label {
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;font-weight:400;color:#8b987e;
+}
+#ganyu-calculator .pf-field .pf-caption {white-space:nowrap;}
+#ganyu-calculator .df-phone label.pf-field {display:flex;align-items:center;gap:8px;min-height:44px;}
+#ganyu-calculator select.df-pick[hidden] {display:none;}
+#ganyu-calculator .archive-pick-host {display:inline-block;vertical-align:middle;min-width:0;max-width:100%;font-size:11px;}
+#ganyu-calculator .archive-pick-host .app-select {display:block;width:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;font-weight:400;}
+#ganyu-calculator .archive-pick-host .app-select-trigger {min-height:32px;padding:5px 8px;}
+#ganyu-calculator .pf-field .archive-pick-host {width:clamp(85px,25cqw,112px);flex:0 1 auto;}
+#ganyu-calculator .pf-field .archive-pick-host:is([data-ui-key=level],[data-ui-key=weaponLevel]) {width:107px;flex-shrink:0;}
+@container (min-width:346px) and (max-width:375px) {
+ #ganyu-calculator .pf-settings {padding-inline:6px;}
+ #ganyu-calculator .pf-field .archive-pick-host:is([data-ui-key=level],[data-ui-key=weaponLevel]) {width:100px;}
+}
+#ganyu-calculator .pf-basics {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;}
+#ganyu-calculator .pf-three {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+#ganyu-calculator .pf-three .pf-extra {display:none;}
+#ganyu-calculator .df-body>label>.archive-pick-host {width:100%;}
+@container (max-width:345px) {
+ #ganyu-calculator .pf-three {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;}
+ #ganyu-calculator .pf-basics {display:flex;flex-wrap:wrap;column-gap:10px;row-gap:0;}
+}
+@media (prefers-color-scheme: dark) {
+ #ganyu-calculator .pf-field .pf-caption,#ganyu-calculator .df-phone label.archive-field-label {color:#b5c2a7;}
+}
+.app-select-popup.fits-options .app-select-list {
+  scrollbar-width:none;
+  scrollbar-gutter:auto;
+}
+.fits-options .app-select-list::-webkit-scrollbar {
+  display:none;
+}
+#ganyu-calculator .pf-equipped {margin:9px 0 0;padding-block:0;}
+#ganyu-calculator .pf-equipped .loadout-weapon-row {
+ display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;
+ width:100%;min-height:48px;padding:5px 0;gap:8px;text-align:left;
+}
+#ganyu-calculator .loadout-weapon-row img {width:32px;height:32px;object-fit:contain;border-radius:5px;}
+#ganyu-calculator .loadout-weapon-name {min-width:0;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
+#ganyu-calculator .loadout-weapon-change {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--accent);font-size:12px;}
+#ganyu-calculator .loadout-weapon-change i {display:block;width:6px;height:6px;margin-right:2px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);}
+#ganyu-calculator .pf-equipped .pf-weapon {border-top:1px solid var(--settings-edge);margin:0;padding:0;}
+#ganyu-calculator .loadout-weapon-row:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px;}
+
+#ganyu-calculator .pf-relics {margin-top:9px;padding-block:8px;}
+#ganyu-calculator .pf-panel {margin-top:9px;padding-block:6px 8px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+#ganyu-calculator .pf-panel .df-head {min-height:36px;margin:0 0 2px;align-items:center;}
+#ganyu-calculator .pf-stat-toggle {display:flex;align-items:center;gap:6px;min-height:36px;padding:0 2px 0 9px;color:var(--accent);font-size:12px;}
+#ganyu-calculator .pf-stat-toggle i {width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-top:-3px;}
+#ganyu-calculator .pf-stat-toggle[aria-expanded=true] i {transform:rotate(225deg);margin-top:3px;}
+#ganyu-calculator .pf-stat-list {display:block;margin:0;}
+#ganyu-calculator .pf-stat {display:flex;min-width:0;align-items:baseline;justify-content:space-between;gap:3px;padding:6px 0;border-bottom:1px solid var(--settings-edge);}
+#ganyu-calculator .pf-stat-list .pf-stat:last-child {border-bottom:0;}
+#ganyu-calculator .pf-stat dt {font-size:12px;color:var(--quiet);}
+#ganyu-calculator .pf-stat dd {margin:0;color:var(--ink);font:500 14px/1.35 "PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#ganyu-calculator .pf-stat-details {border-top:1px solid var(--settings-edge);margin-top:5px;padding-top:4px;}
+#ganyu-calculator .pf-stat-details[hidden] {display:none;}
+#ganyu-calculator .pf-stat-details h4 {margin:7px 0 3px;font:500 13px/1.5 "PingFang SC",sans-serif;color:var(--ink);}
+#ganyu-calculator .pf-stat dt {white-space:nowrap;}
+#ganyu-calculator .pf-math {display:inline-grid;grid-template-columns:minmax(5ch,auto) 1ch minmax(5ch,auto) 1ch minmax(6.6ch,auto);align-items:baseline;column-gap:3px;text-align:right;font-variant-numeric:tabular-nums;}
+#ganyu-calculator .pf-stat-legend {display:grid;width:max-content;margin-left:auto;padding:1px 0 3px;color:var(--quiet);font:500 14px/1.35 "PingFang SC",system-ui,sans-serif;}
+#ganyu-calculator .pf-stat-legend span {font-size:11px;font-weight:400;}
+#ganyu-calculator .pf-initial,#ganyu-calculator .pf-add,#ganyu-calculator .pf-sign {font-size:12px;font-weight:400;}
+#ganyu-calculator .pf-initial,#ganyu-calculator .pf-sign {color:var(--quiet);}
+#ganyu-calculator .pf-add {color:var(--accent);}
+#ganyu-calculator .pf-sign {text-align:center;}
+#ganyu-calculator .pf-stat-heal {margin:4px 0 0;border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .pf-stat-heal .pf-stat {border:0;}
+
+
+#ganyu-calculator .pf-relic-scroll {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
+#ganyu-calculator .pf-relic-scroll::-webkit-scrollbar {display:none;}
+#ganyu-calculator .pf-relic-grid {width:100%;grid-template-columns:repeat(5,minmax(max-content,1fr));align-items:stretch;column-gap:4px;}
+#ganyu-calculator .pf-relic-tile {
+ position:relative;grid-row:span 7;grid-template-rows:subgrid;gap:3px;align-items:start;
+ min-width:max-content;font-family:"PingFang SC",system-ui,sans-serif;text-align:center;
+}
+#ganyu-calculator .pf-relic-tile .fw-art {--piece-size:39px;}
+#ganyu-calculator .pf-relic-slot {font-size:12px;color:var(--ink);white-space:nowrap;}
+#ganyu-calculator :is(.pf-relic-main,.pf-relic-affix) {
+ display:flex;align-items:baseline;justify-content:center;column-gap:2px;white-space:nowrap;
+ width:100%;font-size:11px;line-height:1.4;color:var(--quiet);
+}
+#ganyu-calculator .pf-relic-main {padding-bottom:5px;border-bottom:1px solid var(--settings-edge);}
+#ganyu-calculator .pf-relic-main b {font-size:12px;font-weight:500;}
+#ganyu-calculator .pf-relic-affix b {font-weight:400;}
+#ganyu-calculator :is(.pf-relic-main,.pf-relic-affix) b {font-variant-numeric:tabular-nums;color:var(--ink);}
+#ganyu-calculator .pf-relic-subs {grid-row:span 4;display:grid;grid-template-rows:subgrid;gap:3px;width:100%;padding-top:2px;}
+#ganyu-calculator .pf-no-subs {font-size:11px;color:var(--quiet);white-space:nowrap;}
+#ganyu-calculator .pf-slot-a11y {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+
+#ganyu-calculator .archive-pick-host .app-select-trigger > span {
+ overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;
+}
+.app-select-popup.fits-options.is-archive-menu .app-select-option-label,
+.app-select-popup.fits-options.is-archive-menu .app-select-option-label > span {
+ min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+
+#ganyu-calculator .gm-dialog {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  width:min(318px,calc(100vw - 42px));max-width:calc(100vw - 22px);
+  max-height:min(472px,calc(100dvh - 30px));padding:0;border:1px solid var(--settings-edge);
+  border-radius:12px;background:var(--settings-fill);color:var(--ink);
+  box-shadow:0 10px 35px rgba(28,43,32,.16);overflow:hidden;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+#ganyu-calculator .gm-dialog[open] {display:flex;flex-direction:column;}
+#ganyu-calculator .gm-dialog::backdrop {background:rgba(32,43,35,.26);}
+#ganyu-calculator .gm-dialog[data-kind=weapon] {width:min(318px,calc(100vw - 22px));}
+#ganyu-calculator .gm-head {display:flex;align-items:center;gap:8px;flex:none;min-height:48px;padding:2px 6px 2px 14px;}
+#ganyu-calculator .gm-head h3 {font:600 17px/1.3 "Songti SC",serif;margin:0;color:var(--ink);}
+#ganyu-calculator .gm-close {width:44px;height:44px;margin-left:auto;display:grid;place-items:center;padding:0;color:var(--quiet);font:400 21px/1 system-ui;}
+#ganyu-calculator .gm-search {margin:0 14px 6px;flex:none;}
+#ganyu-calculator .gm-search input {
+ display:block;box-sizing:border-box;width:100%;height:30px;min-height:30px;min-width:0;padding:0 9px;
+ border:1px solid var(--select-edge);border-radius:6px;background:var(--select-fill);font-size:16px;line-height:1.2;color:var(--ink);
+}
+#ganyu-calculator .gm-search input::placeholder {font-size:13px;color:light-dark(#838d82,#a2afa2);opacity:1;}
+#ganyu-calculator .gm-bows,#ganyu-calculator .gm-scroll {overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none;}
+#ganyu-calculator .gm-bows::-webkit-scrollbar,#ganyu-calculator .gm-scroll::-webkit-scrollbar {display:none;}
+#ganyu-calculator .gm-bows {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:4px;align-content:start;
+ max-height:min(264px,49dvh);margin:0 8px 10px;padding:1px 1px 2px;
+}
+#ganyu-calculator .gm-bows .n-option {
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+ width:100%;min-width:0;min-height:58px;margin:0;padding:2px 2px 3px;text-align:center;color:var(--ink);
+ border:1px solid var(--settings-edge);border-radius:7px;background:var(--settings-fill);
+}
+#ganyu-calculator .gm-bow-picture {
+ display:grid;place-items:center;width:100%;height:34px;min-width:0;
+ background:var(--warm);border-radius:4px;
+}
+#ganyu-calculator .gm-bows .n-option img {width:34px;height:34px;object-fit:contain;background:none;border-radius:0;}
+#ganyu-calculator .loadout-weapon-name,
+#ganyu-calculator .gm-bow-name {font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+#ganyu-calculator .gm-bow-name {display:block;width:100%;min-width:0;white-space:nowrap;font-size:12px;line-height:1.3;font-weight:400;color:light-dark(#52675b,#bdd0c2);}
+#ganyu-calculator .gm-bows .n-option[aria-pressed=true] {background:var(--soft);border-color:var(--accent);}
+#ganyu-calculator .gm-bows .df-note {grid-column:1/-1;padding:12px 2px;}
+#ganyu-calculator .gm-scroll {padding:0 13px 8px;}
+#ganyu-calculator .gm-fixed {padding:4px 0;color:var(--ink);font-size:13px;}
+#ganyu-calculator .gm-subs {margin-top:4px;border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .gm-actions {display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;padding:6px 10px;border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .gm-actions button {min-width:60px;min-height:36px;padding:6px 9px;font-size:12px;border-radius:6px;}
+#ganyu-calculator .gm-actions .gm-unequip {background:var(--soft);color:var(--accent);}
+#ganyu-calculator .gm-piece-form,#ganyu-calculator .gm-set-picker {display:flex;flex-direction:column;min-height:0;}
+#ganyu-calculator .gm-piece-form[inert] {visibility:hidden;}
+#ganyu-calculator .gm-set-picker {position:absolute;inset:0;background:var(--settings-fill);}
+#ganyu-calculator .gm-set-picker .gm-bows {flex:1;max-height:none;}
+#ganyu-calculator .gm-dialog [hidden] {display:none!important;}
+#ganyu-calculator .gm-dialog[data-kind=artifact] {width:min(318px,calc(100vw - 22px));}
+#ganyu-calculator .gm-choose-set {width:100%;display:flex;align-items:center;gap:9px;padding:7px 8px;text-align:left;color:var(--ink);border-radius:7px;border:1px solid var(--settings-edge);background:var(--paper);font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+#ganyu-calculator .gm-art-tile {width:40px;height:40px;flex:none;border-radius:5px;background:var(--warm);display:grid;place-items:center;--piece-size:38px;}
+#ganyu-calculator .gm-art-letter {font-size:14px;color:var(--muter);}
+#ganyu-calculator .gm-identity {flex:1;min-width:0;display:grid;gap:1px;}
+#ganyu-calculator .gm-identity strong {font-size:14px;font-weight:500;}
+#ganyu-calculator .gm-identity small {font-size:11px;color:var(--quiet);}
+#ganyu-calculator .gm-swap {font-size:12px;white-space:nowrap;color:var(--accent);display:flex;align-items:center;gap:4px;}
+#ganyu-calculator .gm-swap i {width:6px;height:6px;border-right:1px solid currentColor;border-top:1px solid currentColor;transform:rotate(45deg);}
+#ganyu-calculator .gm-main {margin-top:9px;}
+#ganyu-calculator .gm-piece-form .gm-scroll {padding-bottom:10px;}
+#ganyu-calculator .gm-back {height:44px;width:40px;flex:none;color:var(--accent);font:22px/1 system-ui;}
+#ganyu-calculator .gm-set-picker .gm-head {padding-left:2px;gap:2px;}
+#ganyu-calculator .gm-set-name {color:var(--ink);font:400 12px/1.35 "PingFang SC","Microsoft YaHei",sans-serif;text-wrap:balance;overflow-wrap:anywhere;}
+
+
+#ganyu-calculator .gm-bow-picture[data-archive-rarity],
+#ganyu-calculator .gm-art-tile[data-archive-rarity],
+#ganyu-calculator .fw-item .fw-art[data-archive-rarity],
+#ganyu-calculator .loadout-weapon-row[data-archive-rarity] img {
+ background:var(--archive-art-background,var(--warm));
+}
+#ganyu-calculator .gm-set-picker .n-option {container-type:inline-size;}
+#ganyu-calculator .gm-set-picker .gm-set-name {
+ display:block;width:100%;white-space:nowrap;text-wrap:nowrap;overflow-wrap:normal;
+ font-size:clamp(11px,14.2cqi,12px);line-height:1.35;
+}
+@media(max-width:320px){
+ #ganyu-calculator .gm-set-picker .gm-bows {margin-inline:4px;column-gap:3px;}
+ #ganyu-calculator .gm-set-picker .n-option {padding-inline:1px;}
+}
+
+#ganyu-calculator .gm-main-value {display:grid;justify-items:end;align-content:center;gap:1px;min-width:0;color:var(--ink);font-variant-numeric:tabular-nums;}
+#ganyu-calculator .gm-main-value b {font:500 15px/1.25 "PingFang SC",system-ui,sans-serif;}
+#ganyu-calculator .gm-main-value small {font:400 11px/1.2 "PingFang SC",system-ui,sans-serif;color:var(--quiet);}
+#ganyu-calculator [data-sub-editor] {padding-bottom:4px;}
+#ganyu-calculator .gm-stat-row {display:grid;grid-template-columns:min(48%,120px) min(30%,76px);justify-content:space-between;align-items:center;min-height:40px;}
+#ganyu-calculator .gm-sub-number {display:flex;align-items:center;gap:2px;box-sizing:border-box;height:30px;min-width:0;padding:0 6px;border:1px solid var(--select-edge);border-radius:6px;background:var(--select-fill);color:var(--quiet);}
+#ganyu-calculator .gm-sub-number:focus-within {outline:2px solid var(--accent);outline-offset:1px;}
+#ganyu-calculator .gm-sub-number input {min-width:0;width:100%;height:28px;min-height:0;border:0;background:transparent;padding:0;font:400 16px/1.2 system-ui;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);appearance:textfield;}
+#ganyu-calculator .gm-sub-number input::-webkit-inner-spin-button {appearance:none;}
+#ganyu-calculator .gm-sub-number input::placeholder {font-size:12px;color:var(--quiet);}
+#ganyu-calculator .gm-sub-number span {font:400 12px/1 system-ui;}
+#ganyu-calculator .gm-sub-notice {margin:3px 0 0;font-size:12px;color:var(--quiet);}
+
+#ganyu-calculator :is(.gm-main,.gm-subs) h4 {margin:9px 0 2px;color:var(--quiet);font:400 12px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;}
+
+#ganyu-calculator .gm-stat-row .app-select-trigger {min-height:30px;height:auto;padding:4px 7px;}
+#ganyu-calculator .gm-stat-row .archive-pick-host {width:100%;min-width:0;}
+
+
+#ganyu-calculator .uid-entry-btn {border:1px solid var(--select-edge);border-radius:7px;background:var(--select-fill);color:var(--accent);font:500 12px/1.4 "PingFang SC",sans-serif;min-height:32px;padding:5px 10px;}
+#ganyu-calculator .gm-dialog[data-kind=uid] {width:min(318px,calc(100vw - 28px));}
+#ganyu-calculator .uid-form {margin:0;display:flex;min-height:0;flex-direction:column;}
+#ganyu-calculator .uid-content {padding:0 14px 12px;overflow-y:auto;overscroll-behavior:contain;}
+#ganyu-calculator .uid-label-line {display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+#ganyu-calculator .uid-label-line label,#ganyu-calculator .uid-options legend {font-size:12px;color:var(--quiet);}
+#ganyu-calculator #uid-entry {box-sizing:border-box;display:block;width:100%;height:36px;padding:0 9px;color:var(--ink);border:1px solid var(--select-edge);border-radius:6px;background:var(--select-fill);font:400 16px/1.4 "PingFang SC",sans-serif;font-variant-numeric:tabular-nums;}
+#ganyu-calculator #uid-entry::placeholder {color:var(--quiet);font-size:12px;opacity:.75;}
+#ganyu-calculator .uid-note {font-size:12px;line-height:1.5;color:var(--quiet);margin:8px 0 0;}
+#ganyu-calculator .uid-footer {display:flex;flex:none;justify-content:flex-end;padding:9px 14px;border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .uid-footer button {border-radius:6px;min-height:35px;padding:6px 14px;font:500 13px/1.4 "PingFang SC",sans-serif;}
+#ganyu-calculator .uid-options {margin:0;padding:0;border:0;min-width:0;}
+#ganyu-calculator .uid-options legend {padding:0;margin:0 0 6px;}
+#ganyu-calculator .uid-option {position:relative;display:flex;align-items:center;gap:8px;padding:7px 8px;color:var(--ink);border:1px solid var(--settings-edge);border-radius:7px;background:var(--select-fill);}
+#ganyu-calculator .uid-option+.uid-option {margin-top:5px;}
+#ganyu-calculator .uid-option:has(input:checked) {border-color:var(--accent);background:var(--soft);}
+#ganyu-calculator .uid-option:focus-within {outline:2px solid var(--select-edge);outline-offset:1px;}
+#ganyu-calculator .uid-option input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;}
+#ganyu-calculator .uid-option img {width:36px;height:36px;flex:none;border-radius:6px;background:var(--warm);}
+#ganyu-calculator .uid-option-text {flex:1;min-width:0;}
+#ganyu-calculator .uid-option-title {display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;}
+#ganyu-calculator .uid-option-title strong {font:600 14px/1.4 "PingFang SC",sans-serif;}
+#ganyu-calculator .uid-option-title small,#ganyu-calculator .uid-option-gear {font:400 11px/1.5 "PingFang SC",sans-serif;color:var(--quiet);}
+#ganyu-calculator .uid-option-gear {display:block;margin-top:2px;}
+#ganyu-calculator .uid-option i {width:12px;height:12px;border:1px solid var(--select-edge);border-radius:50%;flex:none;}
+#ganyu-calculator .uid-option input:checked~i {background:var(--accent);border:3px solid var(--select-fill);outline:1px solid var(--accent);}
+#ganyu-calculator .uid-other {margin:9px 0 0;color:var(--quiet);font:12px/1.5 "PingFang SC",sans-serif;}
+#ganyu-calculator .uid-other summary {padding:5px 0;}
+#ganyu-calculator .uid-other p {margin:4px 0;}
+#ganyu-calculator .gm-grade {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0 0;}
+#ganyu-calculator .gm-grade .pf-field {display:flex;align-items:center;gap:5px;}
+#ganyu-calculator .gm-grade .archive-pick-host {min-width:52px;}
+#ganyu-calculator .precision-note {margin:6px 0 1px;color:var(--quiet);font:400 12px/1.5 "PingFang SC",sans-serif;}
+
+#ganyu-calculator .rd-results,#ganyu-calculator .rd-gear,#ganyu-calculator .rd-target {font-family:"PingFang SC",-apple-system,system-ui,sans-serif;}
+#ganyu-calculator .rd-results {padding-block:3px 5px;}
+#ganyu-calculator .rd-results>.df-head,#ganyu-calculator .rd-gear>.df-head {min-height:40px;gap:8px;}
+#ganyu-calculator .rd-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:2px;background:var(--soft);padding:3px;border-radius:7px;margin:1px 0 4px;}
+#ganyu-calculator .rd-metrics button {min-height:32px;border:1px solid transparent;border-radius:5px;color:var(--quiet);font:400 12px/1.4 "PingFang SC",system-ui,sans-serif;}
+#ganyu-calculator .rd-metrics button[aria-pressed=true] {background:var(--select-fill);border-color:var(--select-edge);color:var(--accent);font-weight:600;}
+#ganyu-calculator .rd-list {width:100%;table-layout:auto;border-collapse:collapse;}
+#ganyu-calculator .rd-list th,#ganyu-calculator .rd-list td {border:0;border-bottom:1px solid var(--settings-edge);vertical-align:middle;line-height:1.45;}
+#ganyu-calculator .rd-list th {width:auto;font-weight:400;}
+#ganyu-calculator .rd-list tbody th {color:var(--quiet);padding:7px 3px 7px 0;overflow-wrap:break-word;}
+#ganyu-calculator .rd-list td {padding:7px 0 7px 4px;color:var(--ink);text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+#ganyu-calculator .rd-list tr:last-child>th,#ganyu-calculator .rd-list tr:last-child>td {border-bottom:0;}
+#ganyu-calculator .rd-list thead th {width:auto;padding:5px 0 4px 3px;font-size:11px;color:var(--quiet);text-align:right;}
+#ganyu-calculator .rd-list thead th:first-child {text-align:left;padding-left:0;}
+#ganyu-calculator .rd-list.df-compare th:first-child {width:auto;text-align:left;}
+#ganyu-calculator .rd-list.df-compare th:last-child {width:auto;}
+#ganyu-calculator .rd-list.df-compare tbody td {padding-left:5px;vertical-align:top;}
+#ganyu-calculator .rd-list.df-compare tbody th {vertical-align:top;}
+#ganyu-calculator .rd-change {display:block;color:var(--quiet);font-size:11px;font-weight:400;line-height:1.4;}
+#ganyu-calculator .rd-change.up {color:var(--accent);}
+#ganyu-calculator .rd-change.down {color:var(--loss);}
+#ganyu-calculator .rd-list tr[data-damage-row=bloom]>th,#ganyu-calculator .rd-list tr[data-damage-row=bloom]>td {padding-bottom:9px;}
+#ganyu-calculator .rd-buffs,#ganyu-calculator .rd-buffs + .rd-results,#ganyu-calculator .rd-gear {margin-top:9px;}
+#ganyu-calculator .rd-target {padding-block:0;}
+#ganyu-calculator .rd-target summary {min-height:44px;column-gap:6px;line-height:1.4;}
+#ganyu-calculator .rd-target summary span:first-child {font-weight:550;color:var(--ink);font-size:13px;}
+#ganyu-calculator .rd-target summary::after,#ganyu-calculator .rd-edit i {content:"";display:inline-block;width:6px;height:6px;flex:none;border:solid var(--accent);border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 4px 0;}
+#ganyu-calculator .rd-target[open] summary::after {transform:rotate(225deg);margin:3px 2px 0 0;}
+#ganyu-calculator .ep-panel {display:grid;gap:3px;border-top:1px solid var(--settings-edge);padding:6px 0;}
+#ganyu-calculator .ep-field {display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:10px;min-height:40px;margin:0;}
+#ganyu-calculator .ep-field .archive-pick-host {justify-self:end;width:100%;max-width:142px;}
+#ganyu-calculator .ep-field .app-select-trigger {gap:4px;padding-inline:5px;}
+#ganyu-calculator .ep-field .app-select-trigger svg {width:12px;height:12px;}
+
+#ganyu-calculator .rd-gear {padding-block:3px 5px;}
+#ganyu-calculator .rd-gear-row {width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 0;text-align:left;border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .rd-bow-art {display:grid;place-items:center;width:30px;height:30px;border-radius:5px;background:var(--archive-art-background,var(--warm));overflow:hidden;}
+#ganyu-calculator .rd-bow-art img {width:100%;height:100%;object-fit:contain;}
+#ganyu-calculator .rd-loadout-text {min-width:0;display:grid;gap:2px;}
+#ganyu-calculator .rd-loadout-text small {color:var(--quiet);font:400 11px/1.45 "PingFang SC",system-ui,sans-serif;}
+#ganyu-calculator .rd-weapon {display:flex;gap:2px 5px;align-items:baseline;flex-wrap:wrap;}
+#ganyu-calculator .rd-weapon strong {color:var(--ink);font-size:13px;font-weight:550;}
+#ganyu-calculator .rd-edit {display:flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);}
+#ganyu-calculator .rd-edit i {transform:rotate(-45deg);margin:0 2px 0 0;}
+#ganyu-calculator .rd-gear-note {padding:6px 0 2px;border-top:1px solid var(--settings-edge);color:var(--quiet);font-size:11px;}
+@container (max-width:320px){#ganyu-calculator .df-compare td {padding-left:3px;}}
+
+#ganyu-calculator .rd-gear-meta {display:flex;flex-wrap:wrap;gap:0 6px;}
+#ganyu-calculator .rd-gear-meta>span:first-child,#ganyu-calculator .rd-nowrap {white-space:nowrap;}
+#ganyu-calculator .rd-damage {display:inline-block;vertical-align:baseline;color:var(--damage-ink);}
+#ganyu-calculator .rd-damage[data-damage-element="physical"] {color:#394149;}
+#ganyu-calculator .rd-damage[data-damage-element="cryo"] {color:#006dd6;color:light-dark(#006dd6,#61b8ff)}
+#ganyu-calculator .rd-results>.df-head h3 {white-space:nowrap;}
+#ganyu-calculator .rd-legend {display:flex;align-items:center;gap:10px;white-space:nowrap;}
+#ganyu-calculator .rd-legend .rd-damage {font-size:11px;font-weight:400;line-height:1.6;}
+#ganyu-calculator .rd-list tbody[data-talent-group] tr[data-damage-row]>th,#ganyu-calculator .rd-list tbody[data-talent-group] td {padding-block:5px;}
+#ganyu-calculator .rd-list tbody[data-talent-group] td {vertical-align:middle;}
+#ganyu-calculator .rd-list.df-compare tr[data-damage-row] th {vertical-align:middle;}
+
+#ganyu-calculator .rd-list.df-compare tbody tr[data-damage-row]>th,#ganyu-calculator .rd-list.df-compare tbody tr[data-damage-row]>td {vertical-align:top;}
+#ganyu-calculator .rd-list .rd-value {
+ font:400 13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;font-synthesis:none;letter-spacing:normal;
+}
+#ganyu-calculator .rd-list .rd-value {padding:0 3px;}
+#ganyu-calculator .rd-list.df-single tr[data-damage-row]>th {width:auto;}
+#ganyu-calculator .rd-list .rd-section-title .rd-talent-head {padding:16px 3px 8px 0;border-bottom:0;text-align:left;}
+#ganyu-calculator .rd-talent-line {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:10px;}
+#ganyu-calculator .rd-list .rd-talent-heading > tr > td {padding:0;}
+#ganyu-calculator .rd-list tbody + .rd-talent-heading td {border-top:1px solid var(--settings-edge);}
+#ganyu-calculator .rd-talent-summary {display:flex;align-items:center;gap:12px;}
+#ganyu-calculator .rd-talent-toggle {
+  flex:1;min-width:0;min-height:44px;padding:6px 0;text-align:left;cursor:pointer;
+  grid-template-columns:10px auto minmax(0,1fr);align-items:center;gap:7px;
+}
+#ganyu-calculator .rd-talent-toggle::before {
+  content:"";width:6px;height:6px;border:solid var(--accent);border-width:0 1px 1px 0;
+  justify-self:center;transform:rotate(-45deg);
+}
+#ganyu-calculator .rd-talent-toggle[aria-expanded="true"]::before {transform:translateY(-2px) rotate(45deg);}
+#ganyu-calculator .rd-talent-line strong {color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;}
+#ganyu-calculator .rd-talent-name,#ganyu-calculator .rd-talent-level {color:var(--quiet);font-size:12px;font-weight:400;}
+#ganyu-calculator .rd-talent-level {white-space:nowrap;}
+#ganyu-calculator .rd-list .rd-column-heads th {padding:3px 0 6px;text-align:left;font-size:11px;font-weight:400;color:var(--quiet);}
+#ganyu-calculator .rd-list .rd-column-heads th.rd-number-head {width:1%;white-space:nowrap;text-align:right;padding-right:3px;padding-left:10px;}
+#ganyu-calculator .rd-list tr[data-damage-row]>td {padding-left:8px;}
+#ganyu-calculator .rd-compare-choice {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 5px;}
+#ganyu-calculator .rd-compare-choice>span {color:var(--quiet);font-size:12px;}
+#ganyu-calculator .rd-compare-choice .rd-metrics {margin:0;grid-template-columns:repeat(2,minmax(0,1fr));}
+#ganyu-calculator .rd-compare-choice .rd-metrics button {min-height:30px;padding:3px 10px;white-space:nowrap;}
+@container(max-width:320px){#ganyu-calculator .rd-list tr[data-damage-row]>td {padding-left:5px;}}
+#ganyu-calculator .df-body:has(.rd-results)>.fw-person>div {min-width:0;}
+#ganyu-calculator .df-body:has(.rd-results)>.fw-person button {flex:none;white-space:nowrap;}
+#ganyu-calculator .df-body:has(.rd-results)>.fw-person small {display:flex;flex-wrap:wrap;gap:0 7px;}
+#ganyu-calculator .df-body:has(.rd-results)>.fw-person small span {white-space:nowrap;}
+#ganyu-calculator .rd-list tr[data-damage-row]>th {text-wrap:balance;}
+#ganyu-calculator .rd-list tr:has(+ tr[data-reaction-for])>th,#ganyu-calculator .rd-list tr:has(+ tr[data-reaction-for])>td {border-bottom:0;padding-bottom:2px;}
+#ganyu-calculator .rd-list tbody[data-talent-group] tr[data-reaction-for]>th {padding:2px 3px 6px 12px;font-size:12px;}
+#ganyu-calculator .rd-list tbody[data-talent-group] tr[data-reaction-for]>td {padding-block:2px 6px;}
+#ganyu-calculator .rd-buffs {padding:0;background:var(--paper);font-family:"PingFang SC",-apple-system,system-ui,sans-serif;}
+#ganyu-calculator .rd-buffs summary {display:flex;align-items:center;gap:8px;min-height:44px;color:var(--quiet);font-size:12px;list-style:none;}
+#ganyu-calculator .rd-buffs summary::-webkit-details-marker {display:none;}
+#ganyu-calculator .rd-buffs summary strong {margin-right:auto;color:var(--ink);font-size:13px;font-weight:550;}
+#ganyu-calculator .rd-buffs summary::after {content:"";width:6px;height:6px;margin:0 3px 3px 0;border:solid var(--accent);border-width:0 1px 1px 0;transform:rotate(45deg);}
+#ganyu-calculator .rd-buffs summary::after {flex:none;}
+#ganyu-calculator .rd-buffs details[open]>summary::after,#ganyu-calculator .rd-buffs[open]>summary::after {transform:rotate(225deg);margin-block:3px 0;}
+#ganyu-calculator .rd-buffs>summary {padding-inline:12px;background:var(--settings-fill);border-radius:8px;}
+#ganyu-calculator .rd-buffs[open]>summary {border-radius:8px 8px 0 0;}
+#ganyu-calculator .bf-content {display:grid;gap:12px;border-top:1px solid var(--settings-edge);padding:10px 8px;}
+#ganyu-calculator .bf-card {min-width:0;background:var(--settings-fill);border:1px solid var(--select-edge);border-radius:8px;}
+#ganyu-calculator .bf-card-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 10px;background:var(--soft);border-bottom:1px solid var(--select-edge);border-radius:7px 7px 0 0;}
+#ganyu-calculator .bf-card-head h4 {display:flex;align-items:center;gap:7px;flex:none;margin:0;color:var(--accent);font:600 14px/1.4 "PingFang SC",-apple-system,system-ui,sans-serif;}
+#ganyu-calculator .bf-card-head h4::before {content:"";width:3px;height:13px;border-radius:2px;background:var(--accent);}
+#ganyu-calculator .bf-card-source {min-width:0;padding-block:4px;text-align:end;overflow-wrap:anywhere;color:var(--quiet);font-size:12px;}
+#ganyu-calculator .bf-set {margin:0;border:0;padding:0 10px;min-width:0;}
+#ganyu-calculator .bf-set legend {float:left;display:flex;align-items:baseline;gap:6px;justify-content:space-between;box-sizing:border-box;width:100%;margin:0;padding:9px 0 5px;color:var(--ink);font-size:13px;font-weight:550;}
+#ganyu-calculator .bf-set legend+* {clear:both;}
+#ganyu-calculator .bf-set legend small {flex:none;font-size:11px;font-weight:400;color:var(--quiet);}
+#ganyu-calculator .bf-set + .bf-set {border-top:1px solid var(--select-edge);}
+#ganyu-calculator .bf-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;box-sizing:border-box;min-height:48px;margin:0;padding:9px 1px;border-bottom:1px solid var(--settings-edge);}
+#ganyu-calculator .bf-set>:is(.bf-row,.wp-passive,.bf-elements):last-child {border-bottom:0;}
+#ganyu-calculator .bf-row .bf-caption {min-width:0;color:var(--ink);font-size:13px;line-height:1.5;}
+#ganyu-calculator .bf-caption small {display:block;margin-top:3px;color:var(--quiet);font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+#ganyu-calculator .bf-row:has(.archive-pick-host) {grid-template-columns:minmax(4em,1fr) fit-content(66%);gap:8px;}
+#ganyu-calculator .bf-row .archive-pick-host {width:fit-content;min-width:min(68px,100%);max-width:100%;justify-self:end;}
+#ganyu-calculator .bf-row input[type=number] {width:82px;min-height:30px;text-align:right;}
+#ganyu-calculator .bf-row input.bf-toggle {appearance:none;box-sizing:border-box;flex:none;display:block;width:34px;height:20px;min-height:20px;padding:0;margin:0;border:1px solid var(--select-edge);border-radius:12px;background:var(--soft);}
+#ganyu-calculator .bf-toggle::before {content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--quiet);margin:3px;}
+#ganyu-calculator .bf-row .bf-toggle:checked {background:var(--accent);border-color:var(--accent);}
+#ganyu-calculator .bf-toggle:checked::before {background:var(--paper);transform:translateX(14px);}
+#ganyu-calculator .bf-reset {justify-self:end;min-height:38px;padding:6px 3px;color:var(--accent);font-size:12px;}
+@media(pointer:coarse){#ganyu-calculator .bf-card-head {min-height:44px;}}
+@container(max-width:320px){#ganyu-calculator .bf-content {padding-inline:6px;}#ganyu-calculator .bf-set {padding-inline:8px;}}
+
+#ganyu-calculator .bf-equipment-note {margin:0;padding:8px 1px;color:var(--quiet);font:400 12px/1.6 "PingFang SC",system-ui,sans-serif;}
+#ganyu-calculator .bf-equipment-note:has(+ .bf-row),#ganyu-calculator .bf-set:not(:last-child)>.bf-equipment-note:last-child {border-bottom:1px solid var(--settings-edge);}
+#ganyu-calculator .bf-elements {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--settings-edge);}
+#ganyu-calculator .bf-elements .archive-pick-host {display:flex;align-items:center;min-width:0;min-height:44px;width:100%;}
+
+#ganyu-calculator .wp-passive {min-width:0;padding:10px 1px 9px;border-bottom:1px solid var(--settings-edge);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:12px;}
+#ganyu-calculator .wp-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+#ganyu-calculator .wp-heading strong {color:var(--ink);font-size:12px;font-weight:550;}
+#ganyu-calculator .wp-heading small,#ganyu-calculator .wp-detail summary small,#ganyu-calculator .wp-foot {color:var(--quiet);font-size:11px;}
+#ganyu-calculator .wp-heading small {flex:none;}
+#ganyu-calculator .wp-description {margin:5px 0 0;color:var(--ink);font-size:12px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;}
+#ganyu-calculator .wp-passive .bf-equipment-note {padding:4px 0 0;}
+#ganyu-calculator .wp-detail {margin:4px 0 0;}
+#ganyu-calculator .rd-buffs .wp-detail summary {display:flex;align-items:center;column-gap:7px;min-height:34px;font-size:12px;color:var(--accent);cursor:pointer;}
+#ganyu-calculator .wp-detail summary small {margin-inline-start:auto;text-align:end;}
+#ganyu-calculator .wp-detail:not([open]) summary::after {transform:rotate(45deg);}
+#ganyu-calculator .wp-detail[open] summary::after {transform:rotate(225deg);}
+#ganyu-calculator .wp-tiers {width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;}
+#ganyu-calculator .wp-tiers+.wp-tiers {margin-top:8px;}
+#ganyu-calculator .wp-tiers :is(th,td) {padding:4px 3px;text-align:right;color:var(--ink);border-bottom:1px solid var(--settings-edge);font-weight:400;overflow-wrap:anywhere;}
+#ganyu-calculator .wp-tiers th:first-child {text-align:left;}
+#ganyu-calculator .wp-tiers thead th {color:var(--quiet);font-size:11px;}
+#ganyu-calculator .wp-tiers .wp-current :is(th,td) {color:var(--accent);font-weight:550;}
+#ganyu-calculator .wp-current small {margin-inline-start:4px;font-size:11px;font-weight:400;white-space:nowrap;}
+#ganyu-calculator .wp-foot {margin:5px 0 0;}
+
+#ganyu-calculator .ap-count {flex:none;color:var(--quiet);font-size:11px;}
+#ganyu-calculator .ap-threshold {display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:baseline;margin:5px 0 0;}
+#ganyu-calculator .ap-threshold>strong {color:var(--accent);font-size:11px;font-weight:500;white-space:nowrap;}
+#ganyu-calculator .ap-threshold .wp-description {margin:0;}
+
+#ganyu-calculator .rd-results [data-damage-element="physical"] {
+  --damage-bg: #fff;
+  --damage-ink: #59616a;
+  --damage-border: #dfe3e7;
+}
+#ganyu-calculator .rd-results [data-damage-element="pyro"] {
+  --damage-bg: #fde9e0;
+  --damage-ink: #a6482c;
+  --damage-border: #f2c9b8;
+}
+#ganyu-calculator .rd-results [data-damage-element="hydro"] {
+  --damage-bg: #dfeeff;
+  --damage-ink: #275ba2;
+  --damage-border: #bdd5f4;
+}
+#ganyu-calculator .rd-results [data-damage-element="electro"] {
+  --damage-bg: #efe4fb;
+  --damage-ink: #744a9f;
+  --damage-border: #dac5ec;
+}
+#ganyu-calculator .rd-results [data-damage-element="cryo"] {
+  --damage-bg: #e2f4fc;
+  --damage-ink: #28708e;
+  --damage-border: #bfe3f1;
+}
+#ganyu-calculator .rd-results [data-damage-element="anemo"] {
+  --damage-bg: #e0f4ed;
+  --damage-ink: #267d68;
+  --damage-border: #bde1d4;
+}
+#ganyu-calculator .rd-results [data-damage-element="geo"] {
+  --damage-bg: #fbf0cc;
+  --damage-ink: #926a20;
+  --damage-border: #ecdb9e;
+}
+#ganyu-calculator .rd-results [data-damage-element="dendro"] {
+  --damage-bg: #eaf3d8;
+  --damage-ink: #56772d;
+  --damage-border: #d0e1b0;
+}
+#ganyu-calculator .rd-results [data-damage-element="physical"] {
+  --damage-bg: #fdfdf8;
+  --damage-border: #cbd2d6;
+}
+
+#ganyu-calculator [data-archive-rarity="1"] {--archive-art-background:#e7e8e3;}
+#ganyu-calculator [data-archive-rarity="2"] {--archive-art-background:#e2eadd;}
+#ganyu-calculator [data-archive-rarity="3"] {--archive-art-background:#d6e1e5;}
+#ganyu-calculator [data-archive-rarity="4"] {--archive-art-background:#e2dae8;}
+#ganyu-calculator [data-archive-rarity="5"] {--archive-art-background:#ece3cc;}
+#ganyu-calculator .df-phone { width:100%; max-width:none; margin:0; color-scheme:light; }
+#ganyu-calculator .gm-piece-art { display:inline-block; flex:none; width:var(--piece-size,34px); height:var(--piece-size,34px); object-fit:contain; }
