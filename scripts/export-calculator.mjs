@@ -26,9 +26,8 @@ const states = (item, maxAscension = 6) =>
 const ganyu = db.characters("甘雨");
 const talent = db.talents("甘雨");
 const options = { matchCategories: true, verboseCategories: true };
-const bows = db
-  .weapons("names", options)
-  .filter((w) => w.weaponType === "WEAPON_BOW");
+const weapons = db.weapons("names", options);
+const bows = weapons.filter((w) => w.weaponType === "WEAPON_BOW");
 const legacySets = {
   15003: "wanderer",
   14001: "blizzard",
@@ -89,4 +88,23 @@ await writeFile(
 );
 console.log(
   `Calculator data: ${data.character.states.length} character states, ${data.weapons.length} bows, ${data.sets.length} artifact sets. Raw precision retained.`,
+);
+
+// The showcase also displays non-bow weapons. Many weapons share the same base attack curve.
+const byId = {};
+const curves = [];
+const curveIds = new Map();
+for (const weapon of weapons) {
+  const curve = Object.fromEntries(states(weapon, weapon.rarity <= 2 ? 4 : 6).map(state =>
+    [state.level + "/" + state.ascension, Number(state.attack.toFixed(1))]));
+  const key = JSON.stringify(curve);
+  if (!curveIds.has(key)) {
+    curveIds.set(key, curves.length);
+    curves.push(curve);
+  }
+  byId[weapon.id] = curveIds.get(key);
+}
+await writeFile(
+  new URL("../app/data/showcase-weapon-attack.json", import.meta.url),
+  JSON.stringify({byId, curves}) + "\n",
 );

@@ -49,6 +49,14 @@ test('showcase resolves raw rolls, preserves empty slots and imports effective t
   assert.deepEqual(imported.artifacts.slice(1),[null,null,null,null]);
   assert.deepEqual(manualRow(imported.artifacts[0],'cr',3.9),{stat:'cr',input:3.9,value:3.89,precision:'resolved'});
   assert.equal(normalizeShowcase({...record,avatarInfoList:[]},uid).public,false);
+  const mastery = structuredClone(record);
+  const flower = mastery.avatarInfoList[0].equipList[1];
+  flower.reliquary.appendPropIdList.push(501244,501244);
+  flower.flat.reliquarySubstats.push({appendPropId:'FIGHT_PROP_ELEMENT_MASTERY',statValue:47});
+  assert.deepEqual(normalizeShowcase(mastery,uid).members[0].gear.artifacts[0].subs,[
+    {stat:'cr',shown:3.9,value:3.89,precision:'uid',upgrades:0},
+    {stat:'em',shown:47,value:46.62,precision:'uid',upgrades:1},
+  ]);
   const avatar=record.avatarInfoList[0];
   const other={...avatar,avatarId:10000021, skillLevelMap:{10041:2,10032:3,10017:4},proudSkillExtraLevelMap:{2132:3},equipList:[{itemId:15401,weapon:{level:1},flat:{}}]};
   const withIcon=structuredClone(avatar);

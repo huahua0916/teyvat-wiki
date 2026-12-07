@@ -39,8 +39,8 @@ const report = computed(() => {
   </section>
 </template>
 <style scoped>
-.damage{border-top:1px solid #d2decf;padding:9px 8px}.damage header,summary{display:flex;align-items:center;gap:6px}
-h3{font-size:14px;margin:0}.damage header{justify-content:space-between}.damage header small,p{color:#627366;font-size:11px}
+.damage{margin-top:4px;padding:11px 8px 12px;color:var(--ink)}.damage header,summary{display:flex;align-items:center;gap:6px}
+h3{font:600 14px/1.4 "PingFang SC",system-ui,sans-serif;letter-spacing:.03em;margin:0}.damage header{justify-content:space-between}.damage header small,p{color:#627366;font-size:11px}
 details{border-top:1px solid #dce3d6;margin-top:7px}summary{min-height:36px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'›';color:#52766a;font:18px/1 system-ui}details[open]>summary::before{transform:rotate(90deg)}
 summary span,summary small{color:#617063;font-size:11px}summary small{margin-left:auto}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}

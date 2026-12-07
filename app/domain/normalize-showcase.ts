@@ -18,7 +18,7 @@ const properties: Record<string,Stat> = {
   FIRE_ADD_HURT:'pyro', ICE_ADD_HURT:'cryo', WIND_ADD_HURT:'anemo', GRASS_ADD_HURT:'dendro',
   ROCK_ADD_HURT:'geo', WATER_ADD_HURT:'hydro', ELEC_ADD_HURT:'electro', PHYSICAL_ADD_HURT:'physical',
 };
-const rollTypes: Record<number,Stat> = {2:'hp',3:'hpPct',5:'atk',6:'atkPct',8:'def',9:'defPct',20:'cr',22:'cd',23:'er',28:'em'};
+const rollTypes: Record<number,Stat> = {2:'hp',3:'hpPct',5:'atk',6:'atkPct',8:'def',9:'defPct',20:'cr',22:'cd',23:'er',24:'em'};
 const panelIds = {hp:2000, atk:2001, def:2002, em:28, cr:20, cd:22, er:23, cryo:46};
 // Skill order and constellation groups from AvatarSkillDepot/AvatarSkill and Enka store/characters.json.
 const skillOrders: Record<string,number[][]> = skillData;
