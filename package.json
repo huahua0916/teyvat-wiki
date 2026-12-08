@@ -33,7 +33,7 @@
     "test:auth": "node --test tests/auth.test.ts tests/account-form.test.ts",
     "preview:static": "node scripts/preview.mjs",
     "test:my-artifacts": "node --test tests/my-artifacts.test.ts",
-    "test:my-characters": "node --test tests/my-characters.test.ts"
+    "test:my-characters": "node --test tests/my-characters.test.ts tests/showcase-score.test.ts"
   },
   "dependencies": {
     "better-auth": "1.7.7",

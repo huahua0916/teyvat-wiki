@@ -80,13 +80,13 @@ export function useMyCharacters() {
             busy.value = false;
         }
     }
-    const add = (inputs: CharacterInput[], importShowcase = false) => mutate(scope => {
+    const add = (inputs: CharacterInput[], importShowcase = false, uid?: string) => mutate(scope => {
         const clean = inputs.map(validateCharacter);
-        return scope === 'guest' ? guestCharacters.add(clean, importShowcase) : $fetch<{
+        return scope === 'guest' ? guestCharacters.add(clean, importShowcase, uid) : $fetch<{
             added: number;
             skipped: number;
             updated?: number;
-        }>('/api/my-characters', { method: 'POST', body: { items: clean, ...(importShowcase ? {mode:'showcase'} : {}) }, retry: 0, timeout: 15000 });
+        }>('/api/my-characters', { method: 'POST', body: { items: clean, ...(importShowcase ? {mode:'showcase', uid} : {}) }, retry: 0, timeout: 15000 });
     });
     const update = (input: CharacterInput, version: number) => mutate(async (scope) => {
         const item = validateCharacter(input);
@@ -95,6 +95,10 @@ export function useMyCharacters() {
         return (await $fetch<{
             item: OwnedCharacter;
         }>('/api/my-characters', { method: 'PUT', body: { item, version }, retry: 0, timeout: 10000 })).item;
+    });
+    const removeShowcases = (uids: string[]) => mutate(async scope => {
+        if (scope === 'guest') return guestCharacters.removeShowcases(uids);
+        await $fetch('/api/my-characters', { method:'DELETE', body:{uids}, retry:0, timeout:15000 });
     });
     const remove = (item: OwnedCharacter) => mutate(async (scope) => {
         if (scope === 'guest')
@@ -109,5 +113,5 @@ export function useMyCharacters() {
     };
     onMounted(() => window.addEventListener('focus', onFocus));
     onBeforeUnmount(() => window.removeEventListener('focus', onFocus));
-    return { items, owner, ready, loading, busy, error, load, add, update, remove };
+    return { items, owner, ready, loading, busy, error, load, add, update, remove, removeShowcases };
 }

@@ -57,7 +57,15 @@ export async function handleCharacterRequest(auth: AccountAuth, store: Character
             const importShowcase = body.mode === 'showcase';
             if (importShowcase && items.some((item: ReturnType<typeof validateCharacter>) => !item.showcase || item.plans.length))
                 return reply({ message:'请选择有效的展柜角色。' }, 400);
-            return reply(await store.add(userId, items, importShowcase));
+            if (body.uid !== undefined && (!importShowcase || typeof body.uid !== 'string'))
+                return reply({message:'展柜 UID 无效。'}, 400);
+            return reply(await store.add(userId, items, importShowcase, body.uid));
+        }
+        if (request.method === 'DELETE' && Array.isArray(body?.uids)) {
+            if (!body.uids.length || !body.uids.every((uid: unknown) => typeof uid === 'string' && /^\d{9,10}$/.test(uid)))
+                return reply({ message: '展柜 UID 无效。' }, 400);
+            await store.removeShowcases(userId, body.uids);
+            return reply({ success: true });
         }
         if (!Number.isSafeInteger(body?.version) || body.version < 1)
             return reply({ message: '数据版本无效，请刷新后重试。' }, 400);

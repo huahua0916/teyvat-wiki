@@ -1,6 +1,6 @@
 import type { AuthConfig } from './auth.ts';
 import { queueCollectionTransaction } from './collection-queue.ts';
-import { CHARACTER_LIMIT, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../../app/domain/my-characters.ts';
+import { CHARACTER_LIMIT, prepareShowcaseRoster, withoutShowcaseUids, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../../app/domain/my-characters.ts';
 import { resolve } from 'node:path';
 export class CharacterStoreError extends Error {
     status: number;
@@ -73,9 +73,10 @@ export async function createCharacterStore(config: AuthConfig) {
     return {
         close,
         list: (userId: string) => transaction(async (sql) => (await sql.query('SELECT * FROM user_characters WHERE user_id=$1 ORDER BY updated_at DESC,id', [userId])).map(decode)),
-        add: (userId: string, items: CharacterInput[], importShowcase = false) => transaction(async (sql) => {
+        add: (userId: string, items: CharacterInput[], importShowcase = false, uid?: string) => transaction(async (sql) => {
             await lock(sql, userId);
             const existing = await sql.query(importShowcase ? 'SELECT id,payload FROM user_characters WHERE user_id=$1' : 'SELECT id FROM user_characters WHERE user_id=$1', [userId]);
+            if (uid !== undefined) items = prepareShowcaseRoster(existing.map(r => JSON.parse(String(r.payload))), items, uid);
             const ids = new Set(existing.map(x => x.id));
             const added = items.filter(x => !ids.has(x.id));
             if (existing.length + added.length > CHARACTER_LIMIT)
@@ -106,6 +107,16 @@ export async function createCharacterStore(config: AuthConfig) {
             if (!rows[0])
                 throw new CharacterStoreError(409, '该角色的配装已被修改或删除，请刷新后重新编辑。');
             return decode(rows[0]);
+        }),
+        removeShowcases: (userId: string, uids: string[]) => transaction(async sql => {
+            await lock(sql, userId);
+            const rows = await sql.query('SELECT payload FROM user_characters WHERE user_id=$1', [userId]);
+            const selected = new Set(uids);
+            const now = new Date().toISOString();
+            for (const row of rows) {
+                const item = withoutShowcaseUids(JSON.parse(String(row.payload)), selected);
+                if (item) await sql.query('UPDATE user_characters SET payload=$1,version=version+1,updated_at=$2 WHERE user_id=$3 AND id=$4', [JSON.stringify(item), now, userId, item.id]);
+            }
         }),
         remove: (userId: string, id: string, version: number) => transaction(async (sql) => {
             await lock(sql, userId);

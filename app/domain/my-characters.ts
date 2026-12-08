@@ -75,6 +75,35 @@ export function characterShowcases(c: CharacterInput) {
   return c.showcase ? [c.showcase, ...(c.otherShowcases ?? [])] : [];
 }
 
+// A complete UID lookup records the display order and retains the last gear of absent members.
+export function prepareShowcaseRoster(existing: CharacterInput[], incoming: CharacterInput[], uid: string) {
+  if (!/^\d{9,10}$/.test(uid) || !incoming.length ||
+      incoming.some(item => item.showcase?.uid !== uid || item.otherShowcases?.length || item.plans.length))
+    throw new CharacterValidationError('未取得该 UID 的公开角色详情。');
+  const previous = existing.flatMap(item => {
+    const gear = characterShowcases(item).find(gear => gear.uid === uid);
+    return gear ? [{id:item.id, gear}] : [];
+  });
+  const uidAddedAt = previous.length ? Math.min(...previous.map(row => row.gear.uidAddedAt ?? 0)) : Date.now();
+  const seen = new Set(incoming.map(item => item.id));
+  const items: CharacterInput[] = incoming.map((item, rosterPosition) => ({
+    id:item.id, plans:[], showcase:{...item.showcase!, uidAddedAt, rosterPosition, offShowcase:undefined},
+  }));
+  for (const {id, gear} of previous) {
+    if (!seen.has(id) && !gear.offShowcase)
+      items.push({id, plans:[], showcase:{...gear, uidAddedAt, offShowcase:true}});
+  }
+  return items;
+}
+
+export function withoutShowcaseUids(record: CharacterInput, uids: ReadonlySet<string>): CharacterInput | null {
+  const existing = characterShowcases(record);
+  const keep = existing.filter(gear => !uids.has(gear.uid));
+  if (keep.length === existing.length) return null;
+  const [showcase, ...otherShowcases] = keep;
+  return {id: record.id, plans: record.plans, ...(showcase && {showcase}), ...(otherShowcases.length && {otherShowcases})};
+}
+
 // A fresh lookup may contain a new read time even when the equipment is identical.
 export function mergeCharacterShowcase(existing: CharacterInput, incoming: CharacterInput) {
   const gear = incoming.showcase;
@@ -82,6 +111,9 @@ export function mergeCharacterShowcase(existing: CharacterInput, incoming: Chara
   const records = characterShowcases(existing);
   const previous = records.find(s => s.uid === gear.uid);
   if (previous && JSON.stringify({...previous, at:gear.at}) === JSON.stringify(gear)) return null;
+  if (gear.offShowcase && previous && existing.showcase?.uid !== gear.uid) {
+    return {...existing, otherShowcases:records.slice(1).map(row => row.uid === gear.uid ? gear : row)};
+  }
   const others = records.filter(s => s.uid !== gear.uid);
   return {...existing, showcase:gear, ...(others.length ? {otherShowcases:others} : {})};
 }

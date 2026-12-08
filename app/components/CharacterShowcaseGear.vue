@@ -4,10 +4,9 @@ import { showcaseWeapons, type CharacterShowcase } from '~/domain/character-show
 import { artifactCatalog, slots } from '~/domain/my-artifacts';
 import { statLabels, type Stat } from '~/domain/artifact-stats';
 import attackTable from '~/data/showcase-weapon-attack.json';
-// Default character profiles from yoimiya-kokomi/miao-plugin, resources/meta-gs/artifact/artis-mark.js.
-import profiles from '~/data/showcase-affix-weights.json';
+import { affixWeight, grade, showcaseProfile } from '~/domain/showcase-score';
 
-const props = defineProps<{ gear: CharacterShowcase; character: Pick<Entry,'name'> }>();
+const props = defineProps<{ gear: CharacterShowcase; character: Pick<Entry,'name'>; scores: (number | null)[] }>();
 const weapon = computed(() => showcaseWeapons.get(props.gear.weaponId)!);
 const { data: detail, error, refresh } = useArchiveData<Detail>('weapons', () => String(props.gear.weaponId));
 const weaponBook = computed(() => detail.value?.id === String(props.gear.weaponId) ? detail.value : undefined);
@@ -60,72 +59,89 @@ const passive = computed(() => {
   return blocks.find(b => b.title.startsWith('精炼 ' + props.gear.refine + ' 阶'))?.description ?? blocks[0]?.description;
 });
 const passiveParts = computed(() => passive.value?.split(/(\d+(?:\.\d+)?%)/) ?? []);
-const profile = computed(() => (profiles as Record<string, Record<string, number>>)[props.character.name]);
+const ratings = computed(() => props.scores.map(score => score === null ? null : {points:score.toFixed(1), tier:grade(score)}));
+const profile = computed(() => showcaseProfile(props.character.name));
+const toneLabels = { key:'重点', secondary:'次要', neutral:'其余' } as const;
 function tone(stat: Stat) {
-  const weight = profile.value?.[stat.replace('Pct','')] ?? 0;
-  return weight >= 75 ? 'key' : weight > 0 ? 'secondary' : 'neutral';
+  const weight = affixWeight(profile.value, stat);
+  return weight >= 80 ? 'key' : weight > 0 ? 'secondary' : 'neutral';
 }
 </script>
 <template>
   <section class="equipment" aria-label="装备一览">
-    <article class="gear blade" :aria-label="'武器 '+weapon.name">
-      <header class="gear-head"><h3>{{ weapon.name }}</h3><small class="weapon-level"><b>精{{ gear.refine }}</b><span>Lv.{{ gear.weaponLevel }}</span></small><ArchiveImage :src="weapon.image" alt=""/></header>
-      <div class="attributes weapon-stats">
-        <div ref="weaponLine" class="weapon-line"><span v-for="(row,index) in stats" :key="index">{{ row.label }} <b>{{ row.value }}</b></span>
-        <span v-if="!stats.length">攻击 —</span></div>
-      </div>
-      <div class="passive"><button v-if="error" @click="refresh()">重试武器资料</button><p v-else-if="passive"><template v-for="(part,i) in passiveParts" :key="i"><b v-if="i % 2">{{ part }}</b><template v-else>{{ part }}</template></template></p><p v-else>{{ weaponBook ? '无武器被动' : '读取武器效果…' }}</p></div>
-    </article>
-    <article v-for="(piece,slot) in gear.artifacts" :key="slot" class="gear" :aria-label="slots[slot]">
-      <template v-if="piece">
-        <header class="gear-head"><h3>{{ sets.get(piece.set)?.pieces[slot]?.name || slots[slot] }}</h3><small>+{{ piece.level }}</small><ArchiveImage :src="sets.get(piece.set)?.pieces[slot]?.image || ''" alt=""/></header>
-        <div class="attributes"><span>{{ labels[piece.main.stat] }}</span><b>{{ amount(piece.main.stat,piece.main.value) }}</b></div>
-        <div v-for="row in piece.subs" :key="row.stat" class="affix" :class="tone(row.stat)" :aria-label="labels[row.stat]+amount(row.stat,row.value)+(row.upgrades ? '，强化'+row.upgrades+'次' : '')">
-          <span class="long">{{ labels[row.stat] }}</span><span class="short">{{ short[row.stat] || labels[row.stat] }}</span>
-          <span class="ticks" aria-hidden="true"><i v-for="n in (row.upgrades || 0)" :key="n"/></span><span class="value">{{ amount(row.stat,row.value) }}</span>
+    <div class="equipment-grid">
+      <article class="gear blade" :aria-label="'武器 '+weapon.name">
+        <header class="gear-head"><h3>{{ weapon.name }}</h3><small class="weapon-level"><b>精{{ gear.refine }}</b><span>Lv.{{ gear.weaponLevel }}</span></small><ArchiveImage :src="weapon.image" alt=""/></header>
+        <div class="attributes weapon-stats">
+          <div ref="weaponLine" class="weapon-line"><span v-for="(row,index) in stats" :key="index">{{ row.label }} <b>{{ row.value }}</b></span>
+          <span v-if="!stats.length">攻击 —</span></div>
         </div>
-      </template>
-      <template v-else><header class="gear-head"><h3>{{ slots[slot] }}</h3></header><span class="empty">未装配</span></template>
-    </article>
+        <div class="passive"><button v-if="error" @click="refresh()">重试武器资料</button><p v-else-if="passive"><template v-for="(part,i) in passiveParts" :key="i"><b v-if="i % 2">{{ part }}</b><template v-else>{{ part }}</template></template></p><p v-else>{{ weaponBook ? '无武器被动' : '读取武器效果…' }}</p></div>
+      </article>
+      <article v-for="(piece,slot) in gear.artifacts" :key="slot" class="gear" :aria-label="slots[slot]">
+        <template v-if="piece">
+          <header class="gear-head"><h3>{{ sets.get(piece.set)?.pieces[slot]?.name || slots[slot] }}</h3><span v-if="ratings[slot]" class="piece-score" :data-grade="ratings[slot]?.tier">{{ ratings[slot]?.points }}分 · {{ ratings[slot]?.tier }}</span><small class="enhance">+{{ piece.level }}</small><ArchiveImage :src="sets.get(piece.set)?.pieces[slot]?.image || ''" alt=""/></header>
+          <div class="attributes"><span>{{ labels[piece.main.stat] }}</span><b>{{ amount(piece.main.stat,piece.main.value) }}</b></div>
+          <div v-for="row in piece.subs" :key="row.stat" class="affix" role="group" :aria-label="toneLabels[tone(row.stat)]+'副词条，'+labels[row.stat]+amount(row.stat,row.value)+(row.upgrades ? '，强化'+row.upgrades+'次' : '')">
+            <span class="affix-label" :class="tone(row.stat)"><span class="long">{{ labels[row.stat] }}</span><span class="short">{{ short[row.stat] || labels[row.stat] }}</span></span>
+            <span class="ticks" aria-hidden="true"><i v-for="n in (row.upgrades || 0)" :key="n"/></span><span class="value">{{ amount(row.stat,row.value) }}</span>
+          </div>
+        </template>
+        <template v-else><header class="gear-head"><h3>{{ slots[slot] }}</h3></header><span class="empty">未装配</span></template>
+      </article>
+    </div>
   </section>
 </template>
 <style scoped>
 .equipment {
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));--passive-lines:6;grid-auto-rows:158px;gap:6px 4px;padding:8px 6px;
+  padding:6px 0;
   background:var(--canvas);font:13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;
 }
+.equipment-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));--passive-lines:6;grid-auto-rows:158px;gap:6px 4px}
 .gear {
   container-type:inline-size;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:52px 25px repeat(4,minmax(0,1fr));
-  border:1px solid #d2decf;border-radius:7px;background:var(--paper);overflow:hidden;color:#222;
+  border:1px solid var(--line);border-radius:5px;background:var(--paper);overflow:hidden;color:var(--ink);
 }
-.gear-head {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:2px 0 2px 5px;background:#e9efe5}
+.gear-head {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:2px 0 2px 5px;background:#ebf0e5;color:#333}
 .gear-head h3 {position:relative;z-index:1;max-width:calc(100% - 43px);margin:0;font:650 12px/1.16 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;word-break:break-all;text-wrap:balance}
-.gear-head small {align-self:flex-start;font:550 11px/14px -apple-system,system-ui,sans-serif;color:#606060}
+.gear-head small {align-self:flex-start;font:550 11px/14px -apple-system,system-ui,sans-serif}
 .gear-head .weapon-level {display:flex;align-items:center;gap:4px;font-family:inherit;font-size:11px;line-height:1.4;font-weight:400}
-.weapon-level b {font-size:10px;background:var(--paper);border-radius:3px;padding:0 3px;color:#333}
+.weapon-level b {font-size:10px;font-weight:600;border-radius:3px;padding:0 3px}
 .weapon-level span {font-weight:600}
 .gear-head :deep(img) {position:absolute;z-index:-1;width:52px;height:52px;right:-4px;top:-3px;object-fit:contain}
-.attributes {position:relative;display:flex;align-items:center;justify-content:space-between;gap:2px;white-space:nowrap;border-top:1px solid #d2decf;padding:0 5px;font-size:11px;font-weight:600}
-.attributes::after {content:"";position:absolute;inset-inline:5px;bottom:0;height:1px;background:#d2decf}
-.attributes b {font:650 12px/1.1 -apple-system,system-ui,sans-serif}
-.affix {display:grid;grid-template-columns:minmax(max-content,1fr) 12px minmax(max-content,1fr);column-gap:2px;padding:0 5px;align-items:center;white-space:nowrap;font-size:11px;line-height:1;color:#747474}
-.short {display:none}.affix.key {color:#151515}.affix.secondary {color:#515151}
-.ticks {display:inline-flex;gap:.5px;align-items:center;justify-self:center;color:#6b766d}
-.key .ticks {color:#19583f}.secondary .ticks {color:#495e52}
+.attributes {position:relative;display:flex;align-items:center;justify-content:space-between;gap:2px;white-space:nowrap;border-top:1px solid var(--hairline);padding:0 5px;font-size:11px;font-weight:600;color:var(--showcase-title)}
+.attributes::after {content:"";position:absolute;inset-inline:5px;bottom:0;height:1px;background:var(--hairline)}
+.attributes b {font:650 12px/1.1 -apple-system,system-ui,sans-serif;color:var(--ink)}
+.affix {display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:1px;padding:0 5px;align-items:center;white-space:nowrap;font-size:11px;line-height:1;color:#222}
+.short {display:none}
+.affix-label {position:relative;padding-inline-start:7px;color:#222;font-weight:400}
+.affix-label.key {--marker:#436b56;font-weight:700}
+.affix-label.secondary {--marker:#b0bfaa;font-weight:500}
+.affix-label:is(.key,.secondary)::before {
+  content:"";position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:2px;height:10px;border-radius:1px;background:var(--marker);
+}
+.ticks {display:inline-flex;gap:.5px;align-items:center;justify-self:center}
 .ticks i {width:3px;height:3px;border-top:1.3px solid currentColor;border-right:1.3px solid currentColor;transform:rotate(45deg)}
-.value {justify-self:end;font:500 11px/1 -apple-system,system-ui,sans-serif}
+.value {justify-self:end;font:400 11.5px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .blade {grid-template-rows:52px 25px minmax(0,1fr)}.blade .gear-head :deep(img) {width:57px;height:57px}
-.weapon-stats {display:block;align-content:center;padding-inline:3px;color:#606060;font-size:11px;line-height:1.2;font-weight:400;overflow:hidden}
+.weapon-stats {display:block;align-content:center;padding-inline:3px;color:var(--showcase-copy);font-size:11px;line-height:1.2;font-weight:400;overflow:hidden}
 .weapon-line {display:flex;align-items:baseline;justify-content:space-between;gap:3px;min-width:max-content;transform-origin:left center}
-.weapon-stats b {font-size:inherit;line-height:inherit;color:#222}
+.weapon-stats b {font-size:inherit;line-height:inherit}
 .passive {padding:2px 4px 1px;min-height:0;overflow:hidden}
-.passive p {margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--passive-lines);overflow:hidden;font:400 10.5px/12.4px "PingFang SC",system-ui,sans-serif;color:#585858;overflow-wrap:anywhere}
-.passive b {color:#333;font-weight:650}
-.passive button {font:inherit;color:var(--green)}.empty {color:#747474;padding:6px}
+.passive p {margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--passive-lines);overflow:hidden;font:400 10.5px/12.4px "PingFang SC",system-ui,sans-serif;color:var(--showcase-copy);overflow-wrap:anywhere}
+.passive b {color:#916622;font-weight:650}
+.passive button {font:inherit;color:var(--green)}.empty {color:var(--showcase-copy);padding:6px}
 @container(max-width:130px){.long{display:none}.short{display:inline}}
 @container(max-width:110px){.gear-head{padding-left:4px}:is(.blade,.gear) .gear-head :deep(img){width:42px;height:46px;right:-3px;top:0}.gear-head h3{max-width:calc(100% - 35px)}.affix{padding-inline:2px}}
+@container(max-width:105px){.affix .affix-label{padding-inline-start:5px}}
 @container(max-width:91px){.attributes{font-size:10px;padding-inline:2px}.attributes b{font-size:11px}.affix,.value{font-size:10px}.ticks i{width:2px;height:2px}.weapon-stats,.weapon-stats b{font-size:11px}}
-@container(max-width:338px){.equipment{grid-auto-rows:159px;gap:5px 3px;padding-inline:4px}}
-@container(max-width:320px){.equipment{grid-auto-rows:171px;--passive-lines:7}}
+@container(max-width:338px){.equipment-grid{grid-auto-rows:159px;gap:5px 3px}}
+@container(max-width:320px){.equipment-grid{grid-auto-rows:171px;--passive-lines:7}}
+.gear:not(.blade) .attributes {color:var(--ink);font-weight:500}
+.gear:not(.blade) .attributes b {color:inherit;font-weight:inherit}
+.gear:not(.blade) .gear-head :deep(img) {width:42px;height:42px;right:-1px;top:-2px}
+.piece-score {align-self:flex-start;white-space:nowrap;font:italic 650 11px/1.2 "PingFang SC",system-ui,sans-serif}
+.gear-head .enhance {position:absolute;right:3px;bottom:3px;padding:0 3px;border-radius:3px;background:var(--paper);color:var(--ink);font:600 10px/13px system-ui,sans-serif}
+@container(max-width:104px){.gear:not(.blade) .gear-head :deep(img){width:31px;height:30px}.gear:not(.blade) h3{max-width:calc(100% - 26px)}.gear-head .enhance{top:24px;bottom:auto;right:2px;font-size:9px;line-height:10px}}
 </style>

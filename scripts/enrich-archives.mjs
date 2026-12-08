@@ -10,6 +10,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createLocationResolver } from "./lib/resource-locations.mjs";
 import { weaponWishAcquisition } from "./lib/weapon-wishes.mjs";
 import { temporaryBladeForms } from "./lib/weapon-archive.mjs";
+import { showcaseBaseStats } from "../app/domain/showcase-score.ts";
 const json = async (p) => JSON.parse(await readFile(p, "utf8"));
 const save = (p, d) => writeFile(p, JSON.stringify(d));
 db.setOptions({
@@ -68,9 +69,11 @@ const enemies = await Promise.all(
 const sourceUrl = "https://github.com/theBowja/genshin-db";
 let weaponCount = 0,
   artifactCount = 0;
+const showcaseBases = {};
 for (const entry of catalog.entries) {
   const path = `app/data/details/${entry.kind}/${entry.id}.json`,
     d = await json(path);
+  if (entry.kind === "characters") showcaseBases[entry.id] = showcaseBaseStats(d.stats);
   delete entry.status;
   delete d.status;
   if (
@@ -144,6 +147,7 @@ for (const entry of catalog.entries) {
   await save(path, d);
 }
 await save("app/data/catalog.json", catalog);
+await save("app/data/showcase-base-stats.json", showcaseBases);
 let recipes = 0;
 const recipeSource = await json("scripts/data/material-recipes-7.2.json");
 const recipesByResult = Map.groupBy(recipeSource.recipes, (r) => String(r.resultId));

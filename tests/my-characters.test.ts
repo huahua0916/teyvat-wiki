@@ -109,4 +109,31 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   assert.deepEqual(refreshed.otherShowcases?.map(s => [s.uid,s.con]),[[secondUid.uid,4]]);
   assert.equal((await (await call('GET',second)).json()).items[0].showcase,undefined);
 
+  // Full rosters are scoped by UID. Missing members retain their last equipment.
+  const full = (uid:string, entries: {id:string; plans:never[]; showcase:typeof gear}[]) =>
+    call('POST',first,{mode:'showcase',uid,items:entries});
+  const amber = {id:'10000021',plans:[] as never[],showcase:gear};
+  const ganyu = {...amber,id:GANYU_ID};
+  assert.equal((await full(secondUid.uid,[amber])).status,400);
+  assert.equal((await full(gear.uid,[ganyu,amber])).status,200);
+  assert.equal((await full(gear.uid,[amber])).status,200);
+  let g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
+  assert.equal(g.showcase?.offShowcase,true);
+  assert.equal(g.otherShowcases?.[0]?.con,4);
+  await full(gear.uid,[amber,ganyu]);
+  g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
+  assert.equal(g.showcase?.offShowcase,undefined);
+  assert.equal(g.showcase?.rosterPosition,1);
+  assert.equal((await call('DELETE',first,{uids:['invalid']})).status,400);
+  await call('DELETE',second,{uids:[gear.uid]});
+  assert.equal((await store.list(userId)).find(row => row.id===GANYU_ID)?.showcase?.uid,gear.uid);
+  assert.equal((await call('DELETE',first,{uids:[gear.uid]})).status,200);
+  g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
+  assert.equal(g.showcase?.uid,secondUid.uid);
+  assert.equal(g.otherShowcases,undefined);
+  await call('DELETE',first,{uids:[gear.uid,secondUid.uid]});
+  g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
+  assert.equal(g.showcase,undefined);
+  assert.deepEqual(g.plans,c.plans);
+
 });

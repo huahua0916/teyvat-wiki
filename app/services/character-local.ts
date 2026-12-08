@@ -1,4 +1,4 @@
-import { CHARACTER_LIMIT, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
+import { CHARACTER_LIMIT, prepareShowcaseRoster, withoutShowcaseUids, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
 let database: Promise<IDBDatabase> | undefined;
 function open() {
     return database ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -30,7 +30,8 @@ async function transaction<T>(write: boolean, work: (store: IDBObjectStore) => P
 }
 export const guestCharacters = {
     list: () => transaction(false, s => request(s.getAll()) as Promise<OwnedCharacter[]>),
-    add: (items: CharacterInput[], importShowcase = false) => transaction(true, async (s) => {
+    add: (items: CharacterInput[], importShowcase = false, uid?: string) => transaction(true, async (s) => {
+        if (uid !== undefined) items = prepareShowcaseRoster(await request(s.getAll()), items, uid);
         const all = await request(s.getAllKeys());
         const ids = new Set(all);
         const added = items.filter(x => !ids.has(x.id));
@@ -55,6 +56,15 @@ export const guestCharacters = {
         const item = { ...old, ...a, version: version + 1, createdAt: old.createdAt, updatedAt: new Date().toISOString() };
         await request(s.put(item));
         return item;
+    }),
+    removeShowcases: (uids: string[]) => transaction(true, async (s) => {
+        const records: OwnedCharacter[] = await request(s.getAll());
+        const selected = new Set(uids);
+        const updatedAt = new Date().toISOString();
+        for (const record of records) {
+            const item = withoutShowcaseUids(record, selected);
+            if (item) await request(s.put({...item, version:record.version + 1, createdAt:record.createdAt, updatedAt}));
+        }
     }),
     remove: (a: OwnedCharacter) => transaction(true, async (s) => {
         const old = await request(s.get(a.id)) as OwnedCharacter | undefined;
