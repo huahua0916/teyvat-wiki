@@ -1,25 +1,25 @@
 <template>
   <HomeFeaturePanel
     anchor="damage-calculator"
-    title="配装与计算"
-    eyebrow="DAMAGE CALCULATOR"
-    description="收藏好词条，搭配好装备。"
+    title="配装核算"
+    eyebrow="YUEHAITING WORKROOM"
+    description="管理配装，比较伤害"
     tone="calculator"
   >
     <div class="calculator-modes">
-      <NuxtLink to="/my-artifacts" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的圣遗物">
-        <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></svg><span class="mode-status">本机 / 账号</span></div>
-        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>手动录入，角色配装时选用</small>
-      </NuxtLink>
       <NuxtLink to="/my-characters" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的角色">
         <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M6 28v-3a10 10 0 0 1 20 0v3M24 4v8M20 8h8"/></svg><span class="mode-status">UID 展柜</span></div>
         <h3>我的角色 <span aria-hidden="true">↗</span></h3><p>展柜角色 · 当前配装</p><small>按 UID 查看面板与装备</small>
+      </NuxtLink>
+      <NuxtLink to="/my-artifacts" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的圣遗物">
+        <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></svg><span class="mode-status">本机 / 账号</span></div>
+        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>手动录入，角色配装时选用</small>
       </NuxtLink>
       <NuxtLink
         to="/calculator"
         prefetch
         prefetch-on="interaction"
-        class="calculator-mode mode-single"
+        class="calculator-mode mode-single mode-damage"
         aria-label="单人伤害计算，当前支持甘雨"
       >
         <div class="mode-top">
@@ -27,9 +27,10 @@
             <circle cx="16" cy="10" r="5" />
             <path d="M6 28v-3a10 10 0 0 1 20 0v3" />
           </svg>
-          <span class="mode-status"
-            ><span class="mobile-support">甘雨 · </span>已开放</span
-          >
+          <span class="mode-status">
+            <span class="mobile-support">支持甘雨</span>
+            <span class="desktop-availability">已开放</span>
+          </span>
         </div>
         <h3>单人伤害 <span aria-hidden="true">↗</span></h3>
         <p>装备搭配 · 伤害对比</p>
@@ -157,13 +158,13 @@
     flex-direction: column;
     align-items: center;
     padding: 8px 0;
-    min-height: 96px;
+    min-height: 88px;
     border: 0;
     background: transparent;
     text-align: center;
   }
   .mode-single:hover {
-    background: #ffffff66;
+    background: #edf1f8;
   }
   .mode-top {
     display: contents;
@@ -175,16 +176,22 @@
     height: 40px;
     padding: 7px;
     border-radius: 12px;
-    background: #e2e9d8;
-    stroke: #657e54;
+    background: #f0f2f8;
+    stroke: #697790;
+  }
+  .mode-damage svg {
+    background: #eaf2f8;
+    stroke: #53758d;
   }
   .mode-team svg {
-    background: #eae4d8;
-    stroke: #9a8c71;
+    background: #f6f7f8;
+    stroke: #788591;
+    border: 1px dashed #cdd5db;
   }
   .calculator-mode h3 {
     order: 1;
     font-family: inherit;
+    color: #35475d;
     font-size: 12px;
     line-height: 1.5;
     margin: 7px 0 2px;
@@ -194,15 +201,24 @@
     padding: 0;
     border-radius: 0;
     background: transparent;
-    font-size: 9px;
+    color: #536779;
+    font-size: 11px;
     line-height: 1.5;
   }
   .mode-team .mode-status {
     background: transparent;
+    color: #64717c;
+  }
+  .mode-team h3 {
+    color: #5c6b77;
+  }
+  .mode-damage .mode-status {
+    color: #355f7b;
   }
   .mobile-support {
     display: inline;
   }
+  .desktop-availability { display: none; }
   .calculator-mode h3 > span,
   .calculator-mode p,
   .calculator-mode small {

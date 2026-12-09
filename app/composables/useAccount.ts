@@ -59,7 +59,7 @@ export function useAccount() {
       ready.value = true;
       notice.value =
         "displayName" in input
-          ? "注册成功，欢迎来到提瓦特图鉴。"
+          ? "注册成功，欢迎来到月海亭。"
           : "登录成功，欢迎回来。";
       $refreshRequests.markFresh("account");
       broadcast();

@@ -8,7 +8,7 @@ const categories = [
     icon: "M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21v-2a7 7 0 0 1 14 0v2",
     english: "CHARACTERS",
     mark: "♧",
-    text: "结识同行之人，探索元素与天赋。",
+    text: "查阅角色天赋、命之座与突破材料。",
   },
   {
     kind: "weapons",
@@ -17,7 +17,7 @@ const categories = [
     icon: "m14 3 7 0 0 7-9 9-7-7 9-9Zm-7 7 7 7M3 21l6-6M3 17l4 4M11 13l6-6",
     english: "WEAPONS",
     mark: "⚔",
-    text: "每一件兵器，都有自己的故事。",
+    text: "查看武器属性、精炼效果与突破材料。",
   },
   {
     kind: "artifacts",
@@ -26,7 +26,7 @@ const categories = [
     icon: "M12 9C6 1 3 8 9 12c-8 6-1 9 3 3 6 8 9 1 3-3 8-6 1-9-3-3ZM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
     english: "ARTIFACTS",
     mark: "❋",
-    text: "寻觅时光遗物，发现套装的力量。",
+    text: "查阅圣遗物套装效果与获取途径。",
   },
   {
     kind: "materials",
@@ -35,7 +35,7 @@ const categories = [
     icon: "m12 3 9 6-3 11H6L3 9l9-6ZM3 9h18M12 3 8 9l4 11 4-11-4-6",
     english: "MATERIALS",
     mark: "◇",
-    text: "从养成所需，追溯获取来源与分布。",
+    text: "按用途查找养成素材与获取来源。",
   },
   {
     kind: "enemies",
@@ -44,7 +44,7 @@ const categories = [
     icon: "m4 4 4 3h8l4-3-1 12-7 5-7-5L4 4Zm3 7 3 2m7-2-3 2m-4 3h4",
     english: "ENEMIES",
     mark: "♜",
-    text: "了解强敌与掉落，规划下一次讨伐。",
+    text: "查阅敌人资料与掉落素材。",
   },
 ] as const;
 </script>
@@ -52,9 +52,9 @@ const categories = [
   <HomeFeaturePanel
     anchor="archive"
     class="home-archive"
-    title="图鉴"
-    eyebrow="TEYVAT ARCHIVE"
-    description="查资料，找材料，了解提瓦特。"
+    title="亭藏卷宗"
+    eyebrow="YUEHAITING ARCHIVES"
+    description="查阅图鉴与养成资料"
   >
     <section class="category-grid" aria-label="图鉴分类">
       <NuxtLink
@@ -152,14 +152,14 @@ const categories = [
     flex-direction: column;
     align-items: center;
     padding: 8px 0;
-    min-height: 96px;
+    min-height: 88px;
     border: 0;
     background: transparent;
     overflow: visible;
     text-align: center;
   }
   .home-archive .category-card:hover {
-    background: #ffffff66;
+    background: #e9f3f7;
     transform: none;
   }
   .home-archive .category-top,
@@ -175,24 +175,24 @@ const categories = [
     max-width: 100%;
     height: 40px;
     border-radius: 12px;
-    background: #dde8d6;
-    color: #567650;
+    background: #edf4f7;
+    color: #567485;
   }
   .home-archive .category-card:nth-child(2) .category-mobile-icon {
-    background: #eee6d5;
-    color: #927746;
+    background: #f6f3ed;
+    color: #857453;
   }
   .home-archive .category-card:nth-child(3) .category-mobile-icon {
-    background: #e8e1ef;
-    color: #88759d;
+    background: #f3f0f8;
+    color: #81738f;
   }
   .home-archive .category-card:nth-child(4) .category-mobile-icon {
-    background: #e6ead5;
-    color: #7c8751;
+    background: #eff5f2;
+    color: #647d73;
   }
   .home-archive .category-card:nth-child(5) .category-mobile-icon {
-    background: #dce8e4;
-    color: #5c8277;
+    background: #f0f4f6;
+    color: #647b89;
   }
   .category-mobile-icon svg {
     width: 25px;
@@ -205,6 +205,7 @@ const categories = [
   }
   .home-archive .category-card h3 {
     font-family: inherit;
+    color: #2c4856;
     font-size: 12px;
     line-height: 1.5;
     margin: 7px 0 2px;
@@ -215,9 +216,10 @@ const categories = [
   }
   .category-mobile-count {
     display: block;
-    font-size: 9px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
     line-height: 1.5;
-    color: #8a977d;
+    color: #566d7a;
     white-space: nowrap;
   }
 }

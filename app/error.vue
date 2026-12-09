@@ -5,7 +5,7 @@ defineProps<{
 </script>
 <template>
   <main class="error-page">
-    <div class="eyebrow">TEYVAT ARCHIVE</div>
+    <div class="eyebrow">YUEHAITING.WIKI</div>
     <span class="heading-sigil">✧</span>
     <h1>
       {{

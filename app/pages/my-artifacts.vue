@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({title:'我的圣遗物 · 提瓦特图鉴',robots:'noindex, nofollow'});
+useSeoMeta({title:'我的圣遗物 · 月海亭',robots:'noindex, nofollow'});
 </script>
 <template>
   <div class="my-artifacts-page has-quick-nav tool-page">

@@ -77,7 +77,7 @@ export async function createAccountAuth(config: AuthConfig) {
     close = async () => sqlite.close();
   }
   const auth = betterAuth({
-    appName: "提瓦特图鉴",
+    appName: "月海亭",
     database,
     secret: config.secret,
     baseURL: config.baseURL,

@@ -1,19 +1,42 @@
 <script setup lang="ts">
+const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
 useSeoMeta({
-  title: "提瓦特图鉴 · 探索与计算，从这里开始",
-  description: "查阅原神五大图鉴，配置角色装备，计算伤害与对比配装。",
+  title: "月海亭 · 原神图鉴与配装计算",
+  description: "以月海亭秘书甘雨为主题的原神同人资料站。翻阅角色与装备卷宗，查养成材料，比较配装伤害。",
 });
 </script>
 <template>
   <div class="home-landing">
     <section class="landing-hero">
-      <div class="landing-copy">
-        <div class="eyebrow">YOUR JOURNEY IN TEYVAT</div>
-        <h1>关于提瓦特，<br />从这里<span>开始。</span></h1>
-        <p>从一份资料，到一次出手。<br />让探索有迹可循，让配装心中有数。</p>
-        <div class="landing-signature"><span /> 旅行者的随身资料库</div>
+      <div class="home-intro">
+        <img class="namecard-motif" :src="artBase + 'qilin.webp'" alt="" />
+        <div class="intro-title">
+          <h1>月海亭</h1>
+          <span class="moon-seal" aria-hidden="true">循循<br />守月</span>
+        </div>
+        <p>随七星秘书甘雨，翻阅亭中卷宗。</p>
       </div>
-      <HomeCharacterCarousel />
+      <figure class="ganyu-scene">
+        <img
+          class="mountain-backdrop"
+          :src="artBase + 'misty-peaks.webp'"
+          alt=""
+          width="720"
+          height="343"
+        />
+        <img
+          class="ganyu-portrait"
+          :src="artBase + 'ganyu-wish.webp'"
+          alt="甘雨全身祈愿立绘"
+          width="1168"
+          height="968"
+          fetchpriority="high"
+        />
+        <figcaption class="portrait-caption">
+          <span class="portrait-name">甘雨</span>
+          <span class="portrait-subtitle">浮生孰来</span>
+        </figcaption>
+      </figure>
     </section>
     <div class="home-features">
       <HomeArchivePanel />
@@ -31,81 +54,168 @@ useSeoMeta({
   align-items: center;
   gap: 32px;
 }
-.landing-copy {
-  padding: 24px 0;
+.home-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  padding: 26px 20px;
+  border-block: 1px solid #c7d4cc;
+  background: linear-gradient(100deg, #fcfcf8 8%, #f3f8f8 75%, #eef6f8);
 }
-.landing-copy .eyebrow {
-  font-size: 10px;
-  letter-spacing: 2.3px;
+.namecard-motif {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 64%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% 48%;
+  opacity: .285;
+  filter: saturate(.58) brightness(1.08);
+  mask-image: linear-gradient(90deg, transparent, #000 72%);
+  pointer-events: none;
 }
-.landing-copy h1 {
-  font-size: clamp(32px, 4vw, 52px);
-  line-height: 1.55;
-  color: var(--ink);
-  margin: 22px 0;
-  letter-spacing: 2px;
-}
-.landing-copy h1 span {
-  color: #6d8868;
-}
-.landing-copy p {
-  font-size: 13px;
-  line-height: 2;
-  color: #7c8977;
-}
-.landing-signature {
+.intro-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 28px;
-  color: #96a18d;
-  font-size: 10px;
-  letter-spacing: 1px;
 }
-.landing-signature span {
-  width: 22px;
-  height: 1px;
-  background: #becbb2;
+.intro-title h1 {
+  margin: 0;
+  color: #293f3d;
+  font: 600 clamp(31px, 3.65vw, 49px)/1.22 var(--serif);
+  letter-spacing: .095em;
+}
+.moon-seal {
+  flex: none;
+  padding: 2px;
+  border: 1px solid #af7c70;
+  border-radius: 3px 2px 3px 1px;
+  color: #945e53;
+  font: 600 10px/1.02 var(--serif);
+  transform: rotate(-4deg);
+}
+.home-intro p {
+  grid-column: 1;
+  margin: 0;
+  color: #576a64;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ganyu-scene {
+  margin: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #6998bd, #8ab6d2 52%, #7ca3c2);
+  box-shadow: inset 0 0 0 1px #bfcfc9;
+}
+.mountain-backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 67%;
+  opacity: .95;
+  filter: grayscale(1) contrast(1.4);
+  mix-blend-mode: screen;
+}
+.ganyu-scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #bad9e777, transparent 37%),
+    radial-gradient(ellipse at 39% 33%, #effaff44, transparent 59%);
+}
+.ganyu-scene::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #f4faff78;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ganyu-portrait {
+  width: 100%;
+  height: 360px;
+  object-fit: contain;
+  object-position: 22% 50%;
+  filter: drop-shadow(0 3px 4px #38577826);
+}
+.portrait-caption {
+  position: absolute;
+  top: 14%;
+  right: 7%;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 6px;
+  font-family: var(--serif);
+  color: #284c66;
+  text-shadow: 0 1px 3px #f4faff;
+}
+.portrait-caption span {
+  writing-mode: vertical-rl;
+}
+.portrait-name {
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 600;
+  letter-spacing: .15em;
+  line-height: 1.08;
+}
+.portrait-subtitle {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid #68869a;
+  font-size: 12px;
+  color: #425f73;
+  letter-spacing: .17em;
+  line-height: 1.1;
 }
 .home-features {
   display: grid;
   gap: 20px;
   margin-top: 24px;
 }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .intro-title { gap: 6px; }
+}
 @media (max-width: 760px) {
   .home-landing {
-    padding-top: 18px;
+    padding-top: 8px;
   }
   .landing-hero {
     grid-template-columns: 1fr;
-    gap: 4px;
+    row-gap: 4px;
   }
-  .landing-copy {
-    padding: 0;
+  .home-intro,
+  .ganyu-scene {
+    border: 1px solid #c3d4dc;
+    border-radius: 8px;
   }
-  .landing-copy .eyebrow {
-    font-size: 8px;
-    letter-spacing: 1.5px;
+  .home-intro {
+    padding: 13px 12px 14px;
+    gap: 5px;
   }
-  .landing-copy h1 {
-    font-size: 30px;
-    line-height: 1.4;
-    margin: 10px 0;
-    letter-spacing: 1px;
+  .intro-title { gap: 8px; }
+  .intro-title h1 { font-size: 32px; }
+  .moon-seal { font-size: 9px; }
+  .home-intro p { font-size: 13px; }
+  .ganyu-scene {
+    box-shadow: none;
   }
-  .landing-copy h1 br {
-    display: block;
+  .ganyu-scene::after {
+    content: none;
   }
-  .landing-copy p {
-    font-size: 11px;
-    line-height: 1.8;
-  }
-  .landing-copy p br {
-    display: none;
-  }
-  .landing-signature {
-    display: none;
-  }
+  .ganyu-portrait { height: 224px; }
   .home-features {
     gap: 16px;
     margin-top: 18px;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const route = useRoute();
+const isHome = computed(() => route.path === "/");
+const lotusMark = useRuntimeConfig().app.baseURL + "yuehaiting/lotus.webp";
 const archiveNav = [
   { to: "/calculator", name: "伤害计算" },
   { to: "/characters", name: "角色图鉴" },
@@ -19,11 +21,15 @@ const isPortal = computed(
     <NuxtLink class="skip-link" :to="{ query: route.query, hash: '#main-content' }" replace
       >跳到主要内容</NuxtLink
     >
-    <header class="site-header" :class="{ 'portal-header': isPortal }">
-      <NuxtLink to="/" class="brand" aria-label="提瓦特图鉴首页"
-        ><span class="brand-mark">✧</span
-        ><span>提瓦特图鉴<small>TEYVAT ARCHIVE</small></span></NuxtLink
-      >
+    <header class="site-header" :class="{ 'portal-header': isPortal, 'home-masthead': isHome }">
+      <NuxtLink to="/" class="brand" aria-label="月海亭首页">
+        <span v-if="isHome" class="lotus-mark" aria-hidden="true">
+          <img :src="lotusMark" alt="" width="30" height="30" />
+        </span>
+        <span v-else class="brand-mark" aria-hidden="true">✧</span>
+        <span v-if="isHome" class="brand-domain">yuehaiting<span class="domain-suffix">.wiki</span></span>
+        <span v-else class="brand-name">月海亭<small>yuehaiting.wiki</small></span>
+      </NuxtLink>
       <nav v-if="!isPortal" aria-label="主导航">
         <NuxtLink
           v-for="item in archiveNav"
@@ -101,6 +107,102 @@ const isPortal = computed(
   }
   .site-header.portal-header {
     padding: 14px 0;
+  }
+}
+.site-header.home-masthead {
+  height: 84px;
+  border-bottom-color: #d7dfd6;
+}
+.home-masthead .brand { gap: 11px; }
+.home-masthead .brand-domain {
+  font: 400 21px/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: .035em;
+  color: #345653;
+}
+.lotus-mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #5f8386, #345c61 75%);
+}
+.lotus-mark::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #d8cb9b;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+}
+.lotus-mark img { width: 67%; height: 67%; object-fit: contain; }
+@media (max-width: 760px) {
+  .site-header.home-masthead {
+    height: auto;
+    padding: 8px 0 4px;
+    column-gap: 5px;
+    border: 0;
+  }
+  .home-masthead .brand {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .home-masthead .brand-domain {
+    font-size: 20px;
+    letter-spacing: -.025em;
+    color: #294e60;
+    white-space: nowrap;
+  }
+  .home-masthead .domain-suffix {
+    color: #566f7b;
+    font-size: .8em;
+    letter-spacing: 0;
+  }
+  .home-masthead .lotus-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px 10px 10px 4px;
+    background: linear-gradient(145deg, #668ea4, #3f6b80 78%);
+  }
+  .home-masthead .lotus-mark::before {
+    inset: 3px;
+    border: 1px solid #d7eaf196;
+    border-radius: 7px 7px 7px 2px;
+    transform: none;
+  }
+  .home-masthead .lotus-mark img { width: 75%; height: 75%; }
+  .home-masthead .header-account { gap: 3px; }
+  .home-masthead :deep(.account-login),
+  .home-masthead :deep(.account-register) {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: #425e6c;
+    font: 500 13px/1.4 var(--sans, system-ui), sans-serif;
+  }
+  .home-masthead :deep(.account-register) {
+    position: relative;
+    isolation: isolate;
+    min-width: 49px;
+    color: #264c61;
+  }
+  .home-masthead :deep(.account-register)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 6px 0;
+    border: 1px solid #bcd2de;
+    border-radius: 7px;
+    background: #dfecf3;
+  }
+  .home-masthead :deep(.account-register:hover:not(:disabled))::before {
+    background: #d1e3ee;
   }
 }
 </style>

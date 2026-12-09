@@ -144,7 +144,7 @@ function viewSection(section: { category: string; subcategory: string }) {
   });
 }
 useSeoMeta({
-  title: () => `${labels[props.kind]}图鉴 · 提瓦特图鉴`,
+  title: () => `${labels[props.kind]}图鉴 · 月海亭`,
   description: () =>
     props.kind === "materials"
       ? "按用途和素材系列查找；同系列品阶集中展示，查询获取来源与养成用途。"

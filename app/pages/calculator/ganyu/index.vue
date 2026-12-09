@@ -8,7 +8,7 @@ import type { Artifact } from '~/calculator/engine';
 import '~/calculator/ganyu/calculator.css';
 import '~/calculator/ganyu/workspace.css';
 
-useHead({ title: '甘雨 · 单人伤害计算器 · 提瓦特图鉴' });
+useHead({ title: '甘雨 · 单人伤害计算器 · 月海亭' });
 const directory = useArchiveReturn('calculator');
 const imageUrl = usePublicImageUrl();
 const apiUrl = useRuntimeConfig().app.baseURL.replace(/\/$/, '') + '/api/showcase';

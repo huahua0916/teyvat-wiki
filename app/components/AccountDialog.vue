@@ -126,10 +126,10 @@ onBeforeUnmount(() => {
         ×
       </button>
       <span class="account-symbol" aria-hidden="true">✧</span>
-      <div class="account-eyebrow">TRAVELER ACCOUNT</div>
+      <div class="account-eyebrow">YUEHAITING ACCOUNT</div>
       <template v-if="mode === 'profile' && user">
         <h2 id="account-title">你好，{{ user.displayName }}</h2>
-        <p id="account-description">欢迎回到提瓦特。</p>
+        <p id="account-description">欢迎回到月海亭。</p>
         <dl class="account-details">
           <dt>邮箱</dt>
           <dd>{{ user.email }}</dd>
@@ -151,13 +151,13 @@ onBeforeUnmount(() => {
       </template>
       <template v-else>
         <h2 id="account-title">
-          {{ registration ? "注册旅行者账号" : "欢迎回来" }}
+          {{ registration ? "注册月海亭账号" : "登录月海亭" }}
         </h2>
         <p id="account-description">
           {{
             registration
-              ? "创建账号，开启你的提瓦特旅程。"
-              : "使用邮箱和密码登录提瓦特图鉴。"
+              ? "用邮箱注册，保存你的圣遗物收藏。"
+              : "使用邮箱和密码登录月海亭。"
           }}
         </p>
         <form

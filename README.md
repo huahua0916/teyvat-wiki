@@ -1,4 +1,4 @@
-# 提瓦特图鉴
+# 月海亭
 
 《原神》非官方中文资料站。[打开在线图鉴](https://huahua0916.github.io/teyvat-wiki/) · [甘雨伤害计算器](https://huahua0916.github.io/teyvat-wiki/calculator/)
 

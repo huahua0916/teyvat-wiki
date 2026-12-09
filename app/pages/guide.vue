@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { catalogMeta: meta } = useAppConfig();
 useSeoMeta({
-  title: "使用指南与站点说明 · 提瓦特图鉴",
+  title: "使用指南与站点说明 · 月海亭",
   description:
     "了解图鉴查询、养成材料与伤害计算的使用方式，以及本站的数据来源和功能范围。",
 });
@@ -14,14 +14,14 @@ useSeoMeta({
     <article class="guide-document" aria-labelledby="guide-title">
       <h1 id="guide-title">帮助与说明</h1>
       <p class="document-intro">
-        提瓦特图鉴是一份旅行者的随身资料库。在这里查阅角色与装备，规划养成材料，比较不同配装的伤害。
+        月海亭是一座以七星秘书甘雨为主题的原神同人资料站。在这里查阅角色与装备，规划养成材料，比较不同配装的伤害。
       </p>
       <nav class="document-toc" aria-label="说明目录">
         <strong>目录</strong>
         <ul>
           <li><NuxtLink to="/guide#usage" replace>使用指南</NuxtLink></li>
           <li><NuxtLink to="/guide#data" replace>数据说明</NuxtLink></li>
-          <li><NuxtLink to="/guide#about" replace>关于本站</NuxtLink></li>
+          <li><NuxtLink to="/guide#about" replace>关于月海亭</NuxtLink></li>
         </ul>
       </nav>
       <section id="usage">
@@ -100,9 +100,9 @@ useSeoMeta({
         </p>
       </section>
       <section id="about">
-        <h2>关于本站</h2>
+        <h2>关于月海亭</h2>
         <p>
-          提瓦特图鉴将角色与装备资料、养成材料、敌人掉落和伤害计算放在一起，帮助旅行者从查询资料走到配装与养成。
+          月海亭将角色与装备资料、养成材料、敌人掉落和伤害计算放在一起，帮助旅行者从查询资料走到配装与养成。
         </p>
         <p>
           本站为非官方同人资料站，与游戏官方无隶属关系。原神相关名称、图片和游戏内容归各自权利人所有。

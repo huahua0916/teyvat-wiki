@@ -145,7 +145,7 @@ function reset() {
   sort.value = defaultCatalogSort;
 }
 useSeoMeta({
-  title: () => `${title.value} · 提瓦特图鉴`,
+  title: () => `${title.value} · 月海亭`,
   description: () => description.value,
 });
 </script>

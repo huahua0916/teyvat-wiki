@@ -35,13 +35,13 @@ export default defineNuxtConfig({
   css: ["~/assets/main.css", "~/assets/my-characters.css", "~/assets/mobile-density.css", "~/assets/artifact-detail.css"],
   app: {
     head: {
-      title: "提瓦特图鉴 · 原神 Wiki",
+      title: "月海亭 · 原神 Wiki",
       htmlAttrs: { lang: "zh-CN" },
       meta: [
         {
           name: "description",
           content:
-            "探索提瓦特的角色、武器、圣遗物、素材与敌人。简体中文原神资料图鉴。",
+            "在月海亭查阅原神图鉴、规划养成，比较甘雨配装伤害。",
         },
       ],
     },

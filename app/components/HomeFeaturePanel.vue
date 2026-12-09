@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
 withDefaults(
   defineProps<{
     anchor: string;
@@ -19,9 +20,9 @@ withDefaults(
   >
     <header class="feature-heading">
       <div class="feature-title">
-        <span class="feature-symbol" aria-hidden="true">{{
-          tone === "archive" ? "✧" : "↗"
-        }}</span>
+        <span class="feature-symbol" aria-hidden="true">
+          <img :src="artBase + (tone === 'archive' ? 'lotus.webp' : 'frost.webp')" alt="" />
+        </span>
         <div>
           <div class="eyebrow">{{ eyebrow }}</div>
           <h2 :id="`${anchor}-title`">{{ title }}</h2>
@@ -34,17 +35,24 @@ withDefaults(
 </template>
 <style scoped>
 .home-feature-panel {
-  --panel-accent: #436652;
+  --panel-accent: #456271;
+  --panel-line: #dbe5e9;
+  --panel-wash: #f2f7f8;
+  --seal-top: #e8f0f3;
+  --seal-bottom: #d6e4ea;
   padding: 22px;
-  border: 1px solid #d9e2d2;
+  border: 1px solid var(--panel-line);
   border-radius: 14px;
-  background: #eef3e9;
+  background: linear-gradient(150deg, #fdfefe, #f8fafb);
   scroll-margin-top: 20px;
 }
 .panel-calculator {
-  --panel-accent: #806945;
-  background: #f3f0e8;
-  border-color: #e3ddcf;
+  --panel-accent: #58627a;
+  --panel-line: #e1e4ed;
+  --panel-wash: #f5f5fa;
+  --seal-top: #ecedf6;
+  --seal-bottom: #dfe2f0;
+  background: linear-gradient(150deg, #fdfefe, #f9f9fc);
 }
 .feature-heading {
   display: flex;
@@ -65,10 +73,11 @@ withDefaults(
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: #ffffffa8;
+  background: linear-gradient(145deg, var(--seal-top), var(--seal-bottom));
   font-size: 28px;
   color: var(--panel-accent);
 }
+.feature-symbol img { width: 72%; height: 72%; object-fit: contain; filter: brightness(0) saturate(100%) invert(42%) sepia(11%) saturate(795%) hue-rotate(154deg); }
 .feature-heading .eyebrow {
   font-size: 8px;
   letter-spacing: 1.5px;
@@ -78,22 +87,26 @@ withDefaults(
 .feature-heading h2 {
   font-size: 25px;
   line-height: 1.3;
-  color: var(--ink);
+  color: var(--panel-accent);
 }
 .feature-heading p {
-  color: #7e8874;
+  color: #526779;
   font-size: 11px;
   line-height: 1.6;
 }
 @media (max-width: 760px) {
   .home-feature-panel {
-    padding: 14px;
-    border-radius: 12px;
+    padding: 10px;
+    border-radius: 10px;
     scroll-margin-top: 14px;
   }
   .feature-heading {
     gap: 8px;
-    margin-bottom: 12px;
+    margin: -10px -10px 5px;
+    padding: 9px 11px;
+    border-radius: 9px 9px 0 0;
+    border-bottom: 1px solid var(--panel-line);
+    background: linear-gradient(105deg, var(--panel-wash), #fdfefe);
   }
   .feature-title {
     gap: 8px;
@@ -103,6 +116,15 @@ withDefaults(
     height: 30px;
     font-size: 23px;
     border-radius: 8px;
+    position: relative;
+  }
+  .feature-symbol::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1px solid #ffffff88;
+    border-radius: 6px;
+    pointer-events: none;
   }
   .feature-heading h2 {
     font-size: 22px;
@@ -112,7 +134,7 @@ withDefaults(
     letter-spacing: 1px;
   }
   .feature-heading p {
-    font-size: 10px;
+    font-size: 11px;
     text-align: right;
     max-width: 120px;
   }
