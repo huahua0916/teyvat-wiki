@@ -16,10 +16,14 @@ if (!entry)
   throw createError({ statusCode: 404, message: "没有找到这条资料" });
 const specialGrowth = props.kind === "materials" && entry.subcategory === "特殊养成" ? specialGrowthMaterials[id] : undefined;
 const weeklyBossId = materialFamily.value?.weeklyBoss?.id;
-const { data: archiveData, status, refresh } = await useArchiveData<ResourceDetail | WeeklyBossDetail>(
+const request = useArchiveData<ResourceDetail | WeeklyBossDetail>(
   weeklyBossId ? "weekly-bosses" : props.kind,
   weeklyBossId || id,
 );
+if (import.meta.server) await request;
+const { data: archiveData, status, refresh } = request;
+const previewName = materialFamily.value?.weeklyBoss ? materialFamily.value.name : entry.name;
+const previewImage = materialFamily.value?.weeklyBoss?.image || entry.image;
 const weeklyData = computed(() => weeklyBossId ? archiveData.value as WeeklyBossDetail | undefined : undefined);
 const detail = computed(() => weeklyData.value
   ? weeklyData.value.materials.find(item => item.id === id)
@@ -80,7 +84,8 @@ useSeoMeta({
 });
 </script>
 <template>
-  <ArchiveLoadError v-if="!detail" :kind="kind" :name="entry.name" :pending="status === 'pending'" @retry="refresh()" />
+  <Suspense :timeout="0">
+  <ArchiveEntryState v-if="!detail" :kind="kind" :name="previewName" :image="previewImage" :pending="status === 'pending'" @retry="refresh()" />
   <LazyEnemyArchiveDetail v-else-if="kind === 'enemies'" :enemy="detail" :source-plan="sourcePlan" :needed="needed" />
   <GrowthMaterialLayout
     v-else-if="kind === 'materials' && detail.category === '区域特产'"
@@ -355,4 +360,6 @@ useSeoMeta({
       </div>
     </div>
   </article>
+  <template #fallback><ArchiveEntryState :kind="kind" :name="previewName" :image="previewImage" pending /></template>
+  </Suspense>
 </template>

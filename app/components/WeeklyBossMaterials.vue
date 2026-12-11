@@ -64,7 +64,7 @@ function onPickerKey(event: KeyboardEvent, index: number) {
         <button v-for="(material, index) in data.materials" :key="material.id" type="button"
           :aria-pressed="material.id === activeMaterial.id" @click="selectMaterial(material.id)"
           @keydown="onPickerKey($event, index)">
-          <ArchiveImage :src="material.image" alt="" eager />
+          <MaterialSpriteImage :src="material.image" alt="" eager />
           <span>{{ material.name }}</span>
         </button>
       </div>
@@ -100,5 +100,5 @@ function onPickerKey(event: KeyboardEvent, index: number) {
   color: var(--green);
   font-weight: 600;
 }
-.weekly-rewards img { width: 36px; height: 36px; object-fit: contain; }
+.weekly-rewards button > :is(img, .material-sprite) { width: 36px; height: 36px; object-fit: contain; }
 </style>

@@ -81,6 +81,7 @@ function scrollToTop() {
       v-for="(label, key) in labels"
       :key="key"
       :to="catalogTarget(key)"
+      :prefetch-on="{ visibility: key === 'characters' && !route.path.startsWith('/characters'), interaction: true }"
       :aria-label="`${label}图鉴`"
       :title="`${label}图鉴`"
       :aria-current="route.path.startsWith(`/${key}`) ? 'page' : undefined"

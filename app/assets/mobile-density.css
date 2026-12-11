@@ -166,8 +166,8 @@
   .site-shell .detail-page .detail-block { padding: 10px; }
   .site-shell .detail-page .block-heading { gap: 6px; margin-bottom: 6px; }
   .site-shell .detail-page .block-heading h3 { font-size: 14px; }
-  .site-shell .detail-page .block-heading > img { width: 30px; height: 30px; min-width: 30px; }
-  .site-shell .detail-page .block-heading > img.talent-icon { padding: 4px; border-radius: 6px; }
+  .site-shell .detail-page .block-heading > :is(img, .talent-icon) { width: 30px; height: 30px; min-width: 30px; }
+  .site-shell .detail-page .block-heading > .talent-icon { padding: 4px; border-radius: 6px; }
   .site-shell .detail-page .block-number { font-size: 15px; }
   .site-shell .detail-page .detail-block > p { font-size: 12px; line-height: 1.7; margin: 6px 0 0; }
   .talent-block > .block-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }

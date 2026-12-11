@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ResourceEntry } from "~/types";
 import { resourceCardSummary } from "~/utils/resource-summary";
-const props = defineProps<{ entry: ResourceEntry }>();
+const props = defineProps<{ entry: ResourceEntry; first?: boolean }>();
 const name = computed(() => props.entry.familyName || props.entry.name);
 const image = computed(() => props.entry.weeklyBoss?.image || props.entry.referenceImage?.src || props.entry.image);
 const summary = computed(() => resourceCardSummary(props.entry));
@@ -15,6 +15,7 @@ function warmDetail(event: MouseEvent) {
 <template>
   <NuxtLink
     :to="`/${entry.kind}/${entry.id}`"
+    :prefetch-on="{ visibility: !!first, interaction: true }"
     @click.capture="warmDetail"
     class="entry-card resource-entry-card"
     :class="[entry.kind, `rarity-${entry.rarity}`]"

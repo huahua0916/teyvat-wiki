@@ -36,7 +36,7 @@ const isPortal = computed(
           :key="item.to"
           :to="item.to"
           prefetch
-          prefetch-on="interaction"
+          :prefetch-on="item.to === '/characters' ? { visibility: true, interaction: true } : 'interaction'"
           :class="{ active: route.path.startsWith(item.to) }"
           >{{ item.name }}</NuxtLink
         >

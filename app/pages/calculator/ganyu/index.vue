@@ -3,7 +3,7 @@ import { characterShowcases } from '~/domain/my-characters';
 import type { LocationQuery } from 'vue-router';
 import { loadoutLibrary } from '~/calculator/ganyu/loadout-store.js';
 import { showcaseLoadout, showcaseSetId } from '~/calculator/ganyu/showcase-build.js';
-import { mountLoadoutWorkspace } from '~/calculator/ganyu/workspace.js';
+import type { mountLoadoutWorkspace } from '~/calculator/ganyu/workspace.js';
 import type { Artifact } from '~/calculator/engine';
 import '~/calculator/ganyu/calculator.css';
 import '~/calculator/ganyu/workspace.css';
@@ -87,7 +87,8 @@ async function initialize() {
     const {page, id} = destination(route.query);
     // Resolve the imported base before restoring a comparison or ranking after refresh.
     const needsShowcase = id === showcaseSetId || ['compare','rank','rank-result'].includes(page);
-    const [records] = await Promise.all([
+    const [{ mountLoadoutWorkspace }, records] = await Promise.all([
+      import('~/calculator/ganyu/workspace.js'),
       loadoutLibrary(scope),
       needsShowcase && !characters.ready.value ? characters.load() : undefined,
     ]);
@@ -124,7 +125,7 @@ onBeforeUnmount(() => { generation++; workspace?.destroy(); });
     <CalculatorModeNav v-if="screen === 'compare' || screen === 'rank'" :active="screen" />
     <div id="ganyu-set-library" ref="root">
       <p v-if="loadError" role="alert">{{ loadError }} <button type="button" @click="initialize">重试</button></p>
-      <p v-else-if="!screen" role="status">正在读取套装…</p>
+      <p v-else-if="!screen" data-page-pending role="status">正在读取套装…</p>
       <article v-show="screen" class="s-phone" aria-label="甘雨的套装与伤害计算">
         <p class="s-error" data-save-error role="alert" hidden></p>
         <div data-view></div>
@@ -167,7 +168,7 @@ onBeforeUnmount(() => { generation++; workspace?.destroy(); });
       <NuxtLink v-if="screen === 'home' && ganyu" class="collection-button" to="/my-characters?character=10000037">甘雨的圣遗物方案</NuxtLink>
       <details v-if="editing" class="collection-plans" :open="showPlans">
         <summary>我的角色 · 五件圣遗物方案</summary>
-        <CharacterPlanBridge preserve-grade :artifacts="artifacts" :ready="editing" @apply="loadArtifacts" />
+        <LazyCharacterPlanBridge preserve-grade :artifacts="artifacts" :ready="editing" @apply="loadArtifacts" />
       </details>
     </div>
   </div>

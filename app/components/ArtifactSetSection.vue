@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { Detail } from "~/types";
-const props = defineProps<{ section: Detail["sections"][number] }>();
+import type { ArchiveSprite, Detail } from "~/types";
+const props = defineProps<{ section: Detail["sections"][number]; sprite?: ArchiveSprite & { url: string } }>();
 const pieces = computed(() => props.section.blocks.map((block) => {
   const [slot, ...name] = block.title.split(" · ");
   return { ...block, slot: name.length ? slot : "", name: name.join(" · ") || slot };
@@ -24,7 +24,7 @@ const pieces = computed(() => props.section.blocks.map((block) => {
     <ul class="artifact-piece-list">
       <li v-for="piece in pieces" :key="piece.title">
         <figure class="artifact-piece-art">
-          <ArchiveImage :src="piece.image || ''" alt="" />
+          <DetailSpriteImage :sprite="sprite" :src="piece.image || ''" alt="" />
           <figcaption v-if="piece.slot" class="artifact-piece-slot">{{ piece.slot }}</figcaption>
         </figure>
         <div>

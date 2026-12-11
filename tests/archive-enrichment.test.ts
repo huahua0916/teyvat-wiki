@@ -3,10 +3,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import db from "../scripts/lib/source-db.mjs";
 import { domainDay } from "../app/utils/domain-day.ts";
+import { assembleCharacter, characterCore, characterGrowth } from "../app/utils/character-archive.ts";
 import { weaponWishAcquisition } from "../scripts/lib/weapon-wishes.mjs";
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const catalog = json("app/data/catalog.json").entries;
 const resources = json("app/data/resource-catalog.json").entries;
+test("character core and deferred growth reconstruct every detail, including traveler variants", () => {
+  for (const entry of catalog.filter(e => e.kind === "characters")) {
+    const detail = json(`app/data/details/characters/${entry.id}.json`);
+    const core = characterCore(detail);
+    for (const version of [core, ...(core.variants ?? [])]) {
+      assert.ok(!("materials" in version) && !("growthTalents" in version));
+      assert.ok(version.sections.every(s => ["天赋与技能", "命之座"].includes(s.title)));
+    }
+    const restored = assembleCharacter(entry, core, characterGrowth(detail));
+    assert.deepEqual(JSON.parse(JSON.stringify(restored)), { ...entry, ...detail }, entry.name);
+  }
+});
 test("wish history matches each published weapon page and keeps pools separate", () => {
   const history = json("scripts/data/weapon-wish-history.json");
   const weapons = catalog.filter(e => e.kind === "weapons");

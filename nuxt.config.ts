@@ -19,6 +19,9 @@ export default defineNuxtConfig({
   compatibilityDate: "2026-10-12",
   devtools: { enabled: false },
   appConfig: { archiveCounts, catalogMeta: catalog.meta },
+  runtimeConfig: {
+    public: { siteUrl: "https://huahua0916.github.io/teyvat-wiki/" },
+  },
   hooks: {
     async "nitro:build:public-assets"(nitro) {
       const { optimizeImages } = await import("./scripts/optimize-images");
@@ -29,8 +32,8 @@ export default defineNuxtConfig({
   experimental: {
     // Initial data stays in HTML; client navigation uses named archive APIs.
     payloadExtraction: false,
-    // Catalogs contain many links: fetch route data on navigation, not visibility.
-    defaults: { nuxtLink: { prefetch: false } },
+    // Warm route code on intent. Only representative links opt into visibility.
+    defaults: { nuxtLink: { prefetch: true, prefetchOn: { visibility: false, interaction: true } } },
   },
   css: ["~/assets/main.css", "~/assets/my-characters.css", "~/assets/mobile-density.css", "~/assets/artifact-detail.css"],
   app: {

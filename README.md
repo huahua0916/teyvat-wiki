@@ -22,6 +22,8 @@ npm run dev
 
 启动后访问 [本地图鉴](http://127.0.0.1:3100)。
 
+首页展示全站累计浏览量。本地开发和正式站共用 `NUXT_PUBLIC_SITE_URL` 指定的计数地址，默认是本项目的 GitHub Pages 地址。打开页面、刷新或切换到另一个页面均计一次。
+
 ## 构建与发布
 
 运行 `npm run generate` 生成静态站，输出目录为 `.output/public`。推送到 `main` 后，GitHub Actions 会自动发布到 GitHub Pages。[部署工作流](.github/workflows/pages.yml)

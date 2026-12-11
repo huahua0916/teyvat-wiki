@@ -29,7 +29,7 @@ function dropLink(drop: (typeof props.drops)[number]) {
     <li v-for="drop in items" :key="drop.id + '/' + drop.kind">
       <component :is="drop.kind ? NuxtLink : 'div'" :to="dropLink(drop)" :title="drop.name"
         class="enemy-drop-item" :class="'rarity-' + drop.rarity">
-        <ArchiveImage :src="drop.image || ''" alt="" />
+        <MaterialSpriteImage :src="drop.image || ''" alt="" />
         <span class="enemy-drop-name">{{ drop.name }}</span>
       </component>
     </li>

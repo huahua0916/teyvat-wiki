@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
+const siteViews = useSiteViews();
 useSeoMeta({
   title: "月海亭 · 原神图鉴与配装计算",
   description: "以月海亭秘书甘雨为主题的原神同人资料站。翻阅角色与装备卷宗，查养成材料，比较配装伤害。",
@@ -15,6 +16,17 @@ useSeoMeta({
           <span class="moon-seal" aria-hidden="true">循循<br />守月</span>
         </div>
         <p>随七星秘书甘雨，翻阅亭中卷宗。</p>
+        <div class="site-views" role="status">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>全站累计浏览</span>
+          <template v-if="typeof siteViews === 'number'">
+            <strong>{{ siteViews.toLocaleString("zh-CN") }}</strong><span>次</span>
+          </template>
+          <span v-else>{{ siteViews === "unavailable" ? "暂不可用" : "加载中…" }}</span>
+        </div>
       </div>
       <figure class="ganyu-scene">
         <img
@@ -104,6 +116,19 @@ useSeoMeta({
   font-size: 15px;
   line-height: 1.65;
 }
+.site-views {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: -5px;
+  color: #5b706b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.site-views svg { margin-inline-end: 2px; }
+.site-views strong { color: #506560; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ganyu-scene {
   margin: 0;
   position: relative;
@@ -209,6 +234,7 @@ useSeoMeta({
   .intro-title h1 { font-size: 32px; }
   .moon-seal { font-size: 9px; }
   .home-intro p { font-size: 13px; }
+  .site-views { margin-top: 2px; }
   .ganyu-scene {
     box-shadow: none;
   }

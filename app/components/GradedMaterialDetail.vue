@@ -14,6 +14,7 @@ const requestedId = computed(() => members.find(m => m.id === route.query.materi
 const hydrated = ref(!useNuxtApp().isHydrating);
 const initialId = useState(`material-initial-grade:${entryId}`, () => requestedId.value);
 const selectedId = computed(() => hydrated.value ? requestedId.value : initialId.value);
+const selectedMember = computed(() => members.find(m => m.id === selectedId.value));
 
 function selectGrade(id: string) {
   const target = materialDetailRoute(id);
@@ -29,13 +30,16 @@ function selectGrade(id: string) {
 }
 onMounted(() => {
   hydrated.value = true;
-  if (route.path !== familyPath || (!route.query.material && requestedId.value !== props.family.id)) {
+  if (entryId !== props.family.id || (!route.query.material && requestedId.value !== props.family.id)) {
     selectGrade(requestedId.value);
   }
 });
 
-const { data: material, status, refresh } = await useArchiveData<ResourceDetail>("materials", selectedId);
-const { sourcePlan, needed } = useResourcePlanContext(() => material.value?.id ?? selectedId.value);
+const request = useArchiveData<ResourceDetail>("materials", selectedId);
+if (import.meta.server) await request;
+const { data, status, refresh } = request;
+const material = computed(() => data.value?.id === selectedId.value ? data.value : undefined);
+const { sourcePlan, needed } = useResourcePlanContext(selectedId);
 if (import.meta.server && !material.value) setResponseStatus(503);
 useHead({ link: [{ rel: "canonical", href: router.resolve(familyPath).href }] });
 useSeoMeta({
@@ -57,8 +61,8 @@ function moveGrade(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-  <ArchiveLoadError v-if="!material" kind="materials" :name="family.name" :pending="status === 'pending'" @retry="refresh()" />
-  <GrowthMaterialLayout v-else class="graded-material-detail" :class="picker.pageClass" :aria-busy="status === 'pending'"
+  <GrowthMaterialLayout class="graded-material-detail" :class="picker.pageClass" :aria-busy="status === 'pending'"
+    :data-page-pending="!material && status !== 'error' ? '' : undefined"
     :material="material" :title="family.familyName || family.name" :picker="picker"
     :usage-kind="family.subcategory === '武器突破' ? 'weapons' : 'characters'"
     :usage-label="picker.usage" :source-plan="sourcePlan" :needed="needed">
@@ -68,15 +72,25 @@ function moveGrade(event: KeyboardEvent, index: number) {
         <button v-for="(grade, index) in members" :key="grade.id" type="button"
           :aria-pressed="grade.id === selectedId" :aria-label="grade.name"
           @click="selectGrade(grade.id)" @keydown="moveGrade($event, index)">
-          <ArchiveImage :src="grade.image" alt="" eager />
+          <MaterialSpriteImage :src="grade.image" alt="" eager />
           <span>{{ gradeLabels[index] }}</span>
         </button>
       </div>
     </template>
-    <template #sources>
+    <template #status>
+      <div class="series-box">
+        <h1>{{ selectedMember?.name || family.name }}</h1>
+        <p role="status">{{ status === 'error' ? '资料暂时无法读取。' : '正在加载这个品阶的资料…' }}</p>
+        <button v-if="status === 'error'" class="secondary-button" @click="refresh()">重新加载</button>
+      </div>
+    </template>
+    <template v-if="material" #sources>
       <ExperienceMaterialSources v-if="family.subcategory === '经验与强化'" :material="material" />
       <MaterialDomainSources v-else-if="picker.domain" :material="material" :label="picker.domain" />
-      <LazyAscensionGemSources v-else :family="family" :material="material" />
+      <Suspense v-else>
+        <LazyAscensionGemSources :family="family" :material="material" />
+        <template #fallback><p class="data-hint" data-page-pending role="status">正在加载获取途径…</p></template>
+      </Suspense>
     </template>
   </GrowthMaterialLayout>
 </template>
@@ -97,5 +111,5 @@ function moveGrade(event: KeyboardEvent, index: number) {
   cursor: pointer;
 }
 .material-grades button[aria-pressed="true"] { border-color: var(--green); background: var(--drop-soft); color: var(--green); font-weight: 600; }
-.material-grades img { width: 36px; height: 36px; object-fit: contain; }
+.material-grades button > :is(img, .material-sprite) { width: 36px; height: 36px; object-fit: contain; }
 </style>

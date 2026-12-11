@@ -10,6 +10,7 @@
   --muted: #879087;
   --gold: #b2935e;
   --line: #e3e6db;
+  --detail-card-bg: #fdfdf8;
   --green: #3e6553;
   --action-soft: #edf2e8;
   --action-soft-hover: #e2ebdc;
@@ -1015,7 +1016,7 @@ select {
   gap: 16px;
 }
 .stats-grid > div {
-  background: #fcfdf6;
+  background: var(--detail-card-bg);
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 23px;
@@ -1046,14 +1047,14 @@ select {
 .detail-block {
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: #fdfdf8;
+  background: var(--detail-card-bg);
   padding: 24px 27px;
 }
 .detail-page .character-stats-grid {
   gap: 0;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: #fdfdf8;
+  background: var(--detail-card-bg);
 }
 .detail-page .character-stats-grid > div {
   background: transparent;
@@ -1091,7 +1092,7 @@ select {
   height: 70px;
   object-fit: contain;
 }
-.block-heading img.talent-icon {
+.block-heading .talent-icon {
   width: 46px;
   height: 46px;
   flex-shrink: 0;

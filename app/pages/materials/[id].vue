@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { isEnemyDropFamily } from "~/utils/enemy-drop-family";
 
-definePageMeta({ key: route => route.path });
+definePageMeta({ key: route => String(route.params.id) });
 const route = useRoute();
 const familyByMaterialId = materialFamilyIndex();
 const family = familyByMaterialId.get(String(route.params.id));
+const sheet = useMaterialSprite(family?.members?.[0]?.image);
+if (sheet.value) useSpritePreload(sheet.value.url);
 </script>
 <template>
   <EnemyDropSeriesPage v-if="family && isEnemyDropFamily(family)" :family="family" />

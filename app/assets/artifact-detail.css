@@ -17,7 +17,7 @@
   background: #eeeade;
   border-radius: 12px;
 }
-.site-shell .artifact-detail .detail-art > img { width: 76px; height: 76px; }
+.site-shell .artifact-detail .detail-art > :is(img, .detail-sprite-image) { width: 76px; height: 76px; }
 .artifact-detail .detail-ring,
 .artifact-detail .detail-stars,
 .artifact-detail .detail-intro .eyebrow { display: none; }
@@ -37,7 +37,7 @@
 .site-shell .artifact-detail .detail-section { margin: 22px 0; }
 .site-shell .artifact-detail .section-heading { margin-bottom: 12px; }
 .site-shell .artifact-detail .section-heading h2 { font-size: 20px; }
-.artifact-effect-list { padding: 4px 22px; border: 1px solid #dce4d4; border-radius: 10px; background: #f1f5ec; }
+.artifact-effect-list { padding: 4px 22px; border: 1px solid #dce4d4; border-radius: 10px; background: var(--detail-card-bg); }
 .artifact-effect-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 20px 0; }
 .artifact-effect-row + .artifact-effect-row { border-top: 1px solid #dce4d4; }
 .artifact-effect-row h3 { font-size: 14px; font-weight: 600; color: #41644f; }
@@ -62,7 +62,7 @@
   padding: 8px var(--piece-inset);
 }
 .artifact-piece-art { display: grid; justify-items: center; gap: 2px; margin: 0; text-align: center; }
-.artifact-piece-art img, .artifact-piece-art .image-placeholder {
+.artifact-piece-art :is(img, .detail-sprite-image, .image-placeholder) {
   width: var(--piece-art);
   height: var(--piece-art);
   object-fit: contain;
@@ -80,7 +80,7 @@
 @media (max-width: 760px) {
   .site-shell .artifact-detail .detail-content .detail-hero { display: flex; gap: 12px; padding: 2px 0 12px; }
   .site-shell .artifact-detail .detail-art { flex-basis: 60px; width: 60px; height: 60px; border-radius: 8px; }
-  .site-shell .artifact-detail .detail-art > img { width: 54px; height: 54px; }
+  .site-shell .artifact-detail .detail-art > :is(img, .detail-sprite-image) { width: 54px; height: 54px; }
   .site-shell .artifact-detail .detail-intro h1 { font-size: 23px; }
   .site-shell .artifact-detail .info-grid { gap: 2px 10px; margin-top: 4px; }
   .site-shell .artifact-detail .info-grid dt,

@@ -84,7 +84,15 @@ export interface EnemyCombat {
   sources?: string[];
   sourceNote: string;
 }
+export interface ArchiveSprite {
+  file: string;
+  width: number;
+  height: number;
+  views: Record<string, string>;
+}
 export interface Detail extends Entry {
+  talentSprite?: ArchiveSprite;
+  artifactSprite?: ArchiveSprite;
   growthFamilies?: GrowthFamily[];
   weaponProgression?: "temporary" | "resonance";
   refinementMaterial?: Pick<Material, "id" | "name">;

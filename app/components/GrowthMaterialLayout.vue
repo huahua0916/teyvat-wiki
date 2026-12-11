@@ -5,7 +5,7 @@ import { materialExperience } from "~/utils/graded-materials";
 import { variantElement } from "~/utils/traveler-variants";
 
 const props = defineProps<{
-  material: ResourceDetail;
+  material: ResourceDetail | undefined;
   title: string;
   overviewTitle?: string;
   typeLabel?: string;
@@ -20,18 +20,20 @@ const props = defineProps<{
   sourcePlan?: { name: string; to: RouteLocationRaw };
   needed: number;
 }>();
-const experience = computed(() => materialExperience(props.material));
+const experience = computed(() => props.material && materialExperience(props.material));
 const overviewHeading = computed(() => props.overviewTitle || "素材简介");
 const usageHeading = computed(() => props.usageTitle || (props.usageLabel ? "养成用途" : ""));
 const anchors = computed(() => [
   ...(props.picker ? [props.picker] : []),
-  { id: "resource-overview", label: overviewHeading.value },
-  { id: "sources", label: "获取途径" },
-  ...(usageHeading.value ? [{ id: "uses", label: usageHeading.value }] : []),
+  ...(props.material ? [
+    { id: "resource-overview", label: overviewHeading.value },
+    { id: "sources", label: "获取途径" },
+    ...(usageHeading.value ? [{ id: "uses", label: usageHeading.value }] : []),
+  ] : []),
 ]);
 const { entries, defaultCatalogPositions } = useCatalog();
 const travelers = new Set(entries.filter(e => e.variantElements?.length).map(e => e.id));
-const usageEntries = computed(() => (props.material.usedBy || []).filter(entry => entry.kind === (props.usageKind || "characters")));
+const usageEntries = computed(() => (props.material?.usedBy || []).filter(entry => entry.kind === (props.usageKind || "characters")));
 const portraits = computed(() => usageEntries.value
   .flatMap(entry => {
     const elements = Array.isArray(entry.travelerElements) ? entry.travelerElements
@@ -67,10 +69,11 @@ const portraits = computed(() => usageEntries.value
           <h2>{{ picker.label }}</h2>
           <slot name="picker" />
         </section>
-        <section id="resource-overview">
+        <slot v-if="!material" name="status" />
+        <section v-else id="resource-overview">
           <h2>{{ overviewHeading }}</h2>
           <div :id="picker ? `material-${material.id}` : undefined" class="series-box series-intro">
-            <ArchiveImage :src="material.referenceImage?.src || material.image" alt="" eager />
+            <MaterialSpriteImage :src="material.referenceImage?.src || material.image" alt="" eager />
             <div class="boss-identity">
               <h1 :aria-live="picker ? 'polite' : undefined">{{ material.name }}</h1>
               <div class="boss-meta">
@@ -87,11 +90,11 @@ const portraits = computed(() => usageEntries.value
             </dl>
           </div>
         </section>
-        <section id="sources">
+        <section v-if="material" id="sources">
           <h2>获取途径</h2>
           <div id="drops-from" class="series-box"><slot name="sources" /></div>
         </section>
-        <section v-if="usageHeading" id="uses">
+        <section v-if="material && usageHeading" id="uses">
           <h2 :class="{ 'growth-heading-count': usageCount }">{{ usageHeading }}<small v-if="usageCount">{{ usageCount }}</small></h2>
           <slot name="usage" :portraits="portraits">
             <div class="series-box">

@@ -7,15 +7,34 @@ import {
 import type { DamageElement } from "~/utils/damage-elements";
 import type { Kind, Detail, Block } from "~/types";
 import { travelerReleaseVersion, variantElement } from "~/utils/traveler-variants";
-const props = defineProps<{ kind: Kind }>();
+import { assembleCharacter, type CharacterCore, type CharacterGrowth } from "~/utils/character-archive";
+const props = defineProps<{ kind: Kind; spriteSource?: { file: string; url: string } }>();
 const route = useRoute();
 const { entries, meta } = useCatalog();
 const id = String(route.params.id);
 const entry = entries.find((e) => e.kind === props.kind && e.id === id);
 if (!entry)
   throw createError({ statusCode: 404, message: "没有找到这条资料" });
-const { data: detail, status, refresh } = await useArchiveData<Detail>(props.kind, id);
-if (import.meta.server && !detail.value) setResponseStatus(503);
+const isCharacter = props.kind === "characters";
+const core = isCharacter ? useArchiveData<CharacterCore>("character-core", id, "high") : undefined;
+const growth = isCharacter ? useArchiveData<CharacterGrowth>("character-growth", id) : undefined;
+const full = isCharacter ? undefined : useArchiveData<Detail>(props.kind, id);
+// Other consumers (such as character showcases) still use the complete record.
+if (import.meta.server && isCharacter) prerenderRoutes(`/api/archive/characters/${id}`);
+if (import.meta.server) await Promise.all([core, growth, full]);
+const { status, refresh } = (core ?? full)!;
+const detail = computed(() => {
+  if (!core) return full?.data.value;
+  const record = core.data.value ?? cachedCharacterCore(id);
+  return record ? assembleCharacter(entry, record, growth?.data.value) : undefined;
+});
+const awaitingGrowth = computed(() => !!growth && !growth.data.value);
+const overview = computed(() => detail.value ?? entry);
+const sprite = computed(() => {
+  const sheet = props.kind === "artifacts" ? detail.value?.artifactSprite : detail.value?.talentSprite;
+  if (sheet && props.spriteSource?.file === sheet.file) return { ...sheet, url: props.spriteSource.url };
+});
+if (import.meta.server && (!detail.value || awaitingGrowth.value)) setResponseStatus(503);
 // Keep the traveler's element when returning from a linked material page.
 const selectedVariant = useState(`archive-variant:${id}`, () => 0);
 watch(
@@ -28,12 +47,15 @@ watch(
   },
   { immediate: true, flush: "sync" },
 );
-const currentElement = computed(() =>
-  variantElement(detail.value?.variants?.[selectedVariant.value]?.name || "") || detail.value?.element || "",
-);
-const displayName = computed(() => detail.value?.variants?.length
-  ? `${detail.value.name}（${currentElement.value}）`
-  : detail.value?.name || entry.name);
+const currentElement = computed(() => {
+  if (detail.value) return variantElement(detail.value.variants?.[selectedVariant.value]?.name || "") || detail.value.element;
+  const element = route.query.element;
+  if (typeof element === "string" && entry.variantElements?.includes(element)) return element;
+  return entry.variantElements?.[selectedVariant.value] || entry.element;
+});
+const displayName = computed(() => (detail.value?.variants?.length ?? entry.variantElements?.length)
+  ? `${overview.value.name}（${currentElement.value}）`
+  : overview.value.name);
 const sections = computed(
   () =>
     detail.value?.variants?.[selectedVariant.value]?.sections ||
@@ -191,9 +213,10 @@ useSeoMeta({
 </script>
 <template>
   <article
-    v-if="detail"
+    v-if="detail || status !== 'error'"
     class="detail-page has-quick-nav"
     :data-archive-kind="kind"
+    :data-page-pending="!detail || (awaitingGrowth && growth?.status.value !== 'error') ? '' : undefined"
     :class="{ 'artifact-detail': kind === 'artifacts' }"
     :style="{ '--element': elementColors[currentElement] || '#c9a56c' }"
   >
@@ -201,32 +224,32 @@ useSeoMeta({
     <div class="detail-layout">
       <DetailAnchorNav :items="anchorItems" />
       <div class="detail-content">
-        <section id="detail-overview" class="detail-hero" :class="{ 'overview-with-stats': detail.stats.length && kind !== 'artifacts' }" tabindex="-1">
+        <section id="detail-overview" class="detail-hero" :class="{ 'overview-with-stats': kind !== 'artifacts' && (detail?.stats.length ?? true) }" tabindex="-1">
           <div class="detail-art" :class="kind">
             <div class="detail-ring" />
-            <ArchiveImage :src="detail.image" :alt="detail.name" eager /><span
+            <DetailSpriteImage v-if="kind !== 'artifacts' || detail || !spriteSource" :sprite="sprite" :src="overview.image" :alt="overview.name" eager /><span
               class="detail-stars"
-              >{{ "✦".repeat(detail.rarity) }}</span
+              >{{ "✦".repeat(overview.rarity) }}</span
             >
           </div>
           <div class="detail-intro">
-            <div v-if="detail.subtitle" class="eyebrow">{{ detail.subtitle }}</div>
+            <div v-if="detail?.subtitle" class="eyebrow">{{ detail.subtitle }}</div>
             <h1>{{ displayName }}</h1>
-            <p v-if="detail.status" class="entry-status detail-status">
-              {{ detail.status }}
+            <p v-if="overview.status" class="entry-status detail-status">
+              {{ overview.status }}
             </p>
             <div v-if="kind !== 'artifacts'" class="detail-tags">
               <span v-if="currentElement">{{ currentElement }}元素</span
-              ><span v-if="detail.weaponType">{{ detail.weaponType }}</span
-              ><span>{{ detail.rarity }} 星</span>
+              ><span v-if="overview.weaponType">{{ overview.weaponType }}</span
+              ><span>{{ overview.rarity }} 星</span>
             </div>
             <p
-              v-if="kind !== 'artifacts' && detail.description"
+              v-if="kind !== 'artifacts' && overview.description"
               class="description"
             >
-              {{ detail.description }}
+              {{ overview.description }}
             </p>
-            <dl v-if="kind !== 'weapons'" class="info-grid">
+            <dl v-if="detail && kind !== 'weapons'" class="info-grid">
               <div v-for="item in visibleInfo" :key="item.label">
                 <dt>{{ item.label }}</dt>
                 <dd>{{ item.value }}</dd>
@@ -234,6 +257,8 @@ useSeoMeta({
             </dl>
           </div>
         </section>
+        <p v-if="!detail" class="data-hint" role="status">{{ kind === 'characters' ? '正在加载角色属性与技能…' : kind === 'weapons' ? '正在加载武器属性与效果…' : '正在加载套装效果与部件…' }}</p>
+        <template v-else>
         <section
           v-if="detail.stats.length"
           id="stats"
@@ -271,7 +296,7 @@ useSeoMeta({
           class="detail-section"
           tabindex="-1"
         >
-          <ArtifactSetSection v-if="kind === 'artifacts' && section.anchor !== 'acquisition'" :section="section" />
+          <ArtifactSetSection v-if="kind === 'artifacts' && section.anchor !== 'acquisition'" :section="section" :sprite="sprite" />
           <div v-else-if="kind !== 'artifacts'" class="section-heading" :class="{ 'character-talent-heading': kind === 'characters' && section.title === '天赋与技能' }">
             <h2>{{ section.title }}</h2>
             <ScalingLegend
@@ -347,8 +372,9 @@ useSeoMeta({
                   ),
                 }"
               >
-                <ArchiveImage
+                <DetailSpriteImage
                   v-if="block.image"
+                  :sprite="sprite"
                   :src="block.image"
                   :class="{ 'talent-icon': kind === 'characters' }"
                   :alt="block.title"
@@ -490,7 +516,14 @@ useSeoMeta({
             :families="detail.growthFamilies || []"
           />
         </section>
-        <p v-if="kind === 'characters' && !sections.length" class="data-hint">
+        <div v-if="awaitingGrowth" class="data-hint" role="status">
+          <template v-if="growth?.status.value === 'error'">
+            养成资料暂时无法读取。
+            <button type="button" class="secondary-button" @click="growth.refresh()">重新加载养成资料</button>
+          </template>
+          <template v-else>正在加载养成资料…</template>
+        </div>
+        <p v-if="kind === 'characters' && !sections.length && !awaitingGrowth" class="data-hint">
           来源未提供此条目的独立天赋与命之座，等待补充。
         </p>
         <aside class="detail-source">
@@ -504,8 +537,9 @@ useSeoMeta({
             <a :href="detail.enhancement.source" target="_blank" rel="noopener noreferrer">Project Amber {{ detail.enhancement.version }} ↗</a>。
           </template>
         </aside>
+        </template>
       </div>
     </div>
   </article>
-  <ArchiveLoadError v-else :kind="kind" :name="entry.name" :pending="status === 'pending'" @retry="refresh()" />
+  <ArchiveEntryState v-else :kind="kind" :name="entry.name" :pending="false" @retry="refresh()" />
 </template>

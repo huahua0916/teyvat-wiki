@@ -267,7 +267,7 @@ function reset() {
                   :to="materialLink(material.id, material.count)"
                   class="growth-material-link"
                 >
-                  <ArchiveImage
+                  <MaterialSpriteImage
                     class="material-icon"
                     :src="material.image"
                     :alt="material.name"

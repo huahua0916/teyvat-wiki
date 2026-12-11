@@ -46,7 +46,7 @@
     cursor: pointer;
   }
   .series-grades button[aria-pressed="true"] { background: #e8f0e3; border-color: #6f997d; }
-  .series-grades img { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+  .series-grades button > :is(img, .material-sprite) { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
   .series-grades strong { align-self: end; font-size: 13px; line-height: 1.4; font-weight: 500; }
   .series-grades small { align-self: start; font-size: 10px; color: #907746; letter-spacing: 1px; }
   .series-intro {
@@ -55,7 +55,7 @@
     align-content: center;
     column-gap: 16px;
   }
-  .series-intro img { grid-row: span 2; width: 72px; height: 72px; border-radius: 5px; object-fit: contain; background: var(--drop-soft); }
+  .series-intro > :is(img, .material-sprite) { grid-row: span 2; width: 72px; height: 72px; border-radius: 5px; object-fit: contain; background: var(--drop-soft); }
   .series-intro h3 { align-self: end; font-size: 22px; }
   .series-intro p, .drop-condition {
     margin: 4px 0 0;
@@ -160,11 +160,11 @@
     h2 { font-size: 18px; margin-bottom: 7px; }
     .series-grades { gap: 4px; }
     .series-grades button { display: flex; flex-direction: column; gap: 2px; padding: 5px; text-align: center; }
-    .series-grades img { width: 28px; height: 28px; }
+    .series-grades button > :is(img, .material-sprite) { width: 28px; height: 28px; }
     .series-grades strong { align-self: center; font-size: 11px; }
     .series-grades small { align-self: center; margin-top: auto; font-size: 9px; }
     .series-intro { grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: 12px; }
-    .series-intro img { grid-row: auto; width: 64px; height: 64px; }
+    .series-intro > :is(img, .material-sprite) { grid-row: auto; width: 64px; height: 64px; }
     .series-intro h3 { align-self: center; }
     .series-intro p { grid-column: 1 / -1; margin-top: 8px; }
     .series-portraits { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px 5px; }

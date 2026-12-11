@@ -8,6 +8,7 @@ const linkProps = computed(() => {
   if (props.to !== undefined) return { to: props.to };
   const entry = props.entry;
   return {
+    prefetchOn: { visibility: props.index === 0, interaction: true },
     to: {
       path: `/${entry.kind}/${entry.id}`,
       query: 'variantElement' in entry && entry.variantElement ? { element: entry.variantElement } : {},

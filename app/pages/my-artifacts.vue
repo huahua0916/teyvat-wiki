@@ -6,7 +6,10 @@ useSeoMeta({title:'我的圣遗物 · 月海亭',robots:'noindex, nofollow'});
     <DetailQuickNav section="tools" title="我的圣遗物" />
     <nav class="breadcrumb" aria-label="面包屑"><NuxtLink to="/">首页</NuxtLink><span>/</span><span>我的圣遗物</span></nav>
     <header><div><p>PERSONAL COLLECTION</p><h1>我的圣遗物</h1><span>收藏每一件好词条，让下一次配装更轻松。</span></div><span class="collection-mark" aria-hidden="true">✧</span></header>
-    <MyArtifactInventory/>
+    <Suspense>
+      <LazyMyArtifactInventory/>
+      <template #fallback><p data-page-pending role="status">正在加载圣遗物收藏…</p></template>
+    </Suspense>
   </div>
 </template>
 <style scoped>

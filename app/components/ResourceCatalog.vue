@@ -8,7 +8,22 @@ import {
   orderEnemies,
   weeklyBossCategory,
 } from "~/utils/enemy-catalog";
-const props = defineProps<{ kind: ResourceKind; entries: ResourceEntry[] }>();
+const props = defineProps<{ kind: ResourceKind }>();
+const { archiveCounts } = useAppConfig();
+const entries = shallowRef<ResourceEntry[]>();
+const listFailed = ref(false);
+async function loadList() {
+  listFailed.value = false;
+  try {
+    const source = props.kind === "materials" ? await import("#build/material-list.json") : await import("#build/enemy-list.json");
+    entries.value = source.default as ResourceEntry[];
+  } catch {
+    listFailed.value = true;
+  }
+}
+const loading = loadList();
+if (import.meta.server || useNuxtApp().isHydrating) await loading;
+if (import.meta.server && listFailed.value) setResponseStatus(503);
 const route = useRoute();
 const router = useRouter();
 const labels = { materials: "素材", enemies: "敌人" };
@@ -35,7 +50,7 @@ const tier = computed(() => {
 });
 useArchiveBrowse(props.kind);
 const all = computed(() =>
-  props.kind === "materials" ? props.entries : orderEnemies(props.entries),
+  props.kind === "materials" ? entries.value ?? [] : orderEnemies(entries.value ?? []),
 );
 const enemyCategories = computed(() => [...new Set(
   all.value.filter((e) => (!tier.value || (e.tier || "其他") === tier.value) && e.category !== weeklyBossCategory)
@@ -152,7 +167,7 @@ useSeoMeta({
 });
 </script>
 <template>
-  <div class="catalog-page resource-catalog has-quick-nav">
+  <div class="catalog-page resource-catalog has-quick-nav" :data-page-pending="!entries && !listFailed ? '' : undefined">
     <DetailQuickNav :title="`${labels[kind]}图鉴`" />
     <div class="catalog-heading">
       <div>
@@ -161,13 +176,13 @@ useSeoMeta({
         </div>
         <h1>
           {{ labels[kind] }}图鉴<span>
-            / {{ all.length }}{{ kind === "materials" ? " 组" : "" }}</span
+            / {{ archiveCounts[kind] }}{{ kind === "materials" ? " 组" : "" }}</span
           >
         </h1>
         <p>{{ kind === "materials" ? "把沿途的山海装进行囊。" : "荒野深处，谁的足音渐近？" }}</p>
       </div>
     </div>
-    <div class="filter-panel" :class="{ 'material-filter-panel': kind === 'materials' }">
+    <div v-if="entries" class="filter-panel" :class="{ 'material-filter-panel': kind === 'materials' }">
       <div class="filter-top">
         <div class="search-box">
           <span aria-hidden="true">⌕</span>
@@ -242,15 +257,19 @@ useSeoMeta({
         {{ filtered.length }}{{ kind === "materials" ? " 组匹配素材" : " 条匹配资料" }}
       </span>
     </div>
-    <div id="catalog-results">
-      <template v-if="filtered.length && kind === 'materials'">
+    <div :id="entries ? 'catalog-results' : undefined">
+      <div v-if="!entries" class="data-hint" role="status">
+        <template v-if="listFailed">列表暂时无法读取。<button class="secondary-button" @click="loadList">重新加载</button></template>
+        <template v-else>正在加载{{ labels[kind] }}列表…</template>
+      </div>
+      <template v-else-if="filtered.length && kind === 'materials'">
         <div v-if="query.trim() && sections.length > 1" class="material-category-section">
           <div class="section-heading">
             <h2>搜索结果 <small>· {{ filtered.length }} 组</small></h2>
           </div>
         </div>
         <section
-          v-for="section in sections"
+          v-for="(section, sectionIndex) in sections"
           :key="section.key"
           class="material-category-section"
         >
@@ -269,7 +288,8 @@ useSeoMeta({
           </div>
           <div class="entry-grid">
             <ResourceCard
-              v-for="entry in subcategory ? section.items : section.items.slice(0, 12)"
+              v-for="(entry, index) in subcategory ? section.items : section.items.slice(0, 12)"
+              :first="sectionIndex === 0 && index === 0"
               :key="entry.id"
               :entry="entry"
             />
@@ -282,7 +302,7 @@ useSeoMeta({
             <h2>搜索结果 <small>· {{ filtered.length }} 个</small></h2>
           </div>
         </div>
-        <section v-for="section in enemySections" :key="section.title" class="material-category-section">
+        <section v-for="(section, sectionIndex) in enemySections" :key="section.title" class="material-category-section">
           <div class="section-heading">
             <h2>{{ section.title }} <small>· {{ section.total }} 个</small></h2>
             <button
@@ -293,7 +313,7 @@ useSeoMeta({
             >查看全部 ↗</button>
           </div>
           <div class="entry-grid" :class="{ 'enemy-overview-grid': enemyOverview }">
-            <ResourceCard v-for="entry in section.items" :key="entry.id" :entry="entry" />
+            <ResourceCard v-for="(entry, index) in section.items" :key="entry.id" :entry="entry" :first="sectionIndex === 0 && index === 0" />
           </div>
         </section>
       </template>

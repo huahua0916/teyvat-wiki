@@ -12,10 +12,10 @@ function archivePath(kind: string, id: string) {
   return `/api/archive/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
 }
 
-function requestArchive(kind: string, id: string): Promise<unknown> {
+function requestArchive(kind: string, id: string, priority: RequestPriority = "auto"): Promise<unknown> {
   const key = `archive:${kind}:${id}`;
   const fetchRecord = () => $fetch<unknown, string>(archivePath(kind, id), {
-    parseResponse: JSON.parse, retry: 0, timeout: 10000,
+    parseResponse: JSON.parse, retry: 0, timeout: 10000, priority,
   });
   if (import.meta.server) return fetchRecord();
   const existing = pending.get(key);
@@ -31,20 +31,27 @@ function requestArchive(kind: string, id: string): Promise<unknown> {
 // Start the same request the destination will consume while its JS is loading.
 export function warmArchiveOnClick(event: MouseEvent, kind: string, id: string) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  if (!recent.has(`archive:${kind}:${id}`)) void requestArchive(kind, id).catch(() => {});
+  if (kind === "characters" && cachedCharacterCore(id)) return;
+  const part = kind === "characters" ? "character-core" : kind;
+  if (recent.has(`archive:${part}:${id}`)) return;
+  void requestArchive(part, id, kind === "characters" ? "high" : "auto").catch(() => {});
 }
 
-export function useArchiveData<T>(kind: string, id: MaybeRefOrGetter<string>) {
+export function useArchiveData<T>(kind: string, id: MaybeRefOrGetter<string>, priority: RequestPriority = "auto") {
   if (import.meta.server) prerenderRoutes(archivePath(kind, toValue(id)));
   return useAsyncData<T>(
     computed(() => `archive:${kind}:${toValue(id)}`),
-    () => requestArchive(kind, toValue(id)) as Promise<T>,
+    () => requestArchive(kind, toValue(id), priority) as Promise<T>,
     {
       getCachedData: (key, app, { cause }) => {
         if (cause !== "initial") return undefined;
         const payload = app.payload.data[key];
         if (import.meta.client && app.isHydrating && payload !== undefined) remember(key, payload);
-        return payload ?? (import.meta.client ? recent.get(key) as T | undefined : undefined);
+        if (payload != null) return payload as T;
+        if (import.meta.client) {
+          const packed = kind === "character-core" ? cachedCharacterCore(toValue(id)) : undefined;
+          return (packed ?? recent.get(key)) as T | undefined;
+        }
       },
     },
   );

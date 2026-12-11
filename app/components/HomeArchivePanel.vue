@@ -62,7 +62,7 @@ const categories = [
         :key="category.kind"
         :to="`/${category.kind}`"
         prefetch
-        prefetch-on="interaction"
+        :prefetch-on="category.kind === 'characters' ? { visibility: true, interaction: true } : 'interaction'"
         class="category-card"
         :aria-label="category.name"
         ><span class="category-mark" aria-hidden="true">{{

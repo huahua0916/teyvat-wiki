@@ -6,7 +6,9 @@ const route = useRoute();
 const router = useRouter();
 const entryId = String(route.params.id);
 const { defaultCatalogPositions } = useCatalog();
-const { data, status, refresh } = await useArchiveData<EnemyDropSeries>("enemy-drop-series", props.family.id);
+const request = useArchiveData<EnemyDropSeries>("enemy-drop-series", props.family.id);
+if (import.meta.server) await request;
+const { data, status, refresh } = request;
 // Existing static consumers can still request the individual material records.
 prerenderRoutes(`/api/archive/materials/${entryId}`);
 if (import.meta.server && !data.value) setResponseStatus(503);
@@ -79,7 +81,7 @@ useSeoMeta({ title: () => `${title.value} · 素材图鉴`, description: () => m
 useHead({ link: [{ rel: "canonical", href: router.resolve(`/materials/${props.family.id}`).href }] });
 </script>
 <template>
-  <ArchiveLoadError v-if="!data || !material" kind="materials" :name="title" :pending="status === 'pending'" @retry="refresh()" />
+  <ArchiveEntryState v-if="!data || !material" kind="materials" :name="title" :image="family.image" :pending="status === 'pending'" @retry="refresh()" />
   <article v-else class="enemy-drop-series detail-page resource-detail material-detail has-quick-nav">
     <DetailQuickNav kind="materials" :title="title" />
     <div class="detail-layout">
@@ -93,7 +95,7 @@ useHead({ link: [{ rel: "canonical", href: router.resolve(`/materials/${props.fa
           <h1>{{ title }}</h1>
           <div class="series-grades" role="group" aria-label="选择素材品阶">
             <button v-for="m in data.materials" :key="m.id" type="button" :aria-pressed="m.id === material.id" @click="selectGrade(m.id)">
-              <ArchiveImage :src="m.image" alt="" eager />
+              <MaterialSpriteImage :src="m.image" alt="" eager />
               <strong>{{ m.name }}</strong><small :aria-label="`${m.rarity}星`">{{ "✦".repeat(m.rarity) }}</small>
             </button>
           </div>
@@ -101,7 +103,7 @@ useHead({ link: [{ rel: "canonical", href: router.resolve(`/materials/${props.fa
         <section id="material-intro">
           <h2>素材简介</h2>
           <div class="series-box series-intro" aria-live="polite">
-            <ArchiveImage :src="material.image" alt="" eager />
+            <MaterialSpriteImage :src="material.image" alt="" eager />
             <h3>{{ material.name }}</h3><p>{{ material.description }}</p>
           </div>
         </section>
