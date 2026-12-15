@@ -26,6 +26,8 @@ npm run dev
 
 ## 构建与发布
 
+部署到 `yuehaiting.wiki` 时，在构建和运行环境中设置 `NUXT_PUBLIC_ICP_NUMBER=湘ICP备2026062126号-1`。首页会预渲染，修改备案号后需要重新构建。其他域名留空时，页脚会隐藏备案链接。
+
 运行 `npm run generate` 生成静态站，输出目录为 `.output/public`。推送到 `main` 后，GitHub Actions 会自动发布到 GitHub Pages。[部署工作流](.github/workflows/pages.yml)
 
 ## 数据与素材

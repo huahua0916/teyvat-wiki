@@ -20,7 +20,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   appConfig: { archiveCounts, catalogMeta: catalog.meta },
   runtimeConfig: {
-    public: { siteUrl: "https://huahua0916.github.io/teyvat-wiki/" },
+    public: {
+      siteUrl: "https://huahua0916.github.io/teyvat-wiki/",
+      icpNumber: "",
+    },
   },
   hooks: {
     async "nitro:build:public-assets"(nitro) {

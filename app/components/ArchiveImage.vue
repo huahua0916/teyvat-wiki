@@ -5,9 +5,14 @@ const imageUrl = usePublicImageUrl();
 const format = ref<"webp" | "original" | "failed">("webp");
 const original = computed(() => imageUrl(props.src));
 const url = computed(() => format.value === "webp" ? imageUrl(props.src, "webp") : original.value);
+// Some mobile WebViews use a 300×150 placeholder ratio for sizes="auto" with object-fit: contain.
+const cardSizes = "(max-width: 760px) 24vw, (max-width: 1100px) 23vw, 208px";
+const cardSide = computed(() =>
+  props.card ? ((exceptions as Record<string, number>)[props.src] ?? 256) : undefined,
+);
 const srcset = computed(() => {
-  if (import.meta.dev || !props.card || format.value !== "webp" || !/^\/images\/.+\.(png|webp)$/i.test(props.src)) return undefined;
-  const width = (exceptions as Record<string, number>)[props.src] ?? 256;
+  const width = cardSide.value;
+  if (import.meta.dev || !width || format.value !== "webp" || !/^\/images\/.+\.(png|webp)$/i.test(props.src)) return undefined;
   const candidates = ([96, 160, 320] as const).filter(size => size < width)
     .map(size => `${imageUrl(props.src, size)} ${size}w`);
   return [...candidates, `${url.value} ${width}w`].join(", ");
@@ -27,7 +32,9 @@ function retryOriginal() {
     v-if="src && format !== 'failed'"
     :src="url"
     :srcset="srcset"
-    :sizes="srcset ? 'auto, (max-width: 760px) 24vw, (max-width: 1100px) 23vw, 208px' : undefined"
+    :sizes="srcset ? cardSizes : undefined"
+    :width="cardSide"
+    :height="cardSide"
     :alt="alt"
     :loading="eager ? 'eager' : 'lazy'"
     decoding="async"

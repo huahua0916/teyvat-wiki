@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { catalogMeta: meta } = useAppConfig();
-const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
+const config = useRuntimeConfig();
+const artBase = config.app.baseURL + "yuehaiting/";
 </script>
 <template>
   <footer class="website-footer">
@@ -42,6 +43,9 @@ const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
         <span>genshin-db {{ meta.sourceVersion }}</span><span>导入 {{ meta.importedAt.slice(0, 10) }}</span>
       </p>
       <p>{{ meta.coverage }}</p>
+      <a v-if="config.public.icpNumber" class="footer-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+        {{ config.public.icpNumber }}
+      </a>
     </div>
   </footer>
 </template>
@@ -108,6 +112,8 @@ const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
   color: #606e63; font-size: 11px; line-height: 1.65;
 }
 .footer-bottom p { margin: 0; }
+.footer-icp { display: inline-block; padding-block: 5px; font-size: 12px; color: #405b49; }
+.footer-icp:hover, .footer-icp:focus-visible { text-decoration: underline; }
 .footer-meta { display: flex; flex-wrap: wrap; column-gap: 8px; font-variant-numeric: tabular-nums; }
 .footer-meta span + span::before { content: "·"; margin-right: 8px; }
 @media (max-width: 760px) {
