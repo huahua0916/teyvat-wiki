@@ -37,7 +37,7 @@ type Avatar = {
   skillLevelMap:Record<string,number>; proudSkillExtraLevelMap?:Record<string,number>; fightPropMap:Record<string,number>;
 };
 export type ShowcaseResponse = {
-  uid:string|number; ttl?:number; playerInfo?:{showAvatarInfoList?:{avatarId:number}[]}; avatarInfoList?:Avatar[];
+  uid:string|number; ttl?:number; playerInfo?:{nickname?:string; showAvatarInfoList?:{avatarId:number}[]}; avatarInfoList?:Avatar[];
 };
 function property(id:string) {
   const stat = properties[id.replace(/^FIGHT_PROP_/,'')];
@@ -71,7 +71,7 @@ function relic(item:Equip):ShowcasePiece {
   return {set, level:reliquary.level-1, rarity:flat.rankLevel,
     main:{stat:property(flat.reliquaryMainstat.mainPropId),value:flat.reliquaryMainstat.statValue}, subs};
 }
-function characterGear(avatar:Avatar, uid:string, at:string) {
+function characterGear(avatar:Avatar, uid:string, at:string, nickname?:string) {
   const weapon = avatar.equipList?.find(item => item.weapon);
   if (!weapon?.weapon) throw new Error('缺少武器详情');
   const artifacts = Array<ShowcasePiece|null>(5).fill(null);
@@ -95,7 +95,7 @@ function characterGear(avatar:Avatar, uid:string, at:string) {
   const travelerElements: Record<number,string> = {1:'无',2:'火',3:'水',4:'风',5:'冰',6:'岩',7:'雷',8:'草'};
   const travelerElement = [10000005,10000007].includes(avatar.avatarId) && avatar.skillDepotId
     ? travelerElements[avatar.skillDepotId % 100] : undefined;
-  return validateShowcase({uid, at, panel, weaponStats, travelerElement, level:Number(prop(4001)), ascension:Number(prop(1002) ?? 0),
+  return validateShowcase({uid, nickname, at, panel, weaponStats, travelerElement, level:Number(prop(4001)), ascension:Number(prop(1002) ?? 0),
     con:avatar.talentIdList?.length ?? 0, talents, weaponId:weapon.itemId, weaponLevel:weapon.weapon.level,
     weaponAscension:weapon.weapon.promoteLevel ?? 0, refine:(Object.values(weapon.weapon.affixMap ?? {})[0] ?? 0)+1, artifacts});
 }
@@ -109,7 +109,7 @@ export function normalizeShowcase(raw:ShowcaseResponse,uid:string,date=new Date(
     const entry = {id:String(id), name:name ?? '角色 '+id};
     if (!name) return {...entry, gear:null, issue:'图鉴尚未收录'};
     if (!avatar) return {...entry, gear:null, issue:'未公开角色详情'};
-    try { return {...entry, gear:characterGear(avatar, uid, at)}; }
+    try { return {...entry, gear:characterGear(avatar, uid, at, raw.playerInfo?.nickname)}; }
     catch { return {...entry, gear:null, issue:'装备详情不完整或尚未收录'}; }
   });
   // The single-character editor consumes its existing compact Ganyu payload.

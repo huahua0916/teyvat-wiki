@@ -17,6 +17,7 @@ export interface ShowcasePiece {
 }
 export interface CharacterShowcase {
   uid: string;
+  nickname?: string;
   at: string;
   uidAddedAt?: number;
   rosterPosition?: number;
@@ -89,6 +90,7 @@ export function validateShowcase(value: unknown): CharacterShowcase {
   });
   return {uid:p.uid, at:p.at, level:p.level, ascension:p.ascension, con:p.con, weaponId:p.weaponId,
     weaponLevel:p.weaponLevel, weaponAscension:p.weaponAscension, refine:p.refine, artifacts,
+    ...(typeof p.nickname === 'string' && p.nickname.trim() && p.nickname.length <= 128 ? {nickname:p.nickname.trim()} : {}),
     ...(Number.isSafeInteger(p.uidAddedAt) && p.uidAddedAt! >= 0 ? {uidAddedAt:p.uidAddedAt} : {}),
     ...(Number.isSafeInteger(p.rosterPosition) && p.rosterPosition! >= 0 ? {rosterPosition:p.rosterPosition} : {}),
     ...(p.offShowcase === true ? {offShowcase:true} : {}),

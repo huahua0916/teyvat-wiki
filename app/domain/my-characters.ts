@@ -85,13 +85,15 @@ export function prepareShowcaseRoster(existing: CharacterInput[], incoming: Char
     return gear ? [{id:item.id, gear}] : [];
   });
   const uidAddedAt = previous.length ? Math.min(...previous.map(row => row.gear.uidAddedAt ?? 0)) : Date.now();
+  const nickname = incoming.find(item => item.showcase?.nickname)?.showcase?.nickname
+    ?? previous.find(row => row.gear.nickname)?.gear.nickname;
   const seen = new Set(incoming.map(item => item.id));
   const items: CharacterInput[] = incoming.map((item, rosterPosition) => ({
-    id:item.id, plans:[], showcase:{...item.showcase!, uidAddedAt, rosterPosition, offShowcase:undefined},
+    id:item.id, plans:[], showcase:{...item.showcase!, nickname, uidAddedAt, rosterPosition, offShowcase:undefined},
   }));
   for (const {id, gear} of previous) {
-    if (!seen.has(id) && !gear.offShowcase)
-      items.push({id, plans:[], showcase:{...gear, uidAddedAt, offShowcase:true}});
+    if (!seen.has(id) && (!gear.offShowcase || gear.nickname !== nickname))
+      items.push({id, plans:[], showcase:{...gear, nickname, uidAddedAt, offShowcase:true}});
   }
   return items;
 }

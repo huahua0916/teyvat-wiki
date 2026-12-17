@@ -11,7 +11,7 @@ const plans = computed(() => !route.query.uid && (route.query.view === 'plans' |
       <LazyCharacterShowcaseLibrary v-else/>
       <template #fallback>
         <div class="has-quick-nav tool-page" data-page-pending>
-          <DetailQuickNav section="tools" title="我的角色" />
+          <DetailQuickNav section="tools" title="我的角色" :hide-tool-links="!plans" />
           <p role="status">正在加载{{ plans ? '角色方案' : '角色展柜' }}…</p>
         </div>
       </template>

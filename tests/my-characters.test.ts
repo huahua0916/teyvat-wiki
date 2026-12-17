@@ -9,10 +9,11 @@ import { createAccountAuth } from '../server/lib/auth.ts';
 import { createCharacterStore } from '../server/lib/character-store.ts';
 import { createArtifactStore } from '../server/lib/artifact-store.ts';
 import { handleCharacterRequest } from '../server/lib/character-request.ts';
-import { validateCharacter, validatePlan, planToCalculator, calculatorToPlan, parseCharacterBackup, GANYU_ID, PLAN_LIMIT, type CharacterPlan } from '../app/domain/my-characters.ts';
+import { validateCharacter, validatePlan, planToCalculator, calculatorToPlan, parseCharacterBackup, prepareShowcaseRoster, GANYU_ID, PLAN_LIMIT, type CharacterPlan } from '../app/domain/my-characters.ts';
 import { fullLevelMainValue } from '../app/domain/artifact-entry.ts';
 import { mainStats, subStats } from '../app/domain/artifact-stats.ts';
 import { calculate, defaultBuild, defaultEnemy } from '../app/calculator/engine.ts';
+import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
 const plan = (name='融化配装',rarity=5): CharacterPlan => ({id:randomUUID(),name,artifacts:mainStats.map((stats,slot)=>({id:randomUUID(),set:'wanderer',slot,rarity,level:rarity===5?20:16,main:{stat:stats[0]!,value:fullLevelMainValue(rarity,slot,stats[0]!)},subs:subStats.filter(s=>s!==stats[0]).slice(0,4).map(stat=>({stat,value:5})),note:'',locked:false}))});
 test('character plans validate identity, all five slots, names and limits',()=>{
   const p=plan();
@@ -47,6 +48,30 @@ test('backup keeps all character plans and rejects duplicates/malformed data',()
   assert.deepEqual(parseCharacterBackup(JSON.stringify({format:'teyvat-my-characters',version:1,items})),items);
   assert.throws(()=>parseCharacterBackup('{}'),/格式/);
   assert.throws(()=>parseCharacterBackup(JSON.stringify({format:'teyvat-my-characters',version:1,items:[...items,...items]})),/重复/);
+});
+test('showcase preserves player names and import order across refreshes and old backups', () => {
+  const uid = '1280347562';
+  const nickname = '想和甘雨一起在璃月港看海灯节的烟花';
+  const {members} = normalizeShowcase({
+    uid, playerInfo:{nickname:' '+nickname+' '}, avatarInfoList:[{
+      avatarId: Number(GANYU_ID), propMap:{4001:{ival:'90'}}, skillLevelMap:{}, fightPropMap:{},
+      equipList:[{itemId:15502,weapon:{level:90,promoteLevel:6},flat:{equipType:'EQUIP_WEAPON',rankLevel:5}}],
+    }],
+  }, uid);
+  const gear = members[0]!.gear!;
+  assert.equal(gear.nickname, nickname);
+  const first = {id:GANYU_ID,plans:[],showcase:gear};
+  const old = validateCharacter({...first,showcase:{...gear,nickname:undefined,uidAddedAt:42}});
+  const updated = prepareShowcaseRoster([old], [first], uid);
+  assert.equal(updated[0]!.showcase?.uidAddedAt,42);
+  assert.equal(updated[0]!.showcase?.nickname,nickname);
+  const saved = parseCharacterBackup(JSON.stringify({format:'teyvat-my-characters',version:1,items:updated}));
+  const next = prepareShowcaseRoster(saved, [{...old,id:'10000021'}], uid);
+  assert.deepEqual(next.map(item=>item.showcase?.nickname),[nickname,nickname]);
+  assert.equal(next[1]!.showcase?.offShowcase,true);
+  const renamed = prepareShowcaseRoster(next, [{...first,id:'10000021',showcase:{...gear,nickname:'清心'}}],uid);
+  assert.deepEqual(renamed.map(item=>item.showcase?.nickname),['清心','清心']);
+  assert.ok(renamed.every(item=>item.showcase?.uidAddedAt===42));
 });
 test('account plans persist through restart, isolate owners, prevent CSRF and concurrent overwrite, and import without replacing',async(t)=>{
   const dir=await mkdtemp(join(tmpdir(),'teyvat-characters-'));

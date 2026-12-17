@@ -28,7 +28,11 @@ useSeoMeta({
           <span v-else>{{ siteViews === "unavailable" ? "暂不可用" : "加载中…" }}</span>
         </div>
       </div>
-      <figure class="ganyu-scene">
+      <NuxtLink
+        class="ganyu-scene"
+        :to="{ path: '/characters/10000037', state: { viaCharacterCatalog: true } }"
+        aria-label="查看甘雨角色图鉴"
+      >
         <img
           class="mountain-backdrop"
           :src="artBase + 'misty-peaks.webp'"
@@ -39,16 +43,16 @@ useSeoMeta({
         <img
           class="ganyu-portrait"
           :src="artBase + 'ganyu-wish.webp'"
-          alt="甘雨全身祈愿立绘"
+          alt="甘雨祈愿立绘"
           width="1168"
           height="968"
           fetchpriority="high"
         />
-        <figcaption class="portrait-caption">
+        <span class="portrait-caption">
           <span class="portrait-name">甘雨</span>
           <span class="portrait-subtitle">浮生孰来</span>
-        </figcaption>
-      </figure>
+        </span>
+      </NuxtLink>
     </section>
     <div class="home-features">
       <HomeArchivePanel />
@@ -63,7 +67,6 @@ useSeoMeta({
 .landing-hero {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
   gap: 32px;
 }
 .home-intro {
@@ -132,9 +135,9 @@ useSeoMeta({
 .ganyu-scene {
   margin: 0;
   position: relative;
+  container-type: size;
   isolation: isolate;
   overflow: hidden;
-  padding: 6px 0;
   border-radius: 8px;
   background: linear-gradient(150deg, #6998bd, #8ab6d2 52%, #7ca3c2);
   box-shadow: inset 0 0 0 1px #bfcfc9;
@@ -169,10 +172,17 @@ useSeoMeta({
   pointer-events: none;
 }
 .ganyu-portrait {
-  width: 100%;
-  height: 360px;
-  object-fit: contain;
-  object-position: 22% 50%;
+  position: absolute;
+  top: -17%;
+  left: 25%;
+  /* Anchor the portrait to the banner's aspect ratio in both layouts. */
+  left: clamp(18%, 6% + 58.2cqh, 27%);
+  transform: translateX(-50%);
+  /* Preserve the 281px-wide portrait crop at a banner height of 117.47px. */
+  height: 198.25%;
+  width: auto;
+  max-width: none;
+  max-height: none;
   filter: drop-shadow(0 3px 4px #38577826);
 }
 .portrait-caption {
@@ -219,6 +229,7 @@ useSeoMeta({
   }
   .landing-hero {
     grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
     row-gap: 4px;
   }
   .home-intro,
@@ -241,7 +252,7 @@ useSeoMeta({
   .ganyu-scene::after {
     content: none;
   }
-  .ganyu-portrait { height: 224px; }
+  .ganyu-portrait { top: -21%; }
   .home-features {
     gap: 16px;
     margin-top: 18px;
