@@ -13,7 +13,7 @@
       </NuxtLink>
       <NuxtLink to="/my-artifacts" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的圣遗物">
         <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></svg><span class="mode-status">本机 / 账号</span></div>
-        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>手动录入，角色配装时选用</small>
+        <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>从 UID 展柜导入或手动录入</small>
       </NuxtLink>
       <NuxtLink
         to="/calculator"

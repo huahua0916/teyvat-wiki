@@ -5,6 +5,11 @@ export type { Stat, Affix } from './artifact-stats.ts';
 export const artifactCatalog = catalog;
 export const ARTIFACT_LIMIT = 2000;
 export const artifactLevelCap = (rarity: number) => [0, 4, 4, 12, 16, 20][rarity] ?? 0;
+export interface ArtifactSubstat extends Affix {
+    shown?: number;
+    precision?: 'resolved' | 'display' | 'uid' | 'flat';
+    upgrades?: number;
+}
 export interface ArtifactInput {
     id: string;
     set: string;
@@ -12,7 +17,8 @@ export interface ArtifactInput {
     rarity: number;
     level: number;
     main: Affix;
-    subs: Affix[];
+    subs: ArtifactSubstat[];
+    importIndex?: number;
     note: string;
     locked: boolean;
 }
@@ -46,7 +52,20 @@ export function validateArtifact(value: unknown): ArtifactInput {
         throw new ArtifactValidationError('主副词条不能相同，副词条也不能重复。');
     if (typeof a.note !== 'string' || a.note.length > 120 || typeof a.locked !== 'boolean')
         throw new ArtifactValidationError('备注最多 120 个字，锁定状态须有效。');
-    return { id: a.id, set: a.set, slot: a.slot, rarity: a.rarity, level: a.level, main: { stat: a.main.stat, value: a.main.value }, subs: a.subs.map(s => ({ stat: s.stat, value: s.value })), note: a.note.trim(), locked: a.locked };
+    const subs = a.subs.map(({ stat, value, shown, precision, upgrades }) => {
+        const sub: ArtifactSubstat = { stat, value };
+        if (number(shown) && Math.abs(shown - value) <= (['hp','atk','def','em'].includes(stat) ? .501 : .051))
+            sub.shown = shown;
+        if (precision && ['resolved','display','uid','flat'].includes(precision)) sub.precision = precision;
+        if (upgrades !== undefined && Number.isInteger(upgrades) && upgrades >= 0 && upgrades <= Math.floor(a.level / 4))
+            sub.upgrades = upgrades;
+        return sub;
+    });
+    const result: ArtifactInput = { id: a.id, set: a.set, slot: a.slot, rarity: a.rarity, level: a.level,
+        main: { stat: a.main.stat, value: a.main.value }, subs, note: a.note.trim(), locked: a.locked };
+    if (a.importIndex !== undefined && Number.isSafeInteger(a.importIndex) && a.importIndex >= 0 && a.importIndex < ARTIFACT_LIMIT)
+        result.importIndex = a.importIndex;
+    return result;
 }
 export function toCalculatorArtifact(a: ArtifactInput) {
     const subs = a.subs.map(s => ({ ...s }));

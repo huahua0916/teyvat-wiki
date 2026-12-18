@@ -12,7 +12,87 @@ import { validateArtifact, toCalculatorArtifact, parseArtifactBackup, type Artif
 import { calculate, defaultBuild, defaultEnemy } from '../app/calculator/engine.ts';
 import { fullLevelMainValue, prepareFullLevelArtifact } from '../app/domain/artifact-entry.ts';
 import { mainStats } from '../app/domain/artifact-stats.ts';
+import type { CharacterShowcase, CharacterShowcaseResult } from '../app/domain/character-showcase.ts';
+import { artifactMainValue, planRolls, possibleUpgrades, resolveRoll } from '../app/domain/artifact-rolls.ts';
+import { emptyFilters, formatAffix, matches, orderArtifacts, primaryStats, showcaseArtifacts, sortStats, upgradeMarkers } from '../app/domain/artifact-warehouse.ts';
 const artifact = (): ArtifactInput => ({ id: randomUUID(), set: 'wanderer', slot: 0, rarity: 5, level: 20, main: { stat: 'hp', value: 4780 }, subs: [{ stat: 'cr', value: 10.5 }, { stat: 'cd', value: 21 }, { stat: 'atkPct', value: 5.8 }], note: '测试', locked: false });
+test('warehouse uses the main stat for each level and preserves precise substat values', () => {
+    for (const rank of [4,5]) for (let level = 0; level <= 4 * rank; level++)
+        for (const stat of primaryStats) assert.ok(artifactMainValue(rank,level,stat) > 0);
+    assert.equal(primaryStats.length,18);
+    assert.equal(sortStats.length,19);
+    assert.equal(artifactMainValue(5,16,'cd'),51.6);
+    assert.equal(formatAffix({stat:'em',value:artifactMainValue(5,20,'em')}),'187');
+    assert.equal(resolveRoll(5,0,'cr',7.8),undefined);
+    assert.equal(resolveRoll(5,20,'cr',99.9),undefined);
+    const crit = resolveRoll(5,20,'cr',7.8)!;
+    assert.deepEqual(crit.counts,[1]);
+    assert.equal(crit.affix.value,7.78);
+    assert.deepEqual(resolveRoll(5,20,'cr',7.78),crit);
+    assert.equal(formatAffix(crit.affix),'7.8%');
+    assert.equal(resolveRoll(5,20,'em',47)?.affix.value,46.62);
+    assert.equal(resolveRoll(5,20,'cd',21.8)?.affix.precision,'display');
+    const clean = validateArtifact({...artifact(),subs:[{...crit.affix,upgrades:1}]});
+    assert.deepEqual(toCalculatorArtifact(clean).subs[0],{...crit.affix,upgrades:1});
+});
+test('whole piece validation handles 3 or 4 starting stats and ambiguous upgrade counts', () => {
+    assert.deepEqual(possibleUpgrades(4,0,2),[0]);
+    assert.deepEqual(possibleUpgrades(4,16,4),[2,3]);
+    assert.deepEqual(possibleUpgrades(5,0,3),[0]);
+    assert.deepEqual(possibleUpgrades(5,4,3),[]);
+    assert.deepEqual(possibleUpgrades(5,20,4),[4,5]);
+    assert.equal(planRolls(5,20,[[1],[1],[1],[0]]).valid,false);
+    assert.equal(planRolls(5,20,[[2],[2],[2],[0]]).valid,false);
+    assert.equal(planRolls(5,20,[[1],[2],[1],[0]]).valid,true);
+    const item = artifact();
+    item.subs = [{stat:'cr',value:7.8},{stat:'cd',value:21.8},{stat:'atkPct',value:9.9},{stat:'er',value:5.2}];
+    assert.deepEqual(upgradeMarkers(item),[1,undefined,1,0]);
+    item.subs[0]!.value = 10.5;
+    assert.deepEqual(upgradeMarkers(item),[2,2,1,0]);
+});
+test('UID import skips private or absent equipment, retains identical copies and deduplicates retries', async () => {
+    const uid = '123456789';
+    const gear:CharacterShowcase = {
+        uid,at:'today',level:90,ascension:6,con:0,weaponId:15502,weaponLevel:90,weaponAscension:6,refine:1,
+        artifacts:[{set:'blizzard',rarity:5,level:20,main:{stat:'hp',value:4780},
+            subs:[{stat:'cr',value:7.78,shown:7.8,precision:'uid',upgrades:1}]},null,null,null,null],
+    };
+    const result:CharacterShowcaseResult = {uid,public:true,members:[
+        {id:'1',name:'A',gear}, {id:'2',name:'B',gear:null}, {id:'3',name:'C',gear:structuredClone(gear)},
+        {id:'4',name:'D',gear:{...gear,offShowcase:true}},
+    ]};
+    const batch = await showcaseArtifacts(result);
+    assert.deepEqual(batch.map(x=>x.importIndex),[0,1]);
+    assert.notEqual(batch[0]!.id,batch[1]!.id);
+    assert.deepEqual(batch[0]!.subs,gear.artifacts[0]!.subs);
+    gear.at = 'later';
+    result.members.reverse();
+    assert.deepEqual(await showcaseArtifacts(result),batch);
+    assert.deepEqual(parseArtifactBackup(JSON.stringify({format:'teyvat-my-artifacts',version:1,items:batch})),batch);
+    await assert.rejects(showcaseArtifacts({...result,members:[]}),/显示角色详情/);
+});
+test('filters and priority sorting respect full matches before individual values and preserve import order', () => {
+    const base = {...artifact(),version:1,createdAt:'2026-01-01',updatedAt:'2026-01-01'};
+    const a = {...base,importIndex:1,subs:base.subs.slice(0,2)};
+    const b = {...base,importIndex:2,subs:base.subs.map(s=>s.stat==='cr'?{...s,value:3.9}:s)};
+    const c = {...base,importIndex:0,subs:base.subs.slice(1)};
+    const items = [a,b,c];
+    assert.deepEqual(orderArtifacts(items,[]),[c,a,b]);
+    assert.deepEqual(orderArtifacts(items,['cr','cd','atkPct']),[b,a,c]);
+    assert.deepEqual(orderArtifacts(items,['atkPct','cr','cd']),[b,c,a]);
+    assert.deepEqual(orderArtifacts(items,['cr']),[a,b,c]);
+    const filters = emptyFilters();
+    filters.subs = ['cr','atkPct'];
+    assert.deepEqual(items.filter(x=>matches(x,filters)),[b]);
+    filters.mode = 'any';
+    assert.deepEqual(items.filter(x=>matches(x,filters)),items);
+    filters.mains = ['atk'];
+    assert.equal(matches(b,filters),false);
+    filters.mains = ['hp'];
+    filters.sets = ['blizzard'];
+    assert.equal(matches(b,filters),false);
+    assert.equal(matches(b,filters,true),true);
+});
 test('full-level entry covers every legal main stat at both supported rarities', () => {
     for (const rarity of [4, 5]) for (const [slot, stats] of mainStats.entries()) for (const stat of stats) {
         assert.ok(Number.isFinite(fullLevelMainValue(rarity, slot, stat)));

@@ -136,7 +136,7 @@ onBeforeUnmount(() => {
           <dt>昵称</dt>
           <dd>{{ user.displayName }}</dd>
         </dl>
-        <NuxtLink to="/my-artifacts" class="account-note" @click="close">我的圣遗物 · 管理账号仓库 ↗</NuxtLink>
+        <NuxtLink to="/my-artifacts?view=manage" class="account-note" @click="close">我的圣遗物 · 管理与备份 ↗</NuxtLink>
         <NuxtLink to="/my-characters" class="account-note" @click="close">我的角色 · 管理配装方案 ↗</NuxtLink>
         <p class="account-note">圣遗物仓库已支持账号保存；养成目标与整套配装暂未云端同步。</p>
         <p v-if="error" class="account-error" role="alert">{{ error }}</p>

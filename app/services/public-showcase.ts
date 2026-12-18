@@ -13,3 +13,13 @@ export async function readPublicShowcase(apiUrl:string, uid:string, signal?: Abo
   if (data?.uid !== uid || !Array.isArray(data.members)) throw new Error('展柜数据不完整，请重新查询。');
   return data;
 }
+
+export async function readPastedShowcase(uid: string, pasted: string) {
+  if (pasted.length > 4_000_000) throw new Error('展柜数据过大，请检查粘贴的内容。');
+  let raw;
+  try { raw = JSON.parse(pasted); }
+  catch { throw new Error('请粘贴完整的展柜 JSON 数据。'); }
+  if (String(raw?.uid) !== uid) throw new Error('展柜数据与输入的 UID 不一致。');
+  const { normalizeShowcase } = await import('~/domain/normalize-showcase');
+  return normalizeShowcase(raw, uid);
+}

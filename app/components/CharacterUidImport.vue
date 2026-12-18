@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CharacterInput } from '~/domain/my-characters';
 import type { CharacterShowcaseResult } from '~/domain/character-showcase';
-import { readPublicShowcase, StaticShowcaseError } from '~/services/public-showcase';
+import { readPastedShowcase, readPublicShowcase, StaticShowcaseError } from '~/services/public-showcase';
 
 const props = defineProps<{
   uid?: string;
@@ -23,15 +23,6 @@ let request: AbortController | undefined;
 watch(input, () => { offlineUid.value = ''; pasted.value = ''; error.value = ''; });
 onBeforeUnmount(() => request?.abort());
 
-async function readPasted(uid: string) {
-  if (pasted.value.length > 4_000_000) throw new Error('展柜数据过大，请检查粘贴的内容。');
-  let raw;
-  try { raw = JSON.parse(pasted.value); }
-  catch { throw new Error('请粘贴完整的展柜 JSON 数据。'); }
-  if (String(raw?.uid) !== uid) throw new Error('展柜数据与输入的 UID 不一致。');
-  const { normalizeShowcase } = await import('~/domain/normalize-showcase');
-  return normalizeShowcase(raw, uid);
-}
 async function lookup() {
   if (busy.value || props.disabled) return;
   const uid = props.uid || input.value.trim();
@@ -50,7 +41,7 @@ async function lookup() {
   request = controller;
   try {
     const data: CharacterShowcaseResult = offlineUid.value === uid
-      ? await readPasted(uid) : await readPublicShowcase(api, uid, controller.signal);
+      ? await readPastedShowcase(uid, pasted.value) : await readPublicShowcase(api, uid, controller.signal);
     if (controller.signal.aborted) return;
     const items = data.members.flatMap(member => member.gear ? [{id:member.id, plans:[], showcase:member.gear}] : []);
     if (!items.length) throw new Error('未取得公开角色详情。请在游戏展柜中放入角色并开启「显示角色详情」。');

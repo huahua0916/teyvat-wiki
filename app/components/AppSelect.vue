@@ -159,11 +159,13 @@ function toggle(event: Event) {
   if ((event as ToggleEvent).newState === "closed") open.value = false;
 }
 watch(query, async () => {
+  // Clearing a previous search before opening must not override the selected row.
+  if (!open.value) return;
   active.value = filtered.value.length ? 0 : -1;
   await nextTick();
   place();
   reveal();
-});
+}, { flush: "sync" });
 watch(
   () => props.disabled,
   (disabled) => {
