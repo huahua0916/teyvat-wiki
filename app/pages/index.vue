@@ -1,6 +1,10 @@
 <script setup lang="ts">
 const artBase = useRuntimeConfig().app.baseURL + "yuehaiting/";
-const siteViews = useSiteViews();
+const views = useSiteViews();
+// A fast counter response can arrive before the prerendered page hydrates.
+const hydrated = ref(!useNuxtApp().isHydrating);
+onMounted(() => { hydrated.value = true; });
+const siteViews = computed(() => hydrated.value ? views.value : null);
 useSeoMeta({
   title: "月海亭 · 原神图鉴与配装计算",
   description: "以月海亭秘书甘雨为主题的原神同人资料站。翻阅角色与装备卷宗，查养成材料，比较配装伤害。",
@@ -57,6 +61,7 @@ useSeoMeta({
     <div class="home-features">
       <HomeArchivePanel />
       <HomeCalculatorPanel />
+      <HomeHistoryPanel />
     </div>
   </div>
 </template>

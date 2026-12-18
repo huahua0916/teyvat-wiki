@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Kind, ResourceKind } from "~/types";
 import type { PageVisit } from "~/utils/page-history";
-const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean }>();
+const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools' | 'history'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean }>();
 const router = useRouter();
 const route = useRoute();
 const visits = useState<PageVisit[]>("page-history", () => []);
@@ -37,7 +37,7 @@ function goBack() {
     // Vue Router keeps the preceding entry when this page is reloaded.
     router.back();
   } else {
-    router.push(props.section === 'tools' ? '/' : archiveReturn?.value || "/#archive");
+    router.push(props.section === 'history' ? '/#history' : props.section === 'tools' ? '/' : archiveReturn?.value || "/#archive");
   }
 }
 function scrollToTop() {
@@ -48,7 +48,7 @@ function scrollToTop() {
 }
 </script>
 <template>
-  <nav class="archive-pagebar" :aria-label="section === 'tools' ? '工具页导航' : kind ? '详情页导航' : '图鉴导航'">
+  <nav class="archive-pagebar" :aria-label="section ? '工具页导航' : kind ? '详情页导航' : '图鉴导航'">
     <button
       class="pagebar-back"
       type="button"
@@ -61,10 +61,13 @@ function scrollToTop() {
       </svg>
       <span>返回</span>
     </button>
-    <span class="pagebar-title" :title="title">{{ title }}</span>
+    <button v-if="section === 'history'" type="button" class="pagebar-title pagebar-top" :aria-label="title + '，回到顶部'" @click="scrollToTop">
+      {{ title }}
+    </button>
+    <span v-else class="pagebar-title" :title="title">{{ title }}</span>
     <NuxtLink
       class="pagebar-home"
-      :to="section === 'tools' ? '/#damage-calculator' : '/'"
+      :to="section === 'history' ? '/#history' : section === 'tools' ? '/#damage-calculator' : '/'"
       aria-label="返回首页"
       title="返回首页"
     >
@@ -76,7 +79,7 @@ function scrollToTop() {
   <nav v-if="section === 'tools' && !hideToolLinks" class="tool-switcher" aria-label="配装与计算导航">
     <NuxtLink v-for="item in toolLinks" :key="item.to" :to="item.to" :aria-current="route.path === item.to || route.path.startsWith(item.to + '/') ? 'page' : undefined">{{ item.label }}</NuxtLink>
   </nav>
-  <nav v-else-if="!kind && section !== 'tools'" class="archive-switcher" aria-label="图鉴分类">
+  <nav v-else-if="!kind && !section" class="archive-switcher" aria-label="图鉴分类">
     <NuxtLink
       v-for="(label, key) in labels"
       :key="key"
@@ -90,6 +93,7 @@ function scrollToTop() {
     </NuxtLink>
   </nav>
   <button
+    v-if="section !== 'history'"
     class="archive-back-top"
     type="button"
     aria-label="回到顶部"
@@ -156,6 +160,7 @@ function scrollToTop() {
   font-weight: 600;
   color: #334c40;
 }
+.pagebar-top { min-height: 44px; background: transparent; }
 .pagebar-home {
   justify-self: end;
 }

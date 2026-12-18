@@ -6,7 +6,7 @@ withDefaults(
     title: string;
     eyebrow: string;
     description: string;
-    tone?: "archive" | "calculator";
+    tone?: "archive" | "calculator" | "history";
   }>(),
   { tone: "archive" },
 );
@@ -21,7 +21,11 @@ withDefaults(
     <header class="feature-heading">
       <div class="feature-title">
         <span class="feature-symbol" aria-hidden="true">
-          <img :src="artBase + (tone === 'archive' ? 'lotus.webp' : 'frost.webp')" alt="" />
+          <svg v-if="tone === 'history'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M12 7Q8 4 2 5v14q6-1 10 2 4-3 10-2V5q-6-1-10 2v14" />
+            <path d="m17 8 1 2.5 2 1-2 1-1 2.5-1-2.5-2-1 2-1Z" fill="currentColor" stroke="none" />
+          </svg>
+          <img v-else :src="artBase + (tone === 'archive' ? 'lotus.webp' : 'frost.webp')" alt="" />
         </span>
         <div>
           <div class="eyebrow">{{ eyebrow }}</div>
@@ -54,6 +58,14 @@ withDefaults(
   --seal-bottom: #dfe2f0;
   background: linear-gradient(150deg, #fdfefe, #f9f9fc);
 }
+.panel-history {
+  --panel-accent: #496b61;
+  --panel-line: #dbe7e0;
+  --panel-wash: #f2f7f4;
+  --seal-top: #e9f2ed;
+  --seal-bottom: #d9e9e1;
+  background: linear-gradient(150deg, #fdfefd, #f8fbf9);
+}
 .feature-heading {
   display: flex;
   align-items: center;
@@ -78,6 +90,7 @@ withDefaults(
   color: var(--panel-accent);
 }
 .feature-symbol img { width: 72%; height: 72%; object-fit: contain; filter: brightness(0) saturate(100%) invert(42%) sepia(11%) saturate(795%) hue-rotate(154deg); }
+.feature-symbol svg { width: 65%; height: 65%; }
 .feature-heading .eyebrow {
   font-size: 8px;
   letter-spacing: 1.5px;

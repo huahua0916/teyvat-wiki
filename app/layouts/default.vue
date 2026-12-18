@@ -10,10 +10,10 @@ const archiveNav = [
   { to: "/materials", name: "素材图鉴" },
   { to: "/enemies", name: "敌人图鉴" },
 ];
-const hasPageBar = computed(() => /^\/(characters|weapons|artifacts|materials|enemies|my-artifacts|my-characters|calculator)(\/|$)/.test(route.path));
+const hasPageBar = computed(() => /^\/(characters|weapons|artifacts|materials|enemies|my-artifacts|my-characters|calculator|wishes)(\/|$)/.test(route.path));
 const isPortal = computed(
   () =>
-    route.path === "/" || route.path === "/archive" || route.path === "/guide" || route.path === "/my-artifacts" || route.path === "/my-characters" || route.path === "/calculator",
+    route.path === "/" || route.path === "/archive" || route.path === "/guide" || route.path === "/my-artifacts" || route.path === "/my-characters" || route.path === "/calculator" || route.path === "/wishes",
 );
 </script>
 <template>

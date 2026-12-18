@@ -18,7 +18,7 @@ for (const entry of expandTravelerEntries(visibleEntries)) archiveCounts[entry.k
 export default defineNuxtConfig({
   compatibilityDate: "2026-10-12",
   devtools: { enabled: false },
-  appConfig: { archiveCounts, catalogMeta: catalog.meta },
+  appConfig: { archiveCounts, catalogMeta: catalog.meta, wishEntryEnabled: false },
   runtimeConfig: {
     public: {
       siteUrl: "https://huahua0916.github.io/teyvat-wiki/",
@@ -53,6 +53,8 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    "/api/wish-sync": { prerender: false, headers: { "Cache-Control": "private, no-store" } },
+    "/api/my-wishes": { prerender: false, headers: { "Cache-Control": "private, no-store" } },
     "/api/archive/**": { headers: { "Cache-Control": "public, max-age=300" } },
     "/api/my-characters": { prerender: false, headers: { "Cache-Control": "private, no-store" } },
     "/api/my-artifacts": { prerender: false, headers: { "Cache-Control": "private, no-store" } },
@@ -77,6 +79,7 @@ export default defineNuxtConfig({
         "/calculator/ganyu",
         "/my-artifacts",
         "/my-characters",
+        "/wishes",
         "/archive",
         "/guide",
         "/characters",

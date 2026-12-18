@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { catalogMeta: meta } = useAppConfig();
+const { catalogMeta: meta, wishEntryEnabled } = useAppConfig();
 useSeoMeta({
   title: "使用指南与站点说明 · 月海亭",
   description:
@@ -72,6 +72,12 @@ useSeoMeta({
           进入<NuxtLink to="/calculator">单人伤害计算</NuxtLink
           >，配置角色、武器与圣遗物，比较不同配装的伤害结果。目前支持<strong>甘雨单人计算</strong>，队伍伤害功能尚未开放。
         </p>
+        <template v-if="wishEntryEnabled">
+          <h3>查看抽卡记录</h3>
+          <p>「米游社扫码」显示未开通时，可导入已有的祈愿备份。若已开通，请先在手机上核对授权页面和核对码，再选择原神国服角色。月海亭只读取本次所选角色，预览确认后保存，下次更新需要重新扫码。</p>
+          <p>打开 <NuxtLink to="/wishes">抽卡分析</NuxtLink>，选择或粘贴 <a href="https://uigf.org/zh/standards/UIGF.html" target="_blank" rel="noreferrer">UIGF</a> 格式的 JSON 备份，核对每个 UID 的新增数量后确认导入。可按卡池查看五星历程，也可在「全部记录」搜索角色和武器。</p>
+          <p>默认保存在当前浏览器。需要跨设备查看时，登录月海亭并选择「账号」再导入。两个位置的记录相互独立，可按 UID 导出备份或删除。导入不需要米游社密码或验证码。</p>
+        </template>
       </section>
       <section id="data">
         <h2>数据说明</h2>

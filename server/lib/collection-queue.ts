@@ -1,4 +1,4 @@
-// SQLite transactions in the artifact and character stores must share a queue.
+// All collection stores using the same SQLite file must share a queue.
 // A synchronous busy wait on one connection would otherwise block the async
 // transaction holding the lock on the other connection from committing.
 const queues = new Map<string, Promise<unknown>>();
