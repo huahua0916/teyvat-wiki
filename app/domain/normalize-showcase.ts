@@ -6,7 +6,7 @@ import { artifactCatalog } from './my-artifacts.ts';
 import values from './artifact-values.json' with {type:'json'};
 import type { Stat } from './artifact-stats.ts';
 
-import { panelPropertyIds, validateShowcase, type ShowcaseMember, type ShowcasePiece } from './character-showcase.ts';
+import { panelPropertyIds, showcaseNickname, validateShowcase, type ShowcaseMember, type ShowcasePiece } from './character-showcase.ts';
 
 const ganyuId = 10000037;
 const slotNames = ['EQUIP_BRACER','EQUIP_NECKLACE','EQUIP_SHOES','EQUIP_RING','EQUIP_DRESS'];
@@ -101,6 +101,7 @@ function characterGear(avatar:Avatar, uid:string, at:string, nickname?:string) {
 }
 export function normalizeShowcase(raw:ShowcaseResponse,uid:string,date=new Date()) {
   if (String(raw.uid)!==uid || !raw.playerInfo) throw new Error('展柜返回的数据不完整。');
+  const nickname = showcaseNickname(raw.playerInfo.nickname);
   const at = date.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
   const avatars = new Map((raw.avatarInfoList ?? []).map(a => [a.avatarId,a]));
   const ids = new Set([...(raw.playerInfo.showAvatarInfoList ?? []).map(a => a.avatarId), ...avatars.keys()]);
@@ -109,7 +110,7 @@ export function normalizeShowcase(raw:ShowcaseResponse,uid:string,date=new Date(
     const entry = {id:String(id), name:name ?? '角色 '+id};
     if (!name) return {...entry, gear:null, issue:'图鉴尚未收录'};
     if (!avatar) return {...entry, gear:null, issue:'未公开角色详情'};
-    try { return {...entry, gear:characterGear(avatar, uid, at, raw.playerInfo?.nickname)}; }
+    try { return {...entry, gear:characterGear(avatar, uid, at, nickname)}; }
     catch { return {...entry, gear:null, issue:'装备详情不完整或尚未收录'}; }
   });
   // The single-character editor consumes its existing compact Ganyu payload.
@@ -117,6 +118,6 @@ export function normalizeShowcase(raw:ShowcaseResponse,uid:string,date=new Date(
   const fightProps = avatars.get(ganyuId)?.fightPropMap;
   const panel = Object.fromEntries(Object.entries(panelIds).map(([key,id]) => [key,fightProps?.[id] ?? 0]));
   const people = gear?.talents ? [{...gear, key:'ganyu', bow:gear.weaponId, talents:gear.talents!, panel}] : [];
-  return {uid, at, public:avatars.size > 0, members, people,
+  return {uid, at, ...(nickname ? {nickname} : {}), public:avatars.size > 0, members, people,
     others:members.filter(m => !gear || m.id !== String(ganyuId)).map(m => m.name)};
 }

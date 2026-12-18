@@ -1,4 +1,4 @@
-import { CHARACTER_LIMIT, prepareShowcaseRoster, withoutShowcaseUids, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
+import { CHARACTER_LIMIT, fillShowcaseNicknames, prepareShowcaseRoster, withoutShowcaseUids, mergeCharacterShowcase, type CharacterInput, type OwnedCharacter } from '../domain/my-characters';
 let database: Promise<IDBDatabase> | undefined;
 function open() {
     return database ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -27,6 +27,16 @@ async function transaction<T>(write: boolean, work: (store: IDBObjectStore) => P
         await done.catch(() => { });
         throw e;
     }
+}
+function changeShowcases(change: (record: CharacterInput) => CharacterInput | null) {
+    return transaction(true, async s => {
+        const records: OwnedCharacter[] = await request(s.getAll());
+        const updatedAt = new Date().toISOString();
+        for (const record of records) {
+            const item = change(record);
+            if (item) await request(s.put({...item, version:record.version + 1, createdAt:record.createdAt, updatedAt}));
+        }
+    });
 }
 export const guestCharacters = {
     list: () => transaction(false, s => request(s.getAll()) as Promise<OwnedCharacter[]>),
@@ -57,15 +67,11 @@ export const guestCharacters = {
         await request(s.put(item));
         return item;
     }),
-    removeShowcases: (uids: string[]) => transaction(true, async (s) => {
-        const records: OwnedCharacter[] = await request(s.getAll());
+    fillNicknames: (names: ReadonlyMap<string, string>) => changeShowcases(record => fillShowcaseNicknames(record, names)),
+    removeShowcases: (uids: string[]) => {
         const selected = new Set(uids);
-        const updatedAt = new Date().toISOString();
-        for (const record of records) {
-            const item = withoutShowcaseUids(record, selected);
-            if (item) await request(s.put({...item, version:record.version + 1, createdAt:record.createdAt, updatedAt}));
-        }
-    }),
+        return changeShowcases(record => withoutShowcaseUids(record, selected));
+    },
     remove: (a: OwnedCharacter) => transaction(true, async (s) => {
         const old = await request(s.get(a.id)) as OwnedCharacter | undefined;
         if (!old || old.version !== a.version)

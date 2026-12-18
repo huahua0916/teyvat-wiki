@@ -1,9 +1,10 @@
 import { validateCharacter, CHARACTER_LIMIT, CharacterValidationError } from '../../app/domain/my-characters.ts';
+import { showcaseNickname } from '../../app/domain/character-showcase.ts';
 import { CharacterStoreError, type CharacterStore } from './character-store.ts';
 import type { AccountAuth } from './auth.ts';
 export async function handleCharacterRequest(auth: AccountAuth, store: CharacterStore, request: Request) {
     const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' } });
-    if (!['GET', 'POST', 'PUT', 'DELETE'].includes(request.method))
+    if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method))
         return reply({ message: '请求方式不支持。' }, 405);
     if (request.method !== 'GET') {
         if (request.headers.get('origin') !== auth.options.baseURL)
@@ -45,6 +46,22 @@ export async function handleCharacterRequest(auth: AccountAuth, store: Character
         }
         catch {
             return reply({ message: '请求数据格式不正确。' }, 400);
+        }
+        if (request.method === 'PATCH') {
+            // A background lookup can outlive a login change in another tab.
+            if (body?.owner !== userId) return reply({ message: '账号已切换。' }, 409);
+            const input = body.nicknames;
+            if (!input || typeof input !== 'object' || Array.isArray(input))
+                return reply({ message: '展柜昵称无效。' }, 400);
+            const names = new Map<string, string>();
+            for (const [uid, value] of Object.entries(input)) {
+                const name = showcaseNickname(value);
+                if (!/^\d{9,10}$/.test(uid) || !name) return reply({ message: '展柜昵称无效。' }, 400);
+                names.set(uid, name);
+            }
+            if (!names.size) return reply({ message: '展柜昵称无效。' }, 400);
+            await store.fillNicknames(userId, names);
+            return reply({ success: true });
         }
         if (request.method === 'POST') {
             if (!Array.isArray(body?.items) || body.items.length > CHARACTER_LIMIT)

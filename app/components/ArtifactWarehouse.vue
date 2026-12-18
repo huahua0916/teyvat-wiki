@@ -2,6 +2,7 @@
 import { slots, type ArtifactInput, type Stat } from '~/domain/my-artifacts';
 import { emptyFilters, filterCount, matches, orderArtifacts, showcaseArtifacts } from '~/domain/artifact-warehouse';
 import { readPublicShowcase, readPastedShowcase, StaticShowcaseError } from '~/services/public-showcase';
+import '~/assets/artifact-grid.css';
 import '~/assets/artifact-warehouse.css';
 
 const store = useMyArtifacts();
@@ -132,8 +133,8 @@ async function save(item:ArtifactInput) {
         </button>
       </div>
     </section>
-    <ul v-if="visible.length" id="yr-list" class="yr-library" aria-label="圣遗物卡片">
-      <li v-for="item in visible" :key="item.id"><ArtifactWarehouseCard :item="item"/></li>
+    <ul v-if="visible.length" id="yr-list" class="yr-library artifact-grid" aria-label="圣遗物卡片">
+      <li v-for="item in visible" :key="item.id"><ArtifactWarehouseCard :item="item" :priority="priority"/></li>
     </ul>
     <ArtifactWarehouseTools v-if="active==='filter' || active==='sort'" :mode="active" :items="items" :slot="slot"
       :filters="filters" :sort="priority" @close="close" @filter="filters=$event;close()" @sort="priority=$event;close()"/>

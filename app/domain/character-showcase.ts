@@ -41,7 +41,12 @@ export interface ShowcaseMember {
   gear: CharacterShowcase | null;
   issue?: string;
 }
-export interface CharacterShowcaseResult { uid: string; members: ShowcaseMember[]; public: boolean }
+export interface CharacterShowcaseResult { uid: string; nickname?: string; members: ShowcaseMember[]; public: boolean }
+
+export function showcaseNickname(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length > 128) return;
+  return value.trim() || undefined;
+}
 
 export const showcaseWeapons = new Map(catalog.entries.filter(e => e.kind === 'weapons').map(e => [Number(e.id), e]));
 const validInt = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -88,9 +93,10 @@ export function validateShowcase(value: unknown): CharacterShowcase {
     });
     return {set:piece.set, rarity:piece.rarity, level:piece.level, main:{stat:piece.main.stat,value:piece.main.value}, subs};
   });
+  const nickname = showcaseNickname(p.nickname);
   return {uid:p.uid, at:p.at, level:p.level, ascension:p.ascension, con:p.con, weaponId:p.weaponId,
     weaponLevel:p.weaponLevel, weaponAscension:p.weaponAscension, refine:p.refine, artifacts,
-    ...(typeof p.nickname === 'string' && p.nickname.trim() && p.nickname.length <= 128 ? {nickname:p.nickname.trim()} : {}),
+    ...(nickname ? {nickname} : {}),
     ...(Number.isSafeInteger(p.uidAddedAt) && p.uidAddedAt! >= 0 ? {uidAddedAt:p.uidAddedAt} : {}),
     ...(Number.isSafeInteger(p.rosterPosition) && p.rosterPosition! >= 0 ? {rosterPosition:p.rosterPosition} : {}),
     ...(p.offShowcase === true ? {offShowcase:true} : {}),

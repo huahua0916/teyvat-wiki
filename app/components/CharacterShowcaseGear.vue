@@ -5,6 +5,7 @@ import { artifactCatalog, slots } from '~/domain/my-artifacts';
 import { statLabels, type Stat } from '~/domain/artifact-stats';
 import attackTable from '~/data/showcase-weapon-attack.json';
 import { affixWeight, grade, showcaseProfile } from '~/domain/showcase-score';
+import '~/assets/artifact-grid.css';
 
 const props = defineProps<{ gear: CharacterShowcase; character: Pick<Entry,'name'>; scores: (number | null)[] }>();
 const weapon = computed(() => showcaseWeapons.get(props.gear.weaponId)!);
@@ -69,9 +70,13 @@ function tone(stat: Stat) {
 </script>
 <template>
   <section class="equipment" aria-label="装备一览">
-    <div class="equipment-grid">
+    <div class="equipment-grid artifact-grid">
       <article class="gear blade" :aria-label="'武器 '+weapon.name">
-        <header class="gear-head"><h3>{{ weapon.name }}</h3><small class="weapon-level"><b>精{{ gear.refine }}</b><span>Lv.{{ gear.weaponLevel }}</span></small><ArchiveImage :src="weapon.image" alt=""/></header>
+        <header class="gear-head">
+          <h3>{{ weapon.name }}</h3>
+          <small class="weapon-level"><span>精{{ gear.refine }}</span><span>Lv.{{ gear.weaponLevel }}</span></small>
+          <ArchiveImage :src="weapon.image" alt=""/>
+        </header>
         <div class="attributes weapon-stats">
           <div ref="weaponLine" class="weapon-line"><span v-for="(row,index) in stats" :key="index">{{ row.label }} <b>{{ row.value }}</b></span>
           <span v-if="!stats.length">攻击 —</span></div>
@@ -80,7 +85,12 @@ function tone(stat: Stat) {
       </article>
       <article v-for="(piece,slot) in gear.artifacts" :key="slot" class="gear" :aria-label="slots[slot]">
         <template v-if="piece">
-          <header class="gear-head"><h3>{{ sets.get(piece.set)?.pieces[slot]?.name || slots[slot] }}</h3><span v-if="ratings[slot]" class="piece-score" :data-grade="ratings[slot]?.tier">{{ ratings[slot]?.points }}分 · {{ ratings[slot]?.tier }}</span><small class="enhance">+{{ piece.level }}</small><ArchiveImage :src="sets.get(piece.set)?.pieces[slot]?.image || ''" alt=""/></header>
+          <header class="gear-head">
+            <h3><span class="artifact-card-name">{{ sets.get(piece.set)?.pieces[slot]?.name || slots[slot] }}</span></h3>
+            <span v-if="ratings[slot]" class="piece-score" :data-grade="ratings[slot]?.tier">{{ ratings[slot]?.points }}分 · {{ ratings[slot]?.tier }}</span>
+            <small class="enhance">+{{ piece.level }}</small>
+            <ArchiveImage :src="sets.get(piece.set)?.pieces[slot]?.image || ''" alt=""/>
+          </header>
           <div class="attributes"><span>{{ labels[piece.main.stat] }}</span><b>{{ amount(piece.main.stat,piece.main.value) }}</b></div>
           <div v-for="row in piece.subs" :key="row.stat" class="affix" role="group" :aria-label="toneLabels[tone(row.stat)]+'副词条，'+labels[row.stat]+amount(row.stat,row.value)+(row.upgrades ? '，强化'+row.upgrades+'次' : '')">
             <span class="affix-label" :class="tone(row.stat)"><span class="long">{{ labels[row.stat] }}</span><span class="short">{{ short[row.stat] || labels[row.stat] }}</span></span>
@@ -97,19 +107,17 @@ function tone(stat: Stat) {
   padding:6px 0;
   background:var(--canvas);font:13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;
 }
-.equipment-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));--passive-lines:6;grid-auto-rows:158px;gap:6px 4px}
+.equipment-grid {--passive-lines:6}
 .gear {
   container-type:inline-size;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
   grid-template-rows:52px 25px repeat(4,minmax(0,1fr));
   border:1px solid var(--line);border-radius:5px;background:var(--paper);overflow:hidden;color:var(--ink);
 }
-.gear-head {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:2px 0 2px 5px;background:#ebf0e5;color:#333}
-.gear-head h3 {position:relative;z-index:1;max-width:calc(100% - 43px);margin:0;font:650 12px/1.16 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;word-break:break-all;text-wrap:balance}
-.gear-head small {align-self:flex-start;font:550 11px/14px -apple-system,system-ui,sans-serif}
-.gear-head .weapon-level {display:flex;align-items:center;gap:4px;font-family:inherit;font-size:11px;line-height:1.4;font-weight:400}
-.weapon-level b {font-size:10px;font-weight:600;border-radius:3px;padding:0 3px}
-.weapon-level span {font-weight:600}
-.gear-head :deep(img) {position:absolute;z-index:-1;width:52px;height:52px;right:-4px;top:-3px;object-fit:contain}
+.gear-head {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px;min-width:0;padding:2px 0 2px 5px;background:#ebf0e5;color:#333}
+.gear-head h3 {position:relative;top:2px;z-index:1;max-width:calc(100% - 43px);margin:0;font:650 11px/1.16 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;word-break:break-all;text-wrap:balance}
+.weapon-level,.piece-score {align-self:flex-start;white-space:nowrap;font-size:11px;line-height:1.2}
+.weapon-level {display:flex;align-items:baseline;gap:6px;font-weight:600}
+.gear-head :deep(img) {position:absolute;right:0;top:0;object-fit:contain}
 .attributes {position:relative;display:flex;align-items:center;justify-content:space-between;gap:2px;white-space:nowrap;border-top:1px solid var(--hairline);padding:0 5px;font-size:11px;font-weight:600;color:var(--showcase-title)}
 .attributes::after {content:"";position:absolute;inset-inline:5px;bottom:0;height:1px;background:var(--hairline)}
 .attributes b {font:650 12px/1.1 -apple-system,system-ui,sans-serif;color:var(--ink)}
@@ -124,7 +132,11 @@ function tone(stat: Stat) {
 .ticks {display:inline-flex;gap:.5px;align-items:center;justify-self:center}
 .ticks i {width:3px;height:3px;border-top:1.3px solid currentColor;border-right:1.3px solid currentColor;transform:rotate(45deg)}
 .value {justify-self:end;font:400 11.5px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.blade {grid-template-rows:52px 25px minmax(0,1fr)}.blade .gear-head :deep(img) {width:57px;height:57px}
+.blade {grid-template-rows:52px 25px minmax(0,1fr)}
+/* Leave room for five characters per line and keep weapon tips inside the header. */
+.blade .gear-head {--weapon-size:min(50px, 100cqi - 62px);padding-right:calc(var(--weapon-size) + 2px)}
+.blade .gear-head h3 {max-width:none}
+.blade .gear-head :deep(img) {width:var(--weapon-size);height:calc(100% - 2px);right:1px;top:1px}
 .weapon-stats {display:block;align-content:center;padding-inline:3px;color:var(--showcase-copy);font-size:11px;line-height:1.2;font-weight:400;overflow:hidden}
 .weapon-line {display:flex;align-items:baseline;justify-content:space-between;gap:3px;min-width:max-content;transform-origin:left center}
 .weapon-stats b {font-size:inherit;line-height:inherit}
@@ -133,15 +145,16 @@ function tone(stat: Stat) {
 .passive b {color:#916622;font-weight:650}
 .passive button {font:inherit;color:var(--green)}.empty {color:var(--showcase-copy);padding:6px}
 @container(max-width:130px){.long{display:none}.short{display:inline}}
-@container(max-width:110px){.gear-head{padding-left:4px}:is(.blade,.gear) .gear-head :deep(img){width:42px;height:46px;right:-3px;top:0}.gear-head h3{max-width:calc(100% - 35px)}.affix{padding-inline:2px}}
+@container(max-width:110px){.gear-head{padding-left:4px}.gear-head h3{max-width:calc(100% - 35px)}.affix{padding-inline:2px}}
 @container(max-width:105px){.affix .affix-label{padding-inline-start:5px}}
 @container(max-width:91px){.attributes{font-size:10px;padding-inline:2px}.attributes b{font-size:11px}.affix,.value{font-size:10px}.ticks i{width:2px;height:2px}.weapon-stats,.weapon-stats b{font-size:11px}}
-@container(max-width:338px){.equipment-grid{grid-auto-rows:159px;gap:5px 3px}}
-@container(max-width:320px){.equipment-grid{grid-auto-rows:171px;--passive-lines:7}}
+@container(max-width:320px){.equipment-grid{--passive-lines:7}}
 .gear:not(.blade) .attributes {color:var(--ink);font-weight:500}
 .gear:not(.blade) .attributes b {color:inherit;font-weight:inherit}
-.gear:not(.blade) .gear-head :deep(img) {width:42px;height:42px;right:-1px;top:-2px}
-.piece-score {align-self:flex-start;white-space:nowrap;font:italic 650 11px/1.2 "PingFang SC",system-ui,sans-serif}
-.gear-head .enhance {position:absolute;right:3px;bottom:3px;padding:0 3px;border-radius:3px;background:var(--paper);color:var(--ink);font:600 10px/13px system-ui,sans-serif}
+.gear:not(.blade) .gear-head h3 {--name-overlap:11px;z-index:0}
+.gear:not(.blade) .gear-head :deep(img) {z-index:1;width:42px;height:42px}
+.piece-score {font-style:italic;font-weight:650;font-family:"PingFang SC",system-ui,sans-serif}
+.gear-head .enhance {position:absolute;z-index:2;right:3px;bottom:3px;padding:0 3px;border-radius:3px;background:var(--paper);color:var(--ink);font:600 10px/13px system-ui,sans-serif}
+@container(max-width:110px){.piece-score{font-size:10px;line-height:13.2px}}
 @container(max-width:104px){.gear:not(.blade) .gear-head :deep(img){width:31px;height:30px}.gear:not(.blade) h3{max-width:calc(100% - 26px)}.gear-head .enhance{top:24px;bottom:auto;right:2px;font-size:9px;line-height:10px}}
 </style>

@@ -1,0 +1,24 @@
+/* The showcase and the warehouse use the same three-column equipment grid. */
+.artifact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 158px;
+  gap: 6px 4px;
+}
+@container (max-width: 338px) {
+  .artifact-grid { grid-auto-rows: 159px; gap: 5px 3px; }
+}
+@container (max-width: 320px) {
+  .artifact-grid { grid-auto-rows: 171px; }
+}
+
+/* Let the last few pixels of the name fade underneath the artwork. */
+.artifact-card-name {
+  display: block;
+  width: calc(100% + var(--name-overlap, 10px));
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+  mask-image: linear-gradient(to right, #000 calc(100% - 17px), transparent);
+}

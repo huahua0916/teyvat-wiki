@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { characterCatalog, characterShowcases, type CharacterInput } from '~/domain/my-characters';
-import { showcaseWeapons, type CharacterShowcase } from '~/domain/character-showcase';
+import { showcaseNickname, showcaseWeapons, type CharacterShowcase } from '~/domain/character-showcase';
+import { readMissingNicknames } from '~/services/public-showcase';
 import { showcaseScore, type ShowcaseBaseStats } from '~/domain/showcase-score';
 import baseStatsIndex from '~/data/showcase-base-stats.json';
 
@@ -30,7 +31,10 @@ const groups = computed(() => {
 });
 const managing = ref(false);
 function playerName(roster: Member[]) {
-  return roster.find(m => m.gear.nickname)?.gear.nickname ?? '旅行者';
+  for (const {gear} of roster) {
+    const nickname = showcaseNickname(gear.nickname);
+    if (nickname) return nickname;
+  }
 }
 const accounts = computed(() => [...groups.value]
   .map(([uid, members]) => ({
@@ -39,6 +43,24 @@ const accounts = computed(() => [...groups.value]
     addedAt: Math.min(...members.map(m => m.gear.uidAddedAt ?? 0)),
   }))
   .sort((a,b) => a.addedAt - b.addedAt || a.uid.localeCompare(b.uid)));
+
+const showcaseApi = useRuntimeConfig().app.baseURL.replace(/\/$/, '') + '/api/showcase';
+const attempted = new Set<string>();
+watch([store.owner, accounts], async ([owner, list], [previousOwner], onCleanup) => {
+  if (owner !== previousOwner) attempted.clear();
+  const missing = list.filter(a => !a.nickname && !attempted.has(a.uid)).map(a => a.uid);
+  if (!missing.length) return;
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  const names = await readMissingNicknames(showcaseApi, missing, controller.signal);
+  if (controller.signal.aborted) return;
+  // Reloading after a successful write must not retry other, unavailable UIDs in a loop.
+  for (const key of missing) attempted.add(key);
+  await store.fillNicknames(owner, names).catch(() => {
+    // A later visit can retry without interrupting the saved roster.
+  });
+}, {immediate: import.meta.client});
+
 const baseStats: Partial<Record<string, ShowcaseBaseStats>> = baseStatsIndex;
 const members = computed(() => (groups.value.get(uid.value) ?? []).map(({character, gear}) => ({
   character, gear,
@@ -86,7 +108,7 @@ watch(() => route.fullPath, (_, before) => {
 
 <template>
   <div class="showcase-page tool-page has-quick-nav">
-    <DetailQuickNav section="tools" title="我的角色" hide-tool-links :back-action="home ? undefined : parentPage" :home-to="home ? undefined : '/my-characters'"/>
+    <DetailQuickNav section="tools" title="我的角色" hide-tool-links :back-action="home ? undefined : parentPage" />
     <div class="showcase-body" :class="{'uid-home': home, 'roster-body': uid && !characterId, 'detail-body': !!characterId}">
       <p v-if="store.error.value" class="failure" role="alert">{{ store.error.value }} <button class="collection-link" @click="store.load()">重新加载</button></p>
       <template v-if="home">
@@ -100,13 +122,13 @@ watch(() => route.fullPath, (_, before) => {
           <ul id="showcase-uids" class="uid-list">
             <li v-for="account in accounts" :key="account.uid">
               <NuxtLink class="uid-link" :to="{path:'/my-characters', query:{uid:account.uid}}"
-                :aria-label="'查看'+account.nickname+'的角色面板，UID '+account.uid">
-                <span class="nickname" dir="auto">{{ account.nickname }}</span>
+                :aria-label="'查看'+(account.nickname ? account.nickname+'的' : '')+'角色面板，UID '+account.uid">
+                <span class="nickname" dir="auto">{{ account.nickname ?? '—' }}</span>
                 <span class="uid-number">{{ account.uid }}</span>
                 <svg v-if="!managing" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
               </NuxtLink>
               <button v-if="managing" type="button" class="remove" :disabled="store.busy.value"
-                :aria-label="'移除'+account.nickname+'，UID '+account.uid" @click="removeUid(account.uid)">
+                :aria-label="'移除'+(account.nickname ?? '')+'，UID '+account.uid" @click="removeUid(account.uid)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
               </button>
             </li>
@@ -115,7 +137,7 @@ watch(() => route.fullPath, (_, before) => {
       </template>
       <p v-else-if="!store.ready.value && !store.error.value" class="empty" role="status">正在读取展柜…</p>
       <template v-else-if="store.ready.value && members.length && !characterId">
-        <CharacterUidImport ref="lookupForm" :key="uid+'-'+store.owner.value" :uid="uid" :nickname="playerName(members)"
+        <CharacterUidImport ref="lookupForm" :key="uid+'-'+store.owner.value" :uid="uid" :nickname="playerName(members) ?? '—'"
           :save="saveLookup" :disabled="store.busy.value"/>
         <section class="members" aria-labelledby="roster-title">
           <div class="roster-columns headings">

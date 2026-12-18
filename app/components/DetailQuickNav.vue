@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Kind, ResourceKind } from "~/types";
 import type { PageVisit } from "~/utils/page-history";
-const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean; homeTo?: string }>();
+const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean }>();
 const router = useRouter();
 const route = useRoute();
 const visits = useState<PageVisit[]>("page-history", () => []);
@@ -64,9 +64,9 @@ function scrollToTop() {
     <span class="pagebar-title" :title="title">{{ title }}</span>
     <NuxtLink
       class="pagebar-home"
-      :to="homeTo || (section === 'tools' ? '/#damage-calculator' : '/')"
-      :aria-label="homeTo ? '返回我的角色首页' : '返回首页'"
-      :title="homeTo ? '返回我的角色首页' : '返回首页'"
+      :to="section === 'tools' ? '/#damage-calculator' : '/'"
+      aria-label="返回首页"
+      title="返回首页"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" />

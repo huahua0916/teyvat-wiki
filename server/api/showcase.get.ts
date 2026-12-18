@@ -30,10 +30,7 @@ async function requestShowcase(uid:string) {
     return record;
   } catch {throw fail(502,'暂时无法读取这份展柜的配装数据。');}
 }
-export default defineEventHandler(async event => {
-  setResponseHeader(event,'Cache-Control','private, no-store');
-  const uid=getQuery(event).uid;
-  if (typeof uid!=='string' || !/^\d{9,10}$/.test(uid)) throw fail(400,'请输入 9 或 10 位数字 UID。');
+function getShowcase(uid:string) {
   const cached=cache.get(uid);
   if (cached && cached.until>Date.now()) return cached.record;
   const existing=pending.get(uid);
@@ -42,4 +39,11 @@ export default defineEventHandler(async event => {
   const request=requestShowcase(uid).finally(()=>pending.delete(uid));
   pending.set(uid,request);
   return request;
+}
+export default defineEventHandler(async event => {
+  setResponseHeader(event,'Cache-Control','private, no-store');
+  const {uid, profile}=getQuery(event);
+  if (typeof uid!=='string' || !/^\d{9,10}$/.test(uid)) throw fail(400,'请输入 9 或 10 位数字 UID。');
+  const record = await getShowcase(uid);
+  return profile === '1' ? {uid, nickname:record.nickname} : record;
 });

@@ -14,6 +14,7 @@ import { fullLevelMainValue } from '../app/domain/artifact-entry.ts';
 import { mainStats, subStats } from '../app/domain/artifact-stats.ts';
 import { calculate, defaultBuild, defaultEnemy } from '../app/calculator/engine.ts';
 import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
+import { readMissingNicknames } from '../app/services/public-showcase.ts';
 const plan = (name='融化配装',rarity=5): CharacterPlan => ({id:randomUUID(),name,artifacts:mainStats.map((stats,slot)=>({id:randomUUID(),set:'wanderer',slot,rarity,level:rarity===5?20:16,main:{stat:stats[0]!,value:fullLevelMainValue(rarity,slot,stats[0]!)},subs:subStats.filter(s=>s!==stats[0]).slice(0,4).map(stat=>({stat,value:5})),note:'',locked:false}))});
 test('character plans validate identity, all five slots, names and limits',()=>{
   const p=plan();
@@ -73,6 +74,33 @@ test('showcase preserves player names and import order across refreshes and old 
   assert.deepEqual(renamed.map(item=>item.showcase?.nickname),['清心','清心']);
   assert.ok(renamed.every(item=>item.showcase?.uidAddedAt===42));
 });
+test('old showcases can recover a public nickname even when character details are hidden', () => {
+  const uid = '123456789';
+  const profile = (nickname: string) => normalizeShowcase({uid, playerInfo:{nickname}}, uid);
+  assert.equal(profile(' 清心 ').nickname, '清心');
+  assert.equal(profile('旅行者').nickname, '旅行者');
+  assert.equal(profile('  ').nickname, undefined);
+  assert.equal(profile('雨'.repeat(129)).nickname, undefined);
+  assert.deepEqual(profile('清心').members, []);
+});
+
+test('background nickname lookups check the UID, tolerate missing data and stop on rate limits', async t => {
+  const ids = ['123456789','123456780','123456781','123456782','123456783','123456784'];
+  const responses = [
+    Response.json({uid:ids[0],nickname:' 清心 '}),
+    Response.json({uid:ids[0],nickname:'不匹配'}),
+    Response.json({uid:ids[2],nickname:'  '}),
+    Response.json({}, {status:502}),
+    Response.json({}, {status:429}),
+  ];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => responses.shift()!);
+  const names = await readMissingNicknames('/api/showcase', ids, new AbortController().signal);
+  assert.deepEqual([...names], [[ids[0],'清心']]);
+  assert.equal(fetch.mock.callCount(), 5);
+  await readMissingNicknames('/api/showcase', ids, AbortSignal.abort());
+  assert.equal(fetch.mock.callCount(), 5);
+});
+
 test('account plans persist through restart, isolate owners, prevent CSRF and concurrent overwrite, and import without replacing',async(t)=>{
   const dir=await mkdtemp(join(tmpdir(),'teyvat-characters-'));
   const config={baseURL:'http://127.0.0.1:3100',secret:randomBytes(48).toString('hex'),sqlitePath:join(dir,'test.sqlite')};
@@ -149,12 +177,27 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
   assert.equal(g.showcase?.offShowcase,undefined);
   assert.equal(g.showcase?.rosterPosition,1);
+  const patch = {owner:userId, nicknames:{[gear.uid]:' 星星 ', [secondUid.uid]:'清心'}};
+  assert.equal((await call('PATCH', first, patch, 'https://evil.test')).status,403);
+  assert.equal((await call('PATCH', second, patch)).status,409);
+  assert.equal((await call('PATCH', first, {owner:userId,nicknames:{bad:'晴'}})).status,400);
+  assert.equal((await call('PATCH', first, {owner:userId,nicknames:{[gear.uid]:' '}})).status,400);
+  assert.equal((await call('PATCH', first, patch)).status,200);
+  const repaired = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
+  assert.deepEqual(repaired.showcase,{...g.showcase,nickname:'星星'});
+  assert.deepEqual(repaired.otherShowcases,[{...g.otherShowcases![0],nickname:'清心'}]);
+  assert.deepEqual(repaired.plans,g.plans);
+  assert.equal(repaired.version,g.version+1);
+  assert.equal((await call('PATCH', first, {owner:userId,nicknames:{[gear.uid]:'过期昵称'}})).status,200);
+  assert.deepEqual((await store.list(userId)).find(row => row.id===GANYU_ID),repaired);
   assert.equal((await call('DELETE',first,{uids:['invalid']})).status,400);
   await call('DELETE',second,{uids:[gear.uid]});
   assert.equal((await store.list(userId)).find(row => row.id===GANYU_ID)?.showcase?.uid,gear.uid);
   assert.equal((await call('DELETE',first,{uids:[gear.uid]})).status,200);
+  assert.equal((await call('PATCH',first,patch)).status,200);
   g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
   assert.equal(g.showcase?.uid,secondUid.uid);
+  assert.equal(g.showcase?.nickname,'清心');
   assert.equal(g.otherShowcases,undefined);
   await call('DELETE',first,{uids:[gear.uid,secondUid.uid]});
   g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;

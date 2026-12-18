@@ -1,4 +1,4 @@
-import { validateShowcase, type CharacterShowcase } from './character-showcase.ts';
+import { showcaseNickname, validateShowcase, type CharacterShowcase } from './character-showcase.ts';
 import artifactValues from './artifact-values.json' with {type:'json'};
 import { fullLevelMainValue } from './artifact-entry.ts';
 import catalog from '../data/catalog.json' with { type: 'json' };
@@ -75,6 +75,20 @@ export function characterShowcases(c: CharacterInput) {
   return c.showcase ? [c.showcase, ...(c.otherShowcases ?? [])] : [];
 }
 
+// Apply only the missing metadata to the latest saved records, never the gear from a background lookup.
+export function fillShowcaseNicknames(record: CharacterInput, names: ReadonlyMap<string, string>): CharacterInput | null {
+  let changed = false;
+  const gear = characterShowcases(record).map(item => {
+    const nickname = names.get(item.uid);
+    if (!nickname || showcaseNickname(item.nickname)) return item;
+    changed = true;
+    return {...item, nickname};
+  });
+  if (!changed) return null;
+  const [showcase, ...otherShowcases] = gear;
+  return {id:record.id, plans:record.plans, showcase, ...(otherShowcases.length ? {otherShowcases} : {})};
+}
+
 // A complete UID lookup records the display order and retains the last gear of absent members.
 export function prepareShowcaseRoster(existing: CharacterInput[], incoming: CharacterInput[], uid: string) {
   if (!/^\d{9,10}$/.test(uid) || !incoming.length ||
@@ -108,10 +122,11 @@ export function withoutShowcaseUids(record: CharacterInput, uids: ReadonlySet<st
 
 // A fresh lookup may contain a new read time even when the equipment is identical.
 export function mergeCharacterShowcase(existing: CharacterInput, incoming: CharacterInput) {
-  const gear = incoming.showcase;
-  if (!gear) return null;
+  const incomingGear = incoming.showcase;
+  if (!incomingGear) return null;
   const records = characterShowcases(existing);
-  const previous = records.find(s => s.uid === gear.uid);
+  const previous = records.find(s => s.uid === incomingGear.uid);
+  const gear = !incomingGear.nickname && previous?.nickname ? {...incomingGear, nickname:previous.nickname} : incomingGear;
   if (previous && JSON.stringify({...previous, at:gear.at}) === JSON.stringify(gear)) return null;
   if (gear.offShowcase && previous && existing.showcase?.uid !== gear.uid) {
     return {...existing, otherShowcases:records.slice(1).map(row => row.uid === gear.uid ? gear : row)};

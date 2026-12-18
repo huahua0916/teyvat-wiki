@@ -57,6 +57,14 @@ export function useMyCharacters() {
         }).catch(() => { /* The request above exposes its error in the UI. */ });
     }
     const load = () => refreshStore(true);
+    async function fillNicknames(scope: string, names: ReadonlyMap<string, string>) {
+        if (!names.size || !ready.value || scope !== owner.value) return;
+        if (scope === 'guest') await guestCharacters.fillNicknames(names);
+        else await $fetch('/api/my-characters', {
+            method: 'PATCH', body: { owner: scope, nicknames: Object.fromEntries(names) }, retry: 0, timeout: 10000,
+        });
+        if (scope === owner.value) await load();
+    }
     async function mutate<T>(operation: (scope: string) => Promise<T>): Promise<T> {
         if (!ready.value)
             throw new Error('角色库尚未加载，请稍后重试。');
@@ -113,5 +121,5 @@ export function useMyCharacters() {
     };
     onMounted(() => window.addEventListener('focus', onFocus));
     onBeforeUnmount(() => window.removeEventListener('focus', onFocus));
-    return { items, owner, ready, loading, busy, error, load, add, update, remove, removeShowcases };
+    return { items, owner, ready, loading, busy, error, load, add, update, remove, removeShowcases, fillNicknames };
 }
