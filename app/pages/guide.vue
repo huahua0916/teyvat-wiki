@@ -85,7 +85,10 @@ useSeoMeta({
               >genshin-db ↗</a
             >
           </li>
-          <li>来源版本：{{ meta.sourceVersion }}</li>
+          <li>基础库版本为 {{ meta.sourceVersion }}，另收录
+            <a :href="meta.supplement" target="_blank" rel="noreferrer">7.3 游戏配置 ↗</a>
+            和 <a href="https://gi.yatta.moe/" target="_blank" rel="noreferrer">Project Amber 角色资料 ↗</a>。
+          </li>
           <li>导入日期：{{ meta.importedAt.slice(0, 10) }}</li>
           <li>覆盖状态：{{ meta.coverage }}</li>
         </ul>

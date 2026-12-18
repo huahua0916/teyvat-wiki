@@ -2406,5 +2406,83 @@
         "image": "/images/assets/UI_RelicIcon_15048_3.png"
       }
     ]
+  },
+  {
+    "id": "15049",
+    "catalogId": 15049,
+    "name": "肇史之遗",
+    "releaseVersion": "7.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "恩典之华",
+        "image": "/images/assets/UI_RelicIcon_15049_4.png"
+      },
+      {
+        "name": "承命之翎",
+        "image": "/images/assets/UI_RelicIcon_15049_2.png"
+      },
+      {
+        "name": "含信之晷",
+        "image": "/images/assets/UI_RelicIcon_15049_5.png"
+      },
+      {
+        "name": "坚贞之盏",
+        "image": "/images/assets/UI_RelicIcon_15049_1.png"
+      },
+      {
+        "name": "公义之冕",
+        "image": "/images/assets/UI_RelicIcon_15049_3.png"
+      }
+    ]
+  },
+  {
+    "id": "15050",
+    "catalogId": 15050,
+    "name": "遥天奉翠华引",
+    "releaseVersion": "7.3",
+    "rarities": [
+      4,
+      5
+    ],
+    "slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "pieces": [
+      {
+        "name": "尘露一捻",
+        "image": "/images/assets/UI_RelicIcon_15050_4.png"
+      },
+      {
+        "name": "清溪拾羽",
+        "image": "/images/assets/UI_RelicIcon_15050_2.png"
+      },
+      {
+        "name": "玉漏眠迟",
+        "image": "/images/assets/UI_RelicIcon_15050_5.png"
+      },
+      {
+        "name": "韶景倾杯",
+        "image": "/images/assets/UI_RelicIcon_15050_1.png"
+      },
+      {
+        "name": "晴云选冠",
+        "image": "/images/assets/UI_RelicIcon_15050_3.png"
+      }
+    ]
   }
 ]

@@ -116,8 +116,8 @@ test("every artifact domain lists exactly the sets, rarities and difficulties in
     }
   }
 });
-test("artifact pages publish the checked 7.2 acquisition records and shared boss rewards", () => {
-  const groups = json("scripts/data/artifact-acquisition-7.2.json");
+test("artifact pages publish the checked 7.3 acquisition records and shared boss rewards", () => {
+  const groups = json("scripts/data/artifact-acquisition-7.3.json");
   const sets = catalog.filter(entry => entry.kind === "artifacts");
   const knownIds = new Set(sets.map(set => Number(set.id)));
   for (const group of groups) {
@@ -140,17 +140,19 @@ test("artifact pages publish the checked 7.2 acquisition records and shared boss
     for (const card of drops.filter(item => item.url.includes("/26050701#"))) assert.equal(card.title, "深海龙蜥之群");
   }
   const idsFor = title => [...records].filter(([, items]) => items.some(item => item.title === title)).map(([id]) => id).sort();
-  assert.equal(idsFor("还圣奥迹").length, 40);
+  assert.equal(idsFor("还圣奥迹").length, 42);
   assert.ok(idsFor("还圣奥迹").includes(15042));
-  assert.ok(!idsFor("还圣奥迹").includes(15043));
+  assert.ok(idsFor("还圣奥迹").includes(15043));
+  assert.ok(idsFor("还圣奥迹").includes(15044));
+  assert.ok(!idsFor("还圣奥迹").includes(15045));
   assert.deepEqual(idsFor("圣言自明机"), sets.filter(set => set.rarity === 5).map(set => Number(set.id)).sort());
-  assert.deepEqual(idsFor("深境螺旋"), [10005, 10007, 10009, 15001, 15003, 15047, 15048]);
+  assert.deepEqual(idsFor("深境螺旋"), [10005, 10007, 10009, 15001, 15003, 15049, 15050]);
   for (const [id, gift] of [[10005, "醉今朝（2星战狂的翎羽）"], [10012, "蒂玛乌斯（2星学士的时钟）"]]) {
     assert.ok(records.get(id).some(item => item.title === "对话赠礼" && item.description.includes(gift)));
   }
 });
 test("all fixed-version recipes preserve the product, method, costs and every ingredient", () => {
-  const { recipes, unlistedIngredients } = json("scripts/data/material-recipes-7.2.json");
+  const { recipes, unlistedIngredients } = json("scripts/data/material-recipes-7.3.json");
   const ids = new Set(
     resources.filter((e) => e.kind === "materials").map((e) => e.id),
   );
@@ -258,7 +260,7 @@ test("Azhdaha includes every gem grade from all four weekly rotations", () => {
   for (const id of expected) assert.ok(json(`app/data/resources/materials/${id}.json`).enemies.some(e => e.id === boss.id));
 });
 test("each selectable enemy state publishes its own matching mechanic", () => {
-  const mechanics = json("scripts/data/enemy-phase-mechanics-7.2.json");
+  const mechanics = json("scripts/data/enemy-phase-mechanics-7.3.json");
   const selectable = new Set<string>();
   for (const entry of resources.filter(e => e.kind === "enemies")) {
     const { combat } = json(`app/data/resources/enemies/${entry.id}.json`);
@@ -308,7 +310,7 @@ test("single-state enemies show one verified mechanic only when applicable", () 
   assert.equal(notes("21010101"), "");
 });
 test("overworld levels and stats use the correct encounter and source template", () => {
-  const { curves, records } = json("scripts/data/enemy-templates-7.2.json");
+  const { curves, records } = json("scripts/data/enemy-templates-7.3.json");
   assert.equal(records["26060101"].actorId, 26060101);
   assert.equal(records["26060301"].actorId, 26060301);
   assert.equal(records["26160302"].actorId, 26170101);
@@ -331,7 +333,7 @@ test("overworld levels and stats use the correct encounter and source template",
   }
 });
 test("trounce difficulties use the playable encounter and its individual health bars", () => {
-  const { curves, records } = json("scripts/data/enemy-templates-7.2.json");
+  const { curves, records } = json("scripts/data/enemy-templates-7.3.json");
   let domains = 0, difficulties = 0;
   for (const { id } of resources.filter(entry => entry.kind === "enemies")) {
     const enemy = json(`app/data/resources/enemies/${id}.json`);
@@ -356,8 +358,8 @@ test("trounce difficulties use the playable encounter and its individual health 
     domains++;
     difficulties += rows.length;
   }
-  assert.equal(domains, 13);
-  assert.equal(difficulties, 54);
+  assert.equal(domains, 14);
+  assert.equal(difficulties, 58);
   const hpAt90 = (id: string) => json(`app/data/resources/enemies/${id}.json`).domainStats.at(-1).forms.map(form => form.hp);
   assert.deepEqual(hpAt90("29030101"), [146125, 146125, 243541]);
   assert.deepEqual(hpAt90("29050101"), [371003, 742006]);

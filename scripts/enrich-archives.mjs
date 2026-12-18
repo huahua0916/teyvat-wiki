@@ -1,7 +1,7 @@
-import db from "./lib/source-db.mjs";
-import templates from "./data/enemy-templates-7.2.json" with { type: "json" };
-import field from "./data/enemy-field-records-7.2.json" with { type: "json" };
-import phaseMechanics from "./data/enemy-phase-mechanics-7.2.json" with { type: "json" };
+import db, { releaseSource } from "./lib/source-db.mjs";
+import templates from "./data/enemy-templates-7.3.json" with { type: "json" };
+import field from "./data/enemy-field-records-7.3.json" with { type: "json" };
+import phaseMechanics from "./data/enemy-phase-mechanics-7.3.json" with { type: "json" };
 import mechanicNotes from "./data/enemy-mechanic-notes-7.2.json" with { type: "json" };
 import patrols from "./data/enemy-patrols.json" with { type: "json" };
 import { patrolStops } from "./lib/enemy-patrols.mjs";
@@ -22,7 +22,7 @@ const all = (kind) =>
 const catalog = await json("app/data/catalog.json"),
   resources = await json("app/data/resource-catalog.json");
 const weaponSources = await json("scripts/data/weapon-acquisition-source.json");
-const artifactSources = await json("scripts/data/artifact-acquisition-7.2.json");
+const artifactSources = await json("scripts/data/artifact-acquisition-7.3.json");
 const wishHistory = await json("scripts/data/weapon-wish-history.json");
 const { entrance } = createLocationResolver(
   await json("scripts/data/map-labels.json"),
@@ -56,7 +56,7 @@ function artifactDomainMethods(setName) {
       title: entranceName,
       description: `${regionName} · 圣遗物秘境 · ${ranges.join("、")}`,
       url: entrance(entranceName)?.url,
-      source: sourceUrl,
+      source: levels[0].version === "7.3" ? releaseSource : sourceUrl,
     });
   }
   return methods;
@@ -149,7 +149,7 @@ for (const entry of catalog.entries) {
 await save("app/data/catalog.json", catalog);
 await save("app/data/showcase-base-stats.json", showcaseBases);
 let recipes = 0;
-const recipeSource = await json("scripts/data/material-recipes-7.2.json");
+const recipeSource = await json("scripts/data/material-recipes-7.3.json");
 const recipesByResult = Map.groupBy(recipeSource.recipes, (r) => String(r.resultId));
 const materialEntries = new Map(resources.entries.filter((e) => e.kind === "materials").map((e) => [e.id, e]));
 for (const entry of resources.entries.filter((e) => e.kind === "materials")) {
@@ -287,7 +287,7 @@ for (const enemy of enemies) {
     });
   }
   enemy.combat = { states, notes, source,
-    sourceNote: source === templates.source ? "7.2 敌人模板基础抗性。" : "对应所列战斗状态。" };
+    sourceNote: source === templates.source ? "7.3 敌人模板基础抗性。" : "对应所列战斗状态。" };
   const sources = new Set([source]);
   if (single) {
     sources.add(field.wiki + single.revision);

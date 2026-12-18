@@ -494,7 +494,28 @@ import {
   activeGearControls,
   equipmentEffects,
 } from "../app/calculator/gear.ts";
-import db from "genshin-db";
+import db from "../scripts/lib/source-db.mjs";
+
+test("7.3 gear separates Silverdawn attack, Cryo-only crit and skill/burst bonuses", () => {
+  const b = defaultBuild();
+  b.weaponId = 15517;
+  equip(b, "15049");
+  const base = run(b).panel!.baseAtk;
+  close(run(b).panel!.atk, base * 1.18);
+  close(row(b, "arrow").cr, 0.05);
+  b.conditions.gear = { silverDawn: 1, epochalSpark: 1 };
+  close(run(b).panel!.atk, base * 1.58);
+  close(row(b, "arrow").cr, 0.25);
+  close(row(b, "normal1").cr, 0.05);
+  b.refinement = 5;
+  close(run(b).panel!.atk, base * 2.06);
+  equip(b, "15050");
+  close(run(b).panel!.er, 1.2);
+  close(row(b, "skillCast").bonus, 0.25);
+  close(row(b, "burst").bonus, 0.25);
+  close(row(b, "arrow").bonus, 0);
+  close(row(b, "arrow").cr, 0.05);
+});
 
 test("calculator catalog covers every source bow and artifact set, every legal level and refinement", () => {
   db.setOptions({

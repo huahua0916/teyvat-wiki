@@ -1,5 +1,5 @@
 import { focusPoints, mapUrl } from "./map-focus.mjs";
-import field from "../data/enemy-field-records-7.2.json" with { type: "json" };
+import field from "../data/enemy-field-records-7.3.json" with { type: "json" };
 import patrols from "../data/enemy-patrols.json" with { type: "json" };
 import { cleanResourceText } from "./resource-links.mjs";
 // Explicit aliases, never fuzzy-match unrelated enemy variants.
@@ -21,6 +21,7 @@ const weeklyEntrances = {
   门扉前的弈局: "待解「弈局」",
   "「博士」": "赝月的研究所",
   多托雷: "万有涅槃缚境",
+  永恒超验统辖矩阵: "独生者的移涌",
 };
 const normalize = (s) =>
   cleanResourceText(s)

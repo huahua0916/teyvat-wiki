@@ -107,7 +107,9 @@ test("weekly materials group only by their shared boss and remain individually a
   const weekly = families.filter((f) => f.grouping === "weekly-boss");
   const materials = catalog.entries.filter((e) => e.subcategory === "周本材料");
   assert.equal(weekly.flatMap((f) => f.members).length, materials.length);
-  assert.equal(weekly.length, 14);
+  assert.equal(weekly.length, 15);
+  assert.deepEqual(weekly.find(f => f.weeklyBoss.id === "29170101").members.map(m => m.id),
+    ["113094", "113095", "113096"]);
   for (const f of weekly) {
     assert.equal(f.members.length, 3);
     assert.equal(f.name, f.weeklyBoss.name);

@@ -95,6 +95,7 @@
   "12433": {"name": "万能钥匙", "revision": 686146, "methods": [{"title": "锻造", "description": "在挪德卡莱那夏镇向柳佳兑换图谱后锻造。"}]},
   "12435": {"name": "金律铸影", "revision": 686408, "methods": [{"title": "纪行宝匣", "description": "解锁珍珠纪行并达到纪行 30 级后，可在武器奖励中选择。"}]},
   "12436": {"name": "救赎之斩", "revision": 686226, "methods": [{"title": "锻造", "description": "在至冬堡向库兹米切夫兑换图谱后锻造。"}]},
+  "12438": {"name": "炎烈狮牙", "refinementMaterialId": "200130", "revision": 696417, "methods": [{"title": "限时活动奖励", "description": "7.3 版本「风之歌与花之名」活动奖励。"}]},
   "12501": {"name": "天空之傲", "revision": 686188, "wish": true},
   "12502": {"name": "狼的末路", "revision": 686261, "wish": true},
   "12503": {"name": "松籁响起之时", "revision": 687717, "wish": true},
@@ -106,6 +107,7 @@
   "12514": {"name": "焚曜千阳", "revision": 686432, "wish": true},
   "12515": {"name": "狼的武功歌", "revision": 686267, "wish": true},
   "12516": {"name": "超越之匙", "revision": 686343, "wish": true},
+  "12517": {"name": "春潮", "revision": 697651, "wish": true},
   "13101": {"name": "新手长枪", "revision": 686228, "methods": [{"title": "角色初始装备", "description": "获得使用该类武器的角色时随角色附带。"}, {"title": "宝箱获取", "description": "探索时开启宝箱有机会获得。"}, {"title": "商店购买", "description": "可用摩拉在武器商店购买。"}, {"title": "探索调查", "description": "调查野外的武器调查点有机会获得。"}]},
   "13201": {"name": "铁尖枪", "revision": 686354, "methods": [{"title": "宝箱获取", "description": "探索时开启宝箱有机会获得。"}, {"title": "商店购买", "description": "可用摩拉在武器商店购买。"}, {"title": "探索调查", "description": "调查野外的武器调查点有机会获得。"}]},
   "13301": {"name": "白缨枪", "revision": 686274, "methods": [{"title": "宝箱获取", "description": "开启璃月地区的宝箱有机会获得。"}]},
@@ -254,5 +256,6 @@
   "15513": {"name": "白雨心弦", "revision": 688419, "wish": true},
   "15514": {"name": "星鹫赤羽", "revision": 686236, "wish": true},
   "15515": {"name": "黎明破晓之史", "revision": 686430, "wish": true},
-  "15516": {"name": "霜结的誓金枝", "revision": 686410, "wish": true}
+  "15516": {"name": "霜结的誓金枝", "revision": 686410, "wish": true},
+  "15517": {"name": "银昼", "revision": 697650, "wish": true}
 }

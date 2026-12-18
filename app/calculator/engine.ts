@@ -593,6 +593,7 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
         cr +
           blizzardCR +
           effects.targetCR +
+          (element === "cryo" ? effects.cryoCR : 0) +
           (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
            selectedReactionHits(e).includes("arrow") &&
            ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? 0.16 : 0) +

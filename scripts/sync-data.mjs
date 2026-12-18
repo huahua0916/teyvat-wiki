@@ -1,4 +1,4 @@
-import db from "./lib/source-db.mjs";
+import db, { releaseSource } from "./lib/source-db.mjs";
 import {
   cleanDescription,
   descriptionTerms,
@@ -168,6 +168,7 @@ for (const kind of ["characters", "weapons", "artifacts"]) {
       info("命之座", x.constellation);
       info("中文声优", x.cv?.chinese);
       const traveler = ["空", "荧"].includes(x.name);
+      if (x.id === 10000149) entry.tags.push("冰之女皇", "至冬女皇");
       if (traveler) entry.tags.push("旅行者", "主角");
       const names = traveler
         ? db
@@ -335,8 +336,9 @@ for (const key of after.keys()) {
 const meta = {
   source: "https://github.com/theBowja/genshin-db",
   sourceVersion: version,
+  supplement: releaseSource,
   importedAt: new Date().toISOString(),
-  coverage: "来源快照 · 正式服覆盖待核对",
+  coverage: "含 7.3 版本补充数据",
   counts: Object.fromEntries(
     ["characters", "weapons", "artifacts"].map((k) => [
       k,

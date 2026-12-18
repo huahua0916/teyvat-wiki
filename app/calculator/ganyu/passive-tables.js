@@ -77,6 +77,8 @@ export function passiveBreakdown(weapon, rank, v, party, em, arrowHits) {
       return [passiveTable('异元素队友', ['重击伤害', '爆发伤害'], ['0 人', '1 人', '2 人及以上'], Math.min(2, party.other), i => [percent(i ? pct[i] : 0), percent(i ? pct[i + 2] : 0)])];
     case 15515:
       return [passiveTable('增伤档数', ['对应攻击增伤'], levels(6, '档'), null, i => [percent(i * pct[1])])];
+    case 15517:
+      return [passiveTable('白冕的遗礼', ['攻击力'], ['未触发', '生效中'], v.silverDawn, i => [percent(i * pct[0])])];
     case 15503:
       return [passiveTable('追思之符', ['额外精通', '攻击力'], ['0–3 枚', '集齐并消耗 4 枚'], v.elegy, i => [plus(i * pts[1]), percent(i * pct[0])])];
     case 15437:
@@ -151,6 +153,8 @@ export function artifactPassiveTables(set, v, party, enemy) {
       }
     case '15043':
       return [passiveTable('装备者状态', ['月曜反应伤害'], ['前台满 3 秒', '后台效果 · 未满辉', '后台效果 · 满辉'], null, i => [pc(i === 2 ? pct[0] + pct[1] : i * pct[0])])];
+    case '15049':
+      return [passiveTable('不灭明光', ['冰元素伤害暴击率'], ['未持有星火', '持有星火'], v.epochalSpark, i => [pc(i * pct[0])])];
     default:
       return [];
   }

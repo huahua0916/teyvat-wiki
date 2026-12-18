@@ -58,7 +58,7 @@ test("coordinate order, map and zoom are encoded without losing zero values", ()
   assert.equal(q.get("shown_types"), "333");
 });
 test("every enemy has a drop disposition and a destination appropriate to its encounter", () => {
-  const { records } = read("scripts/data/enemy-field-records-7.2.json");
+  const { records } = read("scripts/data/enemy-field-records-7.3.json");
   const { groups, encounterPoints } = read("scripts/data/enemy-patrols.json");
   const entries = read("app/data/resource-catalog.json").entries.filter(e => e.kind === "enemies");
   for (const entry of entries) {

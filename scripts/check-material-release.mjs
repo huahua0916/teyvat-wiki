@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import db from "./lib/source-db.mjs";
+import field from "./data/enemy-field-records-7.3.json" with { type: "json" };
 import { cleanResourceText, resourceSources } from "./lib/resource-links.mjs";
 import { imageExtension } from "./lib/images.mjs";
 
@@ -57,8 +58,11 @@ for (const row of combinations)
     "重新核实结晶配方 " + row.combineId);
 const enemyDrops = new Map();
 for (const enemy of all("enemies")) {
-  for (const reward of enemy.rewardPreview || []) {
-    const id = String(reward.id);
+  // Some variants share a reward preview with another enemy. Include the
+  // separately documented drops that the archive publishes for those variants.
+  const extra = field.records[enemy.id]?.materials || [];
+  for (const itemId of [...(enemy.rewardPreview || []).map(item => item.id), ...extra]) {
+    const id = String(itemId);
     if (!ids.has(id)) continue;
     if (!enemyDrops.has(id)) enemyDrops.set(id, new Set());
     enemyDrops.get(id).add(String(enemy.id));
@@ -92,7 +96,6 @@ for (const entry of entries) {
   const official = resourceSources([...(acquisition?.textList || []), ...(acquisition?.jumpDescs || [])].map((hash) => text[hash]));
   if (official.length) assert.deepEqual(new Set(detail.sources), new Set(official), label);
   const expectedEnemies = new Set(enemyDrops.get(id));
-  if (official.some(s => /^(?:\d+级以上)?深邃拟覆叶掉落$/.test(s))) expectedEnemies.add("22120201");
   assert.deepEqual(new Set(detail.enemies.map((enemy) => enemy.id)), expectedEnemies, label);
   if (source.dropDomainId) {
     const domain = domains.get(source.dropDomainId);

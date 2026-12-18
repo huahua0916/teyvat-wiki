@@ -527,10 +527,10 @@ useSeoMeta({
           来源未提供此条目的独立天赋与命之座，等待补充。
         </p>
         <aside class="detail-source">
-          数据来源：genshin-db {{ meta.sourceVersion }}
-          <template v-if="kind === 'artifacts'"> · 2026-11-24 按 7.2 正式服简中配置核对了套装效果与部件。</template>
+          genshin-db {{ meta.sourceVersion }} · <a :href="meta.supplement" target="_blank" rel="noopener noreferrer">7.3 游戏配置 ↗</a>
+          <template v-if="kind === 'artifacts'"> · 已核对套装效果与部件。</template>
           <template v-else-if="kind !== 'characters'">
-            · {{ meta.coverage }}<br />导入日期 {{ meta.importedAt.slice(0, 10) }}。数值按来源整理，图片优先使用本地缓存，缺失时使用来源地址。
+            · 导入日期 {{ meta.importedAt.slice(0, 10) }}。数值按来源整理，图片优先使用本地缓存，缺失时使用来源地址。
           </template>
           <template v-if="detail.enhancement">
             <br />天赋与命之座另参考

@@ -1,5 +1,5 @@
 {
-  "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/MaterialSourceDataExcelConfigData.json",
+  "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/6e217d1791464f5ed4b1d821aa4ab61018dbb3ce/ExcelBinOutput/MaterialSourceDataExcelConfigData.json",
   "notes": {
     "110012": "配方待确认",
     "110013": "配方待确认",
@@ -10,6 +10,7 @@
     "107002": "获取途径待确认"
   },
   "byId": {
+    "100100": ["野外采集", "挪德卡莱杂货店购买", "至冬杂货店购买"],
     "101275": [
       "推荐：至冬堡附近采集",
       "推荐：白桦雪葬地采集",

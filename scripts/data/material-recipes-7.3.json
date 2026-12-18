@@ -1,5 +1,5 @@
 {
-  "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput/CombineExcelConfigData.json",
+  "source": "https://gitlab.com/Dimbreath/animegamedata2/-/blob/6e217d1791464f5ed4b1d821aa4ab61018dbb3ce/ExcelBinOutput/CombineExcelConfigData.json",
   "unlistedIngredients": {
     "106": "原粹树脂",
     "101230": "泡泡桔"
@@ -517,6 +517,12 @@
     {"id":61304,"resultId":113088,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":113089,"count":1},{"id":113021,"count":1}]},
     {"id":61305,"resultId":113089,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":113087,"count":1},{"id":113021,"count":1}]},
     {"id":61306,"resultId":113089,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":113088,"count":1},{"id":113021,"count":1}]},
+    {"id":61401,"resultId":113094,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113095},{"count":1,"id":113021}]},
+    {"id":61402,"resultId":113094,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113096},{"count":1,"id":113021}]},
+    {"id":61403,"resultId":113095,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113094},{"count":1,"id":113021}]},
+    {"id":61404,"resultId":113095,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113096},{"count":1,"id":113021}]},
+    {"id":61405,"resultId":113096,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113094},{"count":1,"id":113021}]},
+    {"id":61406,"resultId":113096,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"count":1,"id":113095},{"count":1,"id":113021}]},
     {"id":70101,"resultId":101101,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":101111,"count":1},{"id":113021,"count":2}]},
     {"id":70201,"resultId":101102,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":101112,"count":1},{"id":113021,"count":2}]},
     {"id":70301,"resultId":101103,"type":"RECIPE_TYPE_CONVERT","resultCount":1,"mora":0,"rank":0,"items":[{"id":101113,"count":1},{"id":113021,"count":2}]},

@@ -41,6 +41,7 @@ const archive = JSON.parse(await readFile(new URL("../app/data/catalog.json", im
 const weaponImages = new Map(archive.entries.filter(entry => entry.kind === "weapons").map(entry => [Number(entry.id), entry.image]));
 const data = {
   source: `genshin-db@${version}`,
+  supplement: archive.meta.supplement,
   rulesVersion: 2,
   character: { id: ganyu.id, name: ganyu.name, states: [...states(ganyu), ...[95, 100].map(level => ganyu.stats(level, 6))] },
   talents: Object.fromEntries(

@@ -1,5 +1,5 @@
 import db from "./lib/source-db.mjs";
-import field from "./data/enemy-field-records-7.2.json" with { type: "json" };
+import field from "./data/enemy-field-records-7.3.json" with { type: "json" };
 import { travelerMaterialElements } from "../app/utils/traveler-variants.ts";
 import materialDisplay from "./data/material-display-7.2.json" with { type: "json" };
 import { createLocationResolver } from "./lib/resource-locations.mjs";
@@ -29,7 +29,7 @@ const materials = all("materials"),
   enemies = all("enemies"),
   domains = all("domains");
 const materialMap = new Map(materials.map((x) => [x.id, x]));
-const materialSources = await json("scripts/data/material-sources-7.2.json");
+const materialSources = await json("scripts/data/material-sources-7.3.json");
 const referenceImages = await json("scripts/data/material-reference-images-7.2.json");
 const acquisitionFallback = await json("scripts/data/material-acquisition-fallback-7.2.json");
 const acquisitionEvidence = await json("scripts/data/material-acquisition-evidence-7.2.json");
@@ -343,7 +343,7 @@ await writeFile(
   JSON.stringify({
     meta: {
       ...meta,
-      materialAudit: "2026-11-30 已按 7.2 正式服简中配置核对素材",
+      materialAudit: "已按 7.3 正式服简中配置更新养成素材",
       counts: { materials: materials.length, enemies: enemies.length },
       mapImportedAt: map.importedAt,
       mapSource: map.source,

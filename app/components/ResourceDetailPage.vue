@@ -355,7 +355,7 @@ useSeoMeta({
         </section>
         <aside class="resource-source-footer">
           资料：genshin-db {{ meta.sourceVersion }} · 导入
-          {{ meta.importedAt.slice(0, 10) }} · {{ kind === "materials" ? meta.materialAudit : "来源快照，版本覆盖待核对" }}。
+          {{ meta.importedAt.slice(0, 10) }} · {{ kind === "materials" ? meta.materialAudit : meta.coverage }}。
         </aside>
       </div>
     </div>

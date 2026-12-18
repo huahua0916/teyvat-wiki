@@ -47358,5 +47358,577 @@
   "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png": {
     "path": "/images/assets/UI_MonsterIcon_Chimera_ScorpionChicken.png",
     "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_ScorpionChicken.png"
+  },
+  "asset:Skill_E_Anastasya_01": {
+    "path": "/images/assets/Skill_E_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_E_Anastasya_01.png"
+  },
+  "https://enka.network/ui/Skill_E_Anastasya_01.png": {
+    "path": "/images/assets/Skill_E_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_E_Anastasya_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/Skill_E_Anastasya_01.png": {
+    "path": "/images/assets/Skill_E_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_E_Anastasya_01.png"
+  },
+  "asset:Skill_E_Danica_01": {
+    "path": "/images/assets/Skill_E_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_E_Danica_01.png"
+  },
+  "https://enka.network/ui/Skill_E_Danica_01.png": {
+    "path": "/images/assets/Skill_E_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_E_Danica_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/Skill_E_Danica_01.png": {
+    "path": "/images/assets/Skill_E_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_E_Danica_01.png"
+  },
+  "asset:Skill_S_Anastasya_01": {
+    "path": "/images/assets/Skill_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_S_Anastasya_01.png"
+  },
+  "https://enka.network/ui/Skill_S_Anastasya_01.png": {
+    "path": "/images/assets/Skill_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_S_Anastasya_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/Skill_S_Anastasya_01.png": {
+    "path": "/images/assets/Skill_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/Skill_S_Anastasya_01.png"
+  },
+  "asset:Skill_S_Danica_01": {
+    "path": "/images/assets/Skill_S_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_S_Danica_01.png"
+  },
+  "https://enka.network/ui/Skill_S_Danica_01.png": {
+    "path": "/images/assets/Skill_S_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_S_Danica_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/Skill_S_Danica_01.png": {
+    "path": "/images/assets/Skill_S_Danica_01.png",
+    "source": "https://enka.network/ui/Skill_S_Danica_01.png"
+  },
+  "asset:UI_AvatarIcon_Anastasya": {
+    "path": "/images/assets/UI_AvatarIcon_Anastasya.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Anastasya.png"
+  },
+  "https://enka.network/ui/UI_AvatarIcon_Anastasya.png": {
+    "path": "/images/assets/UI_AvatarIcon_Anastasya.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Anastasya.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png": {
+    "path": "/images/assets/UI_AvatarIcon_Anastasya.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Anastasya.png"
+  },
+  "asset:UI_AvatarIcon_Danica": {
+    "path": "/images/assets/UI_AvatarIcon_Danica.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Danica.png"
+  },
+  "https://enka.network/ui/UI_AvatarIcon_Danica.png": {
+    "path": "/images/assets/UI_AvatarIcon_Danica.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Danica.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Danica.png": {
+    "path": "/images/assets/UI_AvatarIcon_Danica.png",
+    "source": "https://enka.network/ui/UI_AvatarIcon_Danica.png"
+  },
+  "asset:UI_EquipIcon_Bow_Ullr": {
+    "path": "/images/assets/UI_EquipIcon_Bow_Ullr.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Bow_Ullr.png"
+  },
+  "https://enka.network/ui/UI_EquipIcon_Bow_Ullr.png": {
+    "path": "/images/assets/UI_EquipIcon_Bow_Ullr.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Bow_Ullr.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ullr.png": {
+    "path": "/images/assets/UI_EquipIcon_Bow_Ullr.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Bow_Ullr.png"
+  },
+  "asset:UI_EquipIcon_Claymore_Anchor": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_Anchor.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_Anchor.png"
+  },
+  "https://enka.network/ui/UI_EquipIcon_Claymore_Anchor.png": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_Anchor.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_Anchor.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Anchor.png": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_Anchor.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_Anchor.png"
+  },
+  "asset:UI_EquipIcon_Claymore_NatlanEventVennessa": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_NatlanEventVennessa.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_NatlanEventVennessa.png"
+  },
+  "https://enka.network/ui/UI_EquipIcon_Claymore_NatlanEventVennessa.png": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_NatlanEventVennessa.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_NatlanEventVennessa.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_NatlanEventVennessa.png": {
+    "path": "/images/assets/UI_EquipIcon_Claymore_NatlanEventVennessa.png",
+    "source": "https://enka.network/ui/UI_EquipIcon_Claymore_NatlanEventVennessa.png"
+  },
+  "asset:UI_ItemIcon_113094": {
+    "path": "/images/assets/UI_ItemIcon_113094.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png"
+  },
+  "https://enka.network/ui/UI_ItemIcon_113094.png": {
+    "path": "/images/assets/UI_ItemIcon_113094.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png": {
+    "path": "/images/assets/UI_ItemIcon_113094.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png"
+  },
+  "https://static.nanoka.cc/assets/gi/UI_ItemIcon_113094.webp": {
+    "path": "/images/assets/UI_ItemIcon_113094.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png"
+  },
+  "asset:UI_ItemIcon_113095": {
+    "path": "/images/assets/UI_ItemIcon_113095.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+  },
+  "https://enka.network/ui/UI_ItemIcon_113095.png": {
+    "path": "/images/assets/UI_ItemIcon_113095.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png": {
+    "path": "/images/assets/UI_ItemIcon_113095.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+  },
+  "https://static.nanoka.cc/assets/gi/UI_ItemIcon_113095.webp": {
+    "path": "/images/assets/UI_ItemIcon_113095.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+  },
+  "asset:UI_ItemIcon_113096": {
+    "path": "/images/assets/UI_ItemIcon_113096.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png"
+  },
+  "https://enka.network/ui/UI_ItemIcon_113096.png": {
+    "path": "/images/assets/UI_ItemIcon_113096.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png": {
+    "path": "/images/assets/UI_ItemIcon_113096.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png"
+  },
+  "https://static.nanoka.cc/assets/gi/UI_ItemIcon_113096.webp": {
+    "path": "/images/assets/UI_ItemIcon_113096.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png"
+  },
+  "asset:UI_ItemIcon_113097": {
+    "path": "/images/assets/UI_ItemIcon_113097.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+  },
+  "https://enka.network/ui/UI_ItemIcon_113097.png": {
+    "path": "/images/assets/UI_ItemIcon_113097.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png": {
+    "path": "/images/assets/UI_ItemIcon_113097.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+  },
+  "https://static.nanoka.cc/assets/gi/UI_ItemIcon_113097.webp": {
+    "path": "/images/assets/UI_ItemIcon_113097.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+  },
+  "asset:UI_ItemIcon_200130": {
+    "path": "/images/assets/UI_ItemIcon_200130.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_200130.png"
+  },
+  "https://enka.network/ui/UI_ItemIcon_200130.png": {
+    "path": "/images/assets/UI_ItemIcon_200130.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_200130.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_ItemIcon_200130.png": {
+    "path": "/images/assets/UI_ItemIcon_200130.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_200130.png"
+  },
+  "https://static.nanoka.cc/assets/gi/UI_ItemIcon_200130.webp": {
+    "path": "/images/assets/UI_ItemIcon_200130.png",
+    "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_200130.png"
+  },
+  "asset:UI_MonsterIcon_Chimera_Starlutra": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_Starlutra.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_Starlutra.png"
+  },
+  "https://enka.network/ui/UI_MonsterIcon_Chimera_Starlutra.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_Starlutra.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_Starlutra.png"
+  },
+  "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_Starlutra.png": {
+    "path": "/images/assets/UI_MonsterIcon_Chimera_Starlutra.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Chimera_Starlutra.png"
+  },
+  "asset:UI_MonsterIcon_Metatron": {
+    "path": "/images/assets/UI_MonsterIcon_Metatron.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Metatron.png"
+  },
+  "https://enka.network/ui/UI_MonsterIcon_Metatron.png": {
+    "path": "/images/assets/UI_MonsterIcon_Metatron.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Metatron.png"
+  },
+  "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Metatron.png": {
+    "path": "/images/assets/UI_MonsterIcon_Metatron.png",
+    "source": "https://gi.yatta.moe/assets/UI/monster/UI_MonsterIcon_Metatron.png"
+  },
+  "asset:UI_RelicIcon_15049_1": {
+    "path": "/images/assets/UI_RelicIcon_15049_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_1.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15049_1.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_1.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15049_1.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_1.png"
+  },
+  "asset:UI_RelicIcon_15049_2": {
+    "path": "/images/assets/UI_RelicIcon_15049_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_2.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15049_2.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_2.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15049_2.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_2.png"
+  },
+  "asset:UI_RelicIcon_15049_3": {
+    "path": "/images/assets/UI_RelicIcon_15049_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_3.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15049_3.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_3.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15049_3.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_3.png"
+  },
+  "asset:UI_RelicIcon_15049_4": {
+    "path": "/images/assets/UI_RelicIcon_15049_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_4.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15049_4.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_4.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15049_4.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_4.png"
+  },
+  "asset:UI_RelicIcon_15049_5": {
+    "path": "/images/assets/UI_RelicIcon_15049_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_5.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15049_5.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_5.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15049_5.png": {
+    "path": "/images/assets/UI_RelicIcon_15049_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15049_5.png"
+  },
+  "asset:UI_RelicIcon_15050_1": {
+    "path": "/images/assets/UI_RelicIcon_15050_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_1.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15050_1.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_1.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15050_1.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_1.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_1.png"
+  },
+  "asset:UI_RelicIcon_15050_2": {
+    "path": "/images/assets/UI_RelicIcon_15050_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_2.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15050_2.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_2.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15050_2.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_2.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_2.png"
+  },
+  "asset:UI_RelicIcon_15050_3": {
+    "path": "/images/assets/UI_RelicIcon_15050_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_3.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15050_3.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_3.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15050_3.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_3.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_3.png"
+  },
+  "asset:UI_RelicIcon_15050_4": {
+    "path": "/images/assets/UI_RelicIcon_15050_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_4.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15050_4.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_4.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15050_4.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_4.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_4.png"
+  },
+  "asset:UI_RelicIcon_15050_5": {
+    "path": "/images/assets/UI_RelicIcon_15050_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_5.png"
+  },
+  "https://enka.network/ui/UI_RelicIcon_15050_5.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_5.png"
+  },
+  "https://gi.yatta.moe/assets/UI/reliquary/UI_RelicIcon_15050_5.png": {
+    "path": "/images/assets/UI_RelicIcon_15050_5.png",
+    "source": "https://enka.network/ui/UI_RelicIcon_15050_5.png"
+  },
+  "asset:UI_Talent_S_Anastasya_01": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_01.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_01.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_01.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_01.png"
+  },
+  "asset:UI_Talent_S_Anastasya_02": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_02.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_02.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_02.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_02.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_02.png"
+  },
+  "asset:UI_Talent_S_Anastasya_03": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_03.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_03.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_03.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_03.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_03.png"
+  },
+  "asset:UI_Talent_S_Anastasya_04": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_04.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_04.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_04.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_04.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_04.png"
+  },
+  "asset:UI_Talent_S_Anastasya_05": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_05.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_05.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_05.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_05.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_05.png"
+  },
+  "asset:UI_Talent_S_Anastasya_06": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_06.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_06.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_06.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_06.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_06.png"
+  },
+  "asset:UI_Talent_S_Anastasya_07": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_07.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_07.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_07.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_07.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_07.png"
+  },
+  "asset:UI_Talent_S_Anastasya_08": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_08.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Anastasya_08.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_08.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Anastasya_08.png": {
+    "path": "/images/assets/UI_Talent_S_Anastasya_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Anastasya_08.png"
+  },
+  "asset:UI_Talent_S_Danica_01": {
+    "path": "/images/assets/UI_Talent_S_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_01.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_01.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_01.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_01.png"
+  },
+  "asset:UI_Talent_S_Danica_02": {
+    "path": "/images/assets/UI_Talent_S_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_02.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_02.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_02.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_02.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_02.png"
+  },
+  "asset:UI_Talent_S_Danica_03": {
+    "path": "/images/assets/UI_Talent_S_Danica_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_03.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_03.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_03.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_03.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_03.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_03.png"
+  },
+  "asset:UI_Talent_S_Danica_04": {
+    "path": "/images/assets/UI_Talent_S_Danica_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_04.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_04.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_04.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_04.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_04.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_04.png"
+  },
+  "asset:UI_Talent_S_Danica_05": {
+    "path": "/images/assets/UI_Talent_S_Danica_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_05.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_05.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_05.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_05.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_05.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_05.png"
+  },
+  "asset:UI_Talent_S_Danica_06": {
+    "path": "/images/assets/UI_Talent_S_Danica_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_06.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_06.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_06.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_06.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_06.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_06.png"
+  },
+  "asset:UI_Talent_S_Danica_07": {
+    "path": "/images/assets/UI_Talent_S_Danica_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_07.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_07.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_07.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_07.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_07.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_07.png"
+  },
+  "asset:UI_Talent_S_Danica_08": {
+    "path": "/images/assets/UI_Talent_S_Danica_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_08.png"
+  },
+  "https://enka.network/ui/UI_Talent_S_Danica_08.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_08.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_S_Danica_08.png": {
+    "path": "/images/assets/UI_Talent_S_Danica_08.png",
+    "source": "https://enka.network/ui/UI_Talent_S_Danica_08.png"
+  },
+  "asset:UI_Talent_U_Anastasya_01": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_01.png"
+  },
+  "https://enka.network/ui/UI_Talent_U_Anastasya_01.png": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_U_Anastasya_01.png": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_01.png"
+  },
+  "asset:UI_Talent_U_Anastasya_02": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_02.png"
+  },
+  "https://enka.network/ui/UI_Talent_U_Anastasya_02.png": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_02.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_U_Anastasya_02.png": {
+    "path": "/images/assets/UI_Talent_U_Anastasya_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Anastasya_02.png"
+  },
+  "asset:UI_Talent_U_Danica_01": {
+    "path": "/images/assets/UI_Talent_U_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_01.png"
+  },
+  "https://enka.network/ui/UI_Talent_U_Danica_01.png": {
+    "path": "/images/assets/UI_Talent_U_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_01.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_U_Danica_01.png": {
+    "path": "/images/assets/UI_Talent_U_Danica_01.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_01.png"
+  },
+  "asset:UI_Talent_U_Danica_02": {
+    "path": "/images/assets/UI_Talent_U_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_02.png"
+  },
+  "https://enka.network/ui/UI_Talent_U_Danica_02.png": {
+    "path": "/images/assets/UI_Talent_U_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_02.png"
+  },
+  "https://gi.yatta.moe/assets/UI/UI_Talent_U_Danica_02.png": {
+    "path": "/images/assets/UI_Talent_U_Danica_02.png",
+    "source": "https://enka.network/ui/UI_Talent_U_Danica_02.png"
   }
 }

@@ -202,6 +202,10 @@ export const weaponRules: Record<number, Rule> = {
     stacks("dayBurst", "黎明破晓之史 · 爆发档数", 6),
   ),
   15516: rule("防御力常驻提升；岩伤与月结晶增益不适用于甘雨的冰／物理伤害。"),
+  15517: rule(
+    "施放战技或爆发后 6 秒内提高攻击力。单人甘雨无法触发星烁反应。",
+    toggle("silverDawn", "银昼 · 白冕的遗礼生效中"),
+  ),
 };
 export const setRules: Record<string, Rule> = {
   none: rule("仅计算输入的主、副词条。"),
@@ -353,6 +357,11 @@ export const setRules: Record<string, Rule> = {
   ),
   "15047": rule("两件攻击生效；甘雨无法触发星扩散，四件无收益。"),
   "15048": rule("两件攻击生效；甘雨无法触发星烁，四件无收益。"),
+  "15049": rule(
+    "持有星火时冰元素伤害暴击率提高 20%。单人甘雨无法触发星烁反应。",
+    toggle("epochalSpark", "肇史之遗 · 持有星火"),
+  ),
+  "15050": rule("两件提高 20% 元素充能效率，四件提高 25% 战技和爆发伤害。"),
 };
 export const sets = [
   {
@@ -434,6 +443,7 @@ export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
     skill: 0,
     burst: 0,
     targetCR: 0,
+    cryoCR: 0,
     chargedCR: 0,
     burstCR: 0,
     melt: 0,
@@ -478,6 +488,9 @@ export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
       break;
     case 15516:
       add("defPct", 0.16 * scale);
+      break;
+    case 15517:
+      add("atkPct", v("silverDawn") * (0.4 + 0.12 * (r - 1)));
       break;
     case 15402:
       result.skill += 0.24 * scale;
@@ -565,12 +578,18 @@ export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
     "15046",
     "15047",
     "15048",
+    "15049",
   ])
     if (has(id, 2)) add("atkPct", 0.18);
   for (const id of ["10007", "15026", "15028", "15041", "15043"])
     if (has(id, 2)) add("em", 80);
-  for (const id of ["10009", "10012", "15042", "15045"])
+  for (const id of ["10009", "10012", "15042", "15045", "15050"])
     if (has(id, 2)) add("er", 0.2);
+  if (has("15049")) result.cryoCR += v("epochalSpark") * 0.2;
+  if (has("15050")) {
+    result.skill += 0.25;
+    result.burst += 0.25;
+  }
   for (const id of ["10003", "15021"]) if (has(id, 2)) add("defPct", 0.3);
   for (const id of ["15017", "15030"]) if (has(id, 2)) add("hpPct", 0.2);
   for (const id of ["15008", "15018"]) if (has(id, 2)) add("physical", 0.25);

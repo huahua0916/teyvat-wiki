@@ -33,3 +33,7 @@ npm run dev
 ## 数据与素材
 
 图鉴的基础数据来自 genshin-db，其代码采用 MIT 许可。游戏文本、角色与图片归原权利人所有。[genshin-db](https://github.com/theBowja/genshin-db) · [图片来源清单](public/data/image-cache.json)
+
+当前使用 genshin-db 5.2.15 和 [7.3 正式服配置](https://gitlab.com/Dimbreath/animegamedata2/-/tree/6e217d1791464f5ed4b1d821aa4ab61018dbb3ce)。[7.3 补充快照](scripts/data/source-supplement-7.3.json)包含新增图鉴条目和养成数据，角色档案另参考 [Project Amber](https://gi.yatta.moe/)。基础库已有相同 ID 时优先采用基础库记录。
+
+运行 `npm run data:sync` 可从本地快照重新生成图鉴、养成、计算器和圣遗物仓库数据。同步后运行 `npm run data:check`、`npm run resources:check` 和 `npm run images:check`。如有对应版本的原始配置目录，可将它作为参数传给 `scripts/check-material-release.mjs`、`scripts/check-material-usage-release.mjs` 和 `scripts/check-artifact-release.mjs`，核对材料、消耗和套装。

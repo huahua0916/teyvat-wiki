@@ -1,7 +1,7 @@
 {
-  "through": "7.2 第二期",
+  "through": "7.3 第一期",
   "sources": {
-    "event": "https://wiki.biligame.com/ys/index.php?title=往期祈愿&oldid=694495",
+    "event": "https://wiki.biligame.com/ys/index.php?title=往期祈愿&oldid=697092",
     "chronicled": "https://wiki.biligame.com/ys/index.php?title=集录祈愿&oldid=694500",
     "standard": "https://wiki.biligame.com/ys/index.php?title=祈愿&oldid=675223",
     "gleaming": "https://ys.mihoyo.com/main/news/detail/165034",
@@ -116,6 +116,7 @@
     {"version": "7.1", "phase": 1, "featured": ["11522", "14524", "11437", "14437", "15437", "12401", "13401"]},
     {"version": "7.1", "phase": 2, "featured": ["11517", "13514", "11430", "12403", "13407", "14402", "15403"]},
     {"version": "7.2", "phase": 1, "featured": ["14525", "11513", "11427", "13427", "14434", "12405", "15405"], "source": "https://ys.mihoyo.com/main/news/detail/167163"},
-    {"version": "7.2", "phase": 2, "featured": ["11519", "15516", "12427", "15427", "11403", "13407", "14409"], "chronicled": ["14519", "15514", "11516", "14516", "12513", "15430", "14430", "13430", "12430", "11430", "15405", "15403", "15402", "15401", "14409", "14403", "14402", "14401", "13407", "13401", "12405", "12403", "12402", "12401", "11405", "11403", "11402", "11401"], "source": "https://genshin.hoyoverse.com/zh-tw/news/detail/167370"}
+    {"version": "7.2", "phase": 2, "featured": ["11519", "15516", "12427", "15427", "11403", "13407", "14409"], "chronicled": ["14519", "15514", "11516", "14516", "12513", "15430", "14430", "13430", "12430", "11430", "15405", "15403", "15402", "15401", "14409", "14403", "14402", "14401", "13407", "13401", "12405", "12403", "12402", "12401", "11405", "11403", "11402", "11401"], "source": "https://genshin.hoyoverse.com/zh-tw/news/detail/167370"},
+    {"version": "7.3", "phase": 1, "featured": ["15517", "12517", "11405", "12405", "13407", "14403", "15437"], "source": "https://wiki.biligame.com/ys/index.php?oldid=697092"}
   ]
 }

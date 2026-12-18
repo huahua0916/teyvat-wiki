@@ -4,7 +4,7 @@ import { join } from "node:path";
 import db from "./lib/source-db.mjs";
 
 const root = process.argv[2];
-if (!root) throw new Error("Pass a 7.2 ExcelBinOutput directory");
+if (!root) throw new Error("Pass a 7.3 ExcelBinOutput directory");
 const read = async name => JSON.parse(await readFile(join(root, name + "ExcelConfigData.json"), "utf8"));
 const [monsters, codex, growth, dungeons] = await Promise.all(["Monster", "AnimalCodex", "MonsterCurve", "Dungeon"].map(read));
 const actors = new Map(monsters.map(row => [row.id, row]));
@@ -63,6 +63,7 @@ const weeklyEncounters = [
   [29122000, 1012, [[29120101, "王棋"], [29120201, "后棋"], [29121101, "升扬之王"], [29121201, "升华之后"]]],
   [29130201, 1013, [[29130202, "本体"]]],
   [29150101, 1014, [[29150101, "第一阶段"], [29150102, "第二阶段"]]],
+  [29170101, 1015, [[29170103, "本体"]]],
 ];
 const bossDomains = Map.groupBy(dungeons.filter(row =>
   row.type === "DUNGEON_BOSS" && row.stateType === "DUNGEON_STATE_RELEASE"), row => row.serialId);
@@ -80,5 +81,5 @@ for (const [id, serialId, bars] of weeklyEncounters) {
     forms: bars.map(([actorId, name]) => ({ name, actorId, attributes: attributesOf(actors.get(actorId)) })),
   };
 }
-const source = "https://gitlab.com/Dimbreath/animegamedata2/-/tree/a311cd77d7dafbd2bedc7d3cac4e986c6125b586/ExcelBinOutput";
-await writeFile("scripts/data/enemy-templates-7.2.json", JSON.stringify({ source, curves, records }));
+const source = "https://gitlab.com/Dimbreath/animegamedata2/-/tree/6e217d1791464f5ed4b1d821aa4ab61018dbb3ce/ExcelBinOutput";
+await writeFile("scripts/data/enemy-templates-7.3.json", JSON.stringify({ source, curves, records }));
