@@ -63,22 +63,22 @@ const stats = computed(() => {
   font:13px/1.4 "PingFang SC",system-ui,sans-serif; font-variant-numeric:tabular-nums;
 }
 .report-heading {
-  display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  display:grid;grid-template-columns:42% 58%;
   border:1px solid var(--line);border-radius:5px;background:var(--paper);
 }
-.identity {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 6px;text-align:center}
-.portrait {width:min(91px,88%);aspect-ratio:1;object-fit:contain;border-radius:50%;background:var(--archive-art-background,#edf2e8)}
-.identity h2 {margin:0;color:#333d38;font:600 23px/1.35 var(--serif);letter-spacing:1px}
-.identity small {font:inherit;font-size:11px;line-height:18px;color:var(--showcase-copy)}
-.talents {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,152px);margin-top:3px;padding-top:8px;border-top:1px solid var(--hairline);color:var(--showcase-title)}
-.talent {display:grid;grid-template-columns:auto auto;grid-template-rows:36px 19px;justify-content:center;gap:4px 2px;min-width:0}
-.talent-icon {grid-area:1/1/2/3;justify-self:center;display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;padding:4px;object-fit:contain;background:#52766a;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff1f;color:#fff}
-.talent span:not(.talent-icon) {grid-area:2/1;align-self:baseline;font-size:12px;line-height:18px;white-space:nowrap}.talent b {grid-area:2/2;align-self:baseline;font:600 14px/18px "PingFang SC",system-ui,sans-serif}
-.panel {padding:10px 9px 8px}
+.identity {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;text-align:center}
+.portrait {width:clamp(82px,26.45cqi,86px);aspect-ratio:1;object-fit:contain;border-radius:50%;background:var(--archive-art-background,#edf2e8)}
+.identity h2 {margin:0;color:#333d38;font:500 23px/1.25 var(--serif);letter-spacing:.035em;overflow-wrap:anywhere}
+.identity small {font:inherit;font-size:11.5px;line-height:16px;color:var(--showcase-copy)}
+.talents {--icon-size:33px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,162px);padding-top:6px;border-top:1px solid var(--hairline);color:var(--showcase-title)}
+.talent {display:grid;grid-template-columns:auto auto;grid-template-rows:var(--icon-size) 17px;justify-content:center;gap:3px 2px;min-width:0}
+.talent-icon {grid-area:1/1/2/3;justify-self:center;display:grid;place-items:center;box-sizing:border-box;width:var(--icon-size);height:var(--icon-size);padding:4px;object-fit:contain;background:#52766a;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff1f;color:#fff}
+.talent span:not(.talent-icon) {grid-area:2/1;align-self:baseline;font-size:11.5px;line-height:17px;white-space:nowrap}.talent b {grid-area:2/2;align-self:baseline;font:600 14px/17px "PingFang SC",system-ui,sans-serif}
+.panel {display:grid;grid-template-rows:auto 1fr;padding:6px 9px}
 .panel h3,.pending h3 {margin:0;font:600 14px/1.4 "PingFang SC",system-ui,sans-serif;letter-spacing:.03em}
-.panel h3 {color:var(--showcase-title);margin:1px 0 7px}
-.panel dl {margin:0}
-.panel dl>div {display:grid;grid-template-columns:minmax(0,1fr) 7ch;align-items:center;gap:4px;min-height:26px;border-top:1px solid var(--hairline);font:400 12px/18px "PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.panel h3 {color:var(--showcase-title);line-height:26px}
+.panel dl {display:grid;grid-auto-rows:minmax(24px,1fr);margin:0}
+.panel dl>div {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;border-top:1px solid var(--hairline);font:400 12px/18px "PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .panel dt,.panel dd {margin:0;font:inherit;white-space:nowrap}.panel dt{color:var(--showcase-copy)}.panel dd{text-align:right;font-weight:500;color:#5e754e}
 .report > .damage-card {margin:0 0 8px;padding:10px 8px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
 .pending p {margin:7px 0 0;color:var(--muted);font-size:12px}
@@ -93,5 +93,9 @@ const stats = computed(() => {
 .report :deep([data-grade=SSS]) {color:#a45120}
 .report :deep([data-grade=ACE]) {color:#a13f50}
 .report :deep([data-grade=MAX]) {color:#c63126}
-@container(max-width:314px){.identity{padding-inline:2px}.panel{padding-inline:6px}.talent{column-gap:1px}.talent b{font-size:13px}}
+@container(max-width:332px){
+  .identity{padding-inline:2px}.panel{padding-inline:6px}
+  .talents{--icon-size:31px}.talent{column-gap:1px}
+  .talent span:not(.talent-icon){font-size:10.5px}.talent b{font-size:12px}
+}
 </style>

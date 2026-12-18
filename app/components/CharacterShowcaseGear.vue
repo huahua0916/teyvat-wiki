@@ -107,14 +107,13 @@ function tone(stat: Stat) {
   padding:6px 0;
   background:var(--canvas);font:13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;
 }
-.equipment-grid {--passive-lines:6}
 .gear {
   container-type:inline-size;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-rows:52px 25px repeat(4,minmax(0,1fr));
+  grid-template-rows:var(--artifact-header) var(--artifact-main) repeat(4,minmax(0,1fr));
   border:1px solid var(--line);border-radius:5px;background:var(--paper);overflow:hidden;color:var(--ink);
 }
-.gear-head {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px;min-width:0;padding:2px 0 2px 5px;background:#ebf0e5;color:#333}
-.gear-head h3 {position:relative;top:2px;z-index:1;max-width:calc(100% - 43px);margin:0;font:650 11px/1.16 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;word-break:break-all;text-wrap:balance}
+.gear-head {--piece-size:min(42px, var(--artifact-header) - 9px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px;min-width:0;padding:1px 0 1px 5px;background:#ebf0e5;color:#333}
+.gear-head h3 {position:relative;top:1px;z-index:1;max-width:calc(100% - var(--piece-size) - 1px);margin:0;font:650 11px/1.16 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;word-break:break-all;text-wrap:balance}
 .weapon-level,.piece-score {align-self:flex-start;white-space:nowrap;font-size:11px;line-height:1.2}
 .weapon-level {display:flex;align-items:baseline;gap:6px;font-weight:600}
 .gear-head :deep(img) {position:absolute;right:0;top:0;object-fit:contain}
@@ -132,29 +131,39 @@ function tone(stat: Stat) {
 .ticks {display:inline-flex;gap:.5px;align-items:center;justify-self:center}
 .ticks i {width:3px;height:3px;border-top:1.3px solid currentColor;border-right:1.3px solid currentColor;transform:rotate(45deg)}
 .value {justify-self:end;font:400 11.5px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.blade {grid-template-rows:52px 25px minmax(0,1fr)}
+.blade {grid-template-rows:var(--artifact-header) var(--artifact-main) minmax(0,1fr)}
 /* Leave room for five characters per line and keep weapon tips inside the header. */
-.blade .gear-head {--weapon-size:min(50px, 100cqi - 62px);padding-right:calc(var(--weapon-size) + 2px)}
+.blade .gear-head {--weapon-size:min(var(--artifact-header) - 2px, 100cqi - 62px);padding-right:calc(var(--weapon-size) + 2px)}
 .blade .gear-head h3 {max-width:none}
 .blade .gear-head :deep(img) {width:var(--weapon-size);height:calc(100% - 2px);right:1px;top:1px}
 .weapon-stats {display:block;align-content:center;padding-inline:3px;color:var(--showcase-copy);font-size:11px;line-height:1.2;font-weight:400;overflow:hidden}
 .weapon-line {display:flex;align-items:baseline;justify-content:space-between;gap:3px;min-width:max-content;transform-origin:left center}
 .weapon-stats b {font-size:inherit;line-height:inherit}
 .passive {padding:2px 4px 1px;min-height:0;overflow:hidden}
-.passive p {margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--passive-lines);overflow:hidden;font:400 10.5px/12.4px "PingFang SC",system-ui,sans-serif;color:var(--showcase-copy);overflow-wrap:anywhere}
+.passive p {
+  /* Six lines share the space left after the header, stats, borders and padding. */
+  --line-space:calc((var(--artifact-card-height, 140px) - var(--artifact-header) - var(--artifact-main) - 5px) / 6);
+  margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;
+  font:400 10.5px/min(12.4px, var(--line-space)) "PingFang SC",system-ui,sans-serif;color:var(--showcase-copy);overflow-wrap:anywhere;
+}
 .passive b {color:#916622;font-weight:650}
 .passive button {font:inherit;color:var(--green)}.empty {color:var(--showcase-copy);padding:6px}
 @container(max-width:130px){.long{display:none}.short{display:inline}}
-@container(max-width:110px){.gear-head{padding-left:4px}.gear-head h3{max-width:calc(100% - 35px)}.affix{padding-inline:2px}}
+@container(max-width:110px){.gear-head{padding-left:4px}.affix{padding-inline:2px}}
 @container(max-width:105px){.affix .affix-label{padding-inline-start:5px}}
 @container(max-width:91px){.attributes{font-size:10px;padding-inline:2px}.attributes b{font-size:11px}.affix,.value{font-size:10px}.ticks i{width:2px;height:2px}.weapon-stats,.weapon-stats b{font-size:11px}}
-@container(max-width:320px){.equipment-grid{--passive-lines:7}}
 .gear:not(.blade) .attributes {color:var(--ink);font-weight:500}
 .gear:not(.blade) .attributes b {color:inherit;font-weight:inherit}
 .gear:not(.blade) .gear-head h3 {--name-overlap:11px;z-index:0}
-.gear:not(.blade) .gear-head :deep(img) {z-index:1;width:42px;height:42px}
+.gear:not(.blade) .gear-head :deep(img) {z-index:1;width:var(--piece-size);height:var(--piece-size)}
 .piece-score {font-style:italic;font-weight:650;font-family:"PingFang SC",system-ui,sans-serif}
-.gear-head .enhance {position:absolute;z-index:2;right:3px;bottom:3px;padding:0 3px;border-radius:3px;background:var(--paper);color:var(--ink);font:600 10px/13px system-ui,sans-serif}
+.gear-head .enhance {position:absolute;z-index:2;right:3px;bottom:var(--artifact-level-bottom,2px);padding:0 2px;border-radius:3px;background:var(--paper);color:var(--ink);font:600 9.5px/calc(var(--artifact-main) - 11px) system-ui,sans-serif}
 @container(max-width:110px){.piece-score{font-size:10px;line-height:13.2px}}
-@container(max-width:104px){.gear:not(.blade) .gear-head :deep(img){width:31px;height:30px}.gear:not(.blade) h3{max-width:calc(100% - 26px)}.gear-head .enhance{top:24px;bottom:auto;right:2px;font-size:9px;line-height:10px}}
+@container(max-width:104px){
+  .gear-head{--piece-size:30px}
+  .gear:not(.blade) h3{max-width:calc(100% - 27px)}
+  .gear-head .enhance{right:2px;line-height:10px}
+  .piece-score{font-size:9.5px;letter-spacing:-.18px}
+  .value{font-size:10.5px}
+}
 </style>

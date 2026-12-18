@@ -128,18 +128,18 @@ html:has(.artifact-warehouse dialog[open]){overflow:hidden;scrollbar-gutter:stab
 .artifact-warehouse ul.yr-library{max-width:720px;margin:10px auto 0}
 .artifact-warehouse #yr-list li{min-width:0;container-type:inline-size}
 .artifact-warehouse #yr-list .yr-card{
-  --pad:6px;--pic:42px;--sub:11.5px;--count:12px;--stat:12.5px;
-  display:grid;width:100%;height:100%;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:52px 25px minmax(0,1fr);
+  --pad:5px;--pic:calc(var(--artifact-header) - 13px);--sub:11px;--count:11.5px;--stat:12px;
+  display:grid;width:100%;height:100%;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--artifact-header) var(--artifact-main) minmax(0,1fr);
   align-items:stretch;justify-content:stretch;text-align:left;white-space:nowrap;padding:0;gap:0;border-radius:5px;overflow:hidden;
   border:1px solid var(--tile-line);background:var(--tile);color:var(--tile-ink);
 }
-.artifact-warehouse .yr-cap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:3px;padding:0 var(--pic) 0 var(--pad);background:var(--band)}
-.artifact-warehouse .yr-cap strong,.artifact-warehouse .yr-cap small{display:block;min-width:0;white-space:nowrap;line-height:1.4}
-.artifact-warehouse .yr-cap strong{color:var(--ink)}
-.artifact-warehouse .yr-cap small{font-size:11px;color:#586e57}
-.artifact-warehouse .yr-card .yr-icon{position:absolute;z-index:1;top:0;right:0;--image:var(--pic);background:none}
+.artifact-warehouse .yr-cap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:var(--artifact-title-gap,3px);padding:0 var(--pic) 0 var(--pad);background:var(--band)}
+.artifact-warehouse .yr-cap strong,.artifact-warehouse .yr-cap small{display:block;min-width:0;white-space:nowrap;font-size:11px;line-height:14px}
+.artifact-warehouse .yr-cap strong{--name-overlap:11px;color:var(--ink)}
+.artifact-warehouse .yr-cap small{color:#586e57}
+.artifact-warehouse .yr-card .yr-icon{position:absolute;z-index:1;top:0;right:2px;--image:var(--pic);background:none}
 .artifact-warehouse .yr-card .yr-icon img{object-fit:contain}
-.artifact-warehouse .yr-enhance{position:absolute;z-index:2;bottom:3px;right:4px;border-radius:3px;color:var(--tile-ink);background:var(--tile);padding:0 3px;font:600 10.5px/14px system-ui,sans-serif}
+.artifact-warehouse .yr-enhance{position:absolute;z-index:2;bottom:var(--artifact-level-bottom,2px);right:3px;border-radius:3px;color:var(--tile-ink);background:var(--tile);padding:0 3px;font:650 10px/13px system-ui,sans-serif}
 .artifact-warehouse .yr-attribute,.artifact-warehouse .yr-affix{display:flex;justify-content:space-between;align-items:center;gap:2px;min-width:0}
 .artifact-warehouse .yr-attribute{position:relative;border-top:1px solid var(--hair);font-size:var(--sub);padding-inline:var(--pad);font-weight:550}
 .artifact-warehouse .yr-attribute:after{content:"";position:absolute;inset:auto var(--pad) 0;height:1px;background:var(--hair)}
@@ -148,7 +148,7 @@ html:has(.artifact-warehouse dialog[open]){overflow:hidden;scrollbar-gutter:stab
 .artifact-warehouse .yr-affix{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;font-size:var(--sub);line-height:1.2;font-weight:400;color:var(--tile-ink)}
 .artifact-warehouse .yr-affix>span:last-child{font-size:var(--count);font-weight:400;font-variant-numeric:tabular-nums}
 .artifact-warehouse .yr-card .is-priority,
-.artifact-warehouse .yr-card .is-priority>:last-child{color:#214733;font-weight:700}
+.artifact-warehouse .yr-card .is-priority>:last-child{color:#214733;font-weight:600}
 .artifact-warehouse .yr-rolls{display:flex;align-items:center;justify-content:center;min-width:0;gap:1px;color:#697e6a}
 .artifact-warehouse .yr-rolls i{flex:0 1 4px;width:4px;height:7px;background:currentColor;clip-path:polygon(0 0,34% 0,100% 50%,34% 100%,0 100%,65% 50%)}
 .artifact-warehouse .yr-short{display:none}
@@ -156,22 +156,18 @@ html:has(.artifact-warehouse dialog[open]){overflow:hidden;scrollbar-gutter:stab
   .artifact-warehouse .yr-attribute .yr-long,.artifact-warehouse .yr-affix .yr-long{display:none}
   .artifact-warehouse .yr-attribute .yr-short,.artifact-warehouse .yr-affix .yr-short{display:inline}
 }
-@container(max-width:134px){
-  .artifact-warehouse #yr-list .yr-card{--pad:5px;--pic:39px;--sub:11px;--count:11.5px;--stat:12px}
+@container(max-width:129px){
+  .artifact-warehouse #yr-list .yr-card{--sub:10.5px;--count:11px;--stat:11.5px}
 }
-@container(max-width:125px){
-  .artifact-warehouse #yr-list .yr-card{--pad:4px;--pic:34px}
-  .artifact-warehouse .yr-card .yr-icon{top:1px}
-  .artifact-warehouse .yr-enhance{font-size:10px;right:3px;bottom:4px}
-}
-@container(max-width:113px){
-  .artifact-warehouse #yr-list .yr-card{--sub:10px;--count:10.5px;--stat:11px}
+@container(max-width:118px){
+  .artifact-warehouse #yr-list .yr-card{--pad:4px;--sub:10px;--count:10.75px;--stat:11.5px}
   .artifact-warehouse .yr-affix{gap:0}
 }
+@container(max-width:106px){
+  .artifact-warehouse #yr-list .yr-card{--pad:3px;--count:10px}
+}
 @container(min-width:155px){
-  .artifact-warehouse #yr-list .yr-card{--pad:8px;--pic:47px;--sub:12px;--count:12.5px;--stat:13px}
-  .artifact-warehouse .yr-cap small{font-size:11.5px}
-  .artifact-warehouse .yr-enhance{right:6px;font-size:11px}
+  .artifact-warehouse #yr-list .yr-card{--pad:8px;--sub:12px;--count:12.5px;--stat:13px}
 }
 .artifact-warehouse button:disabled{opacity:.35}
 .artifact-warehouse #yr-editor{
