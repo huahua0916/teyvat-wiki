@@ -1,4 +1,6 @@
 .damage-work {
+  /* Keep the single and comparison palettes in sync with the site's light shell. */
+  color-scheme: light;
   --y-paper:light-dark(#f8f8f2,#1e2823);--y-card:light-dark(#fffef9,#26332c);
   --y-ink:light-dark(#1d392e,#ebf4ed);--y-soft:light-dark(#557063,#bad0c2);
   --y-link:light-dark(#1d664f,#90d9b8);--y-stroke:light-dark(#d5dfd0,#425749);
