@@ -13,6 +13,15 @@ definePageMeta({
       const uid = to.query.uid;
       const fallback = typeof uid === 'string' && /^\d{9,10}$/.test(uid)
         ? {path:'/calculator', query:{uid, sets:GANYU_ID}} : '/calculator';
+      // Nuxt hydrates the prerendered path before restoring the set query.
+      // Only redirect if the URL is still incomplete after that restoration.
+      if (import.meta.client && useNuxtApp().isHydrating) {
+        const router = useRouter();
+        onNuxtReady(() => {
+          if (router.currentRoute.value.fullPath === to.fullPath) void router.replace(fallback);
+        });
+        return;
+      }
       return navigateTo(fallback, { replace: true });
     }
     const canonical = damageLink(screen.uid, screen.view, [...screen.keys]);
