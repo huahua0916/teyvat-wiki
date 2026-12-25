@@ -6,7 +6,7 @@ const managing = computed(() => route.query.view === 'manage');
 
 <template>
   <div class="my-artifacts-page has-quick-nav tool-page">
-    <DetailQuickNav section="tools" :title="managing ? '圣遗物管理与备份' : '我的圣遗物'" hide-tool-links/>
+    <DetailQuickNav section="tools" :title="managing ? '圣遗物管理与备份' : '我的圣遗物'" />
     <Suspense :timeout="0">
       <ClientOnly v-if="managing"><LazyMyArtifactInventory/></ClientOnly>
       <LazyArtifactWarehouse v-else/>

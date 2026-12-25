@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import { useLoadoutNavigation } from "~/composables/useLoadoutNavigation";
+const { loadoutTarget } = useLoadoutNavigation();
+</script>
+
 <template>
   <HomeFeaturePanel
     anchor="damage-calculator"
@@ -14,6 +19,24 @@
       <NuxtLink to="/my-artifacts" prefetch prefetch-on="interaction" class="calculator-mode mode-single" aria-label="我的圣遗物">
         <div class="mode-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/></svg><span class="mode-status">本机 / 账号</span></div>
         <h3>我的圣遗物 <span aria-hidden="true">↗</span></h3><p>单件收藏 · 自由配装</p><small>从 UID 展柜导入或手动录入</small>
+      </NuxtLink>
+      <NuxtLink
+        :to="loadoutTarget"
+        prefetch
+        prefetch-on="interaction"
+        class="calculator-mode mode-single mode-plans"
+        aria-label="角色配装"
+      >
+        <div class="mode-top">
+          <svg viewBox="0 0 32 32" aria-hidden="true" stroke-linejoin="round">
+            <path d="M11 4a5 5 0 0 0 10 0l8 5-4 7-3-2v14H10V14l-3 2-4-7z" />
+            <path d="m16 13 3 4-3 4-3-4zM10 24h12" />
+          </svg>
+          <span class="mode-status">全角色</span>
+        </div>
+        <h3>角色配装 <span aria-hidden="true">↗</span></h3>
+        <p>角色 · 武器 · 圣遗物</p>
+        <small>查看属性，分角色保存套装</small>
       </NuxtLink>
       <NuxtLink
         to="/calculator"
@@ -61,11 +84,12 @@
 <style scoped>
 .calculator-modes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
 }
 .calculator-mode {
-  display: block;
+  display: flex;
+  flex-direction: column;
   padding: 16px 18px;
   border: 1px solid #dedbcf;
   border-radius: 9px;
@@ -142,6 +166,7 @@
 }
 .calculator-mode small {
   display: block;
+  text-wrap: balance;
   margin-top: 5px;
   font-size: 10px;
   color: #8d9484;
@@ -149,13 +174,22 @@
 .mobile-support {
   display: none;
 }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .calculator-mode {
+    padding: 14px 10px;
+  }
+  .calculator-mode h3 {
+    font-size: 16px;
+  }
+  .calculator-mode p {
+    font-size: 11px;
+  }
+}
 @media (max-width: 760px) {
   .calculator-modes {
     gap: 6px;
   }
   .calculator-mode {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     padding: 8px 0;
     min-height: 88px;
@@ -179,6 +213,10 @@
     background: #f0f2f8;
     stroke: #697790;
   }
+  .mode-plans svg {
+    background: #f3f0f8;
+    stroke: #81738f;
+  }
   .mode-damage svg {
     background: #eaf2f8;
     stroke: #53758d;
@@ -192,7 +230,8 @@
     order: 1;
     font-family: inherit;
     color: #35475d;
-    font-size: 12px;
+    font-size: clamp(10px, 3.1vw, 12px);
+    white-space: nowrap;
     line-height: 1.5;
     margin: 7px 0 2px;
   }
@@ -202,7 +241,8 @@
     border-radius: 0;
     background: transparent;
     color: #536779;
-    font-size: 11px;
+    font-size: clamp(10px, 3vw, 11px);
+    white-space: nowrap;
     line-height: 1.5;
   }
   .mode-team .mode-status {

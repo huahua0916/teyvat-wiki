@@ -1,5 +1,6 @@
+import { bowPartyEffects } from "./equipment-party.ts";
 import data from "./data.json" with { type: "json" };
-import type { Build, Enemy, Stat, CastState } from "./engine.ts";
+import type { Build, Enemy, Stat, CastState, DamageTrial } from "./engine.ts";
 
 export type GearState = Record<string, number>;
 export interface GearControl {
@@ -424,7 +425,7 @@ export function canSelfHeal(b: Build) {
     ["10010", "10011", "10013"].some((id) => (counts[id] ?? 0) >= 4)
   );
 }
-export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
+export function equipmentEffects(b: Build, e: Enemy, context: CastState, weaponParty?: DamageTrial["weaponParty"]) {
   const counts = countSets(b),
     has = (id: string, n = 4) => (counts[id] ?? 0) >= n;
   const v = (key: string) => gearValue(b, key, context);
@@ -661,34 +662,30 @@ export function equipmentEffects(b: Build, e: Enemy, context: CastState) {
     result.superconduct += 0.8;
     if (e.superconductActive) result.targetCR += 0.16;
   }
-  // Teammate elements affect only the equipped weapon and set passives.
   const p = b.equipmentParty;
+  // Manual bow stacks affect only the bow. Sets and resonance use actual teammates.
+  const bow = weaponParty ?? p;
+  if (w === 15512 || w === 15435 || w === 15514 || w === 15431) {
+    const team = bowPartyEffects(w, r, bow ?? { same: 0, other: 0, chain: 0 });
+    if (team.atkPct) add("atkPct", team.atkPct);
+    if (team.em) add("em", team.em);
+    result.charged += team.charged;
+    result.burst += team.burst;
+  }
   if (p) {
+    for (const { bonuses } of p.resonance?.effects ?? []) {
+      if (bonuses?.atkPct) add("atkPct", bonuses.atkPct);
+      if (bonuses?.hpPct) add("hpPct", bonuses.hpPct);
+      if (bonuses?.em) add("em", bonuses.em);
+    }
     const triggers = b.partyProcs ?? {};
     switch (w) {
-      case 15512:
-        add("atkPct", Math.min(p.same, 2) * 0.16 * scale);
-        break;
-      case 15435:
-        add("em", 64 * scale * p.same);
-        add("atkPct", 0.12 * scale * p.other);
-        break;
-      case 15514: {
-        const others = Math.min(2, p.other);
-        result.charged += [0, 0.20, 0.48][others]! * scale;
-        result.burst += [0, 0.10, 0.24][others]! * scale;
-        break;
-      }
-      case 15431:
-        add("atkPct", p.chain * 0.048 * scale);
-        if (p.chain === 3) add("em", 24 * scale);
-        break;
       case 15416:
         // Ganyu's own 60 energy is already counted in the base passive.
-        result.burst += (Math.min(0.40, 0.0012 * (60 + p.energy)) - 0.072) * scale;
+        result.burst += (Math.min(0.40, 0.0012 * (60 + (bow?.energy ?? 0))) - 0.072) * scale;
         break;
       case 15433:
-        if (p.moon === 2 && triggers.snareActive) add("em", 60 * scale);
+        if (bow?.moon === 2 && triggers.snareActive) add("em", 60 * scale);
         break;
       case 15410:
         result.all += (triggers.ptAlley ?? 0) * 0.02 * scale;

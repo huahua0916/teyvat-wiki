@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { useLoadoutNavigation } from "~/composables/useLoadoutNavigation";
 import { readAccountSubmission } from "~/utils/account-form";
+const { loadoutTarget } = useLoadoutNavigation();
 const { mode, open, close } = useAccountEntry();
 const { user, busy, error, notice, refresh, authenticate, logout } =
   useAccount();
@@ -137,7 +139,7 @@ onBeforeUnmount(() => {
           <dd>{{ user.displayName }}</dd>
         </dl>
         <NuxtLink to="/my-artifacts?view=manage" class="account-note" @click="close">我的圣遗物 · 管理与备份 ↗</NuxtLink>
-        <NuxtLink to="/my-characters" class="account-note" @click="close">我的角色 · 管理配装方案 ↗</NuxtLink>
+        <NuxtLink :to="loadoutTarget" class="account-note" @click="close">角色配装 · 我的套装 ↗</NuxtLink>
         <p class="account-note">圣遗物仓库已支持账号保存；养成目标与整套配装暂未云端同步。</p>
         <p v-if="error" class="account-error" role="alert">{{ error }}</p>
         <button

@@ -11,6 +11,7 @@ import {
   superconductDamage,
 } from "./reactions.ts";
 import type { Aura, Reaction } from "./reactions.ts";
+import type { Resonance } from "./equipment-party.ts";
 
 import {
   sets,
@@ -49,9 +50,11 @@ export interface CastState {
   noblesse: boolean;
 }
 export interface Build {
+  /** Older calculator snapshots without a key belong to Ganyu. */
+  avatarKey?: string;
   /** Directly selected in-game levels include any constellation increases. */
   talentMode?: "effective";
-  equipmentParty?: { same: number; other: number; chain: number; energy: number; moon: number };
+  equipmentParty?: { same: number; other: number; chain: number; energy: number; moon: number; resonance?: Resonance };
   partyProcs?: Record<string, number>;
   heartGrace?: boolean;
   name: string;
@@ -59,6 +62,11 @@ export interface Build {
   ascension: number;
   constellation: number;
   talents: { normal: number; skill: number; burst: number };
+  weaponConditions?: Record<string, number>;
+  sharedBuffs?: Record<string, number>;
+  equipmentBuffs?: Record<string, number>;
+  weaponTriggers?: { enabled: boolean; primary?: string; values: Record<string, number> };
+  panelConditions?: Record<string, number>;
   weaponId: number;
   weaponLevel: number;
   weaponAscension: number;
@@ -223,9 +231,16 @@ const finite = (n: unknown): n is number =>
   typeof n === "number" && Number.isFinite(n);
 const inRange = (n: unknown, min: number, max: number, integer = false) =>
   finite(n) && n >= min && n <= max && (!integer || Number.isInteger(n));
-export function validateBuild(b: Build): string[] {
+interface LoadoutRules {
+  avatarKey: string;
+  damage: boolean;
+  weaponById: ReadonlyMap<number, { maxAscension: number; maxRefinement: number }>;
+}
+export function validateBuild(b: Build, rules?: LoadoutRules): string[] {
   const errors: string[] = [];
-  const selectedWeapon = weapons.find((w) => w.id === b.weaponId);
+  if ((b.avatarKey ?? "ganyu") !== (rules?.avatarKey ?? "ganyu"))
+    errors.push("这套配装不属于当前角色。");
+  const selectedWeapon = rules ? rules.weaponById.get(b.weaponId) : weapons.find((w) => w.id === b.weaponId);
   const weaponRange = ascensionRanges[b.weaponAscension] ?? [1, 90];
   if (
     !inRange(b.ascension, 0, 6, true) ||
@@ -237,8 +252,8 @@ export function validateBuild(b: Build): string[] {
     !inRange(b.weaponLevel, weaponRange[0]!, weaponRange[1]!, true)
   )
     errors.push("武器等级与突破阶段不匹配。");
-  if (!weapons.some((w) => w.id === b.weaponId))
-    errors.push("该武器尚未接入计算规则。");
+  if (!selectedWeapon && !(rules?.damage === false && b.weaponId === 0))
+    errors.push(rules ? "该角色无法装备这把武器。" : "该武器尚未接入计算规则。");
   if (
     !inRange(b.refinement, 1, selectedWeapon?.maxRefinement ?? 5, true) ||
     !inRange(b.constellation, 0, 6, true)
@@ -359,7 +374,13 @@ export function setCounts(b: Build) {
   return counts;
 }
 
-export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: number }) {
+// Trial values never belong to a saved build or a UID artifact.
+export interface DamageTrial {
+  substats?: Partial<Record<Stat, number>>;
+  weaponParty?: Pick<NonNullable<Build["equipmentParty"]>, "same" | "other" | "chain" | "energy" | "moon">;
+}
+
+export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: number }, trial?: DamageTrial) {
   const errors = [...validateBuild(b), ...validateEnemy(e)];
   if (errors.length)
     return {
@@ -388,6 +409,9 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
   ) as Record<Stat, number>;
   for (const a of b.artifacts)
     for (const s of [a.main, ...a.subs]) stats[s.stat] += s.value;
+  if (trial?.substats) {
+    for (const key of subStats) stats[key] += trial.substats[key] ?? 0;
+  }
   // Inputs use displayed percentages; the engine uses decimal multipliers.
   for (const s of [
     "hpPct",
@@ -428,7 +452,6 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     has = (id: string, n: number) => (counts[id] ?? 0) >= n;
   const r = b.refinement;
   if (b.weaponId === 15508) stats.hpPct += 0.12 + 0.04 * r;
-  if (b.weaponId === 15512) stats.atkPct += 0.12 + 0.04 * r; // One matching element: Ganyu herself.
   if (has("wanderer", 2)) stats.em += 80;
   if (has("blizzard", 2)) stats.cryo += 0.15;
   for (const id of ["shimenawa", "gladiator"])
@@ -438,7 +461,7 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
   const effectCache = new Map<CastState, ReturnType<typeof equipmentEffects>>();
   const effectsAt = (context: CastState) => {
     if (!effectCache.has(context))
-      effectCache.set(context, equipmentEffects(b, e, context));
+      effectCache.set(context, equipmentEffects(b, e, context, trial?.weaponParty));
     return effectCache.get(context)!;
   };
   const statCache = new Map<CastState, Record<Stat, number>>();
@@ -592,6 +615,7 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
         0,
         cr +
           blizzardCR +
+          (b.equipmentParty?.resonance?.cryo && (frozenBeforeHit || cryoOnTarget) ? 0.15 : 0) +
           effects.targetCR +
           (element === "cryo" ? effects.cryoCR : 0) +
           (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
@@ -942,13 +966,13 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
   };
 }
 
-export function isStoredBuild(value: unknown): value is Build {
+export function isStoredBuild(value: unknown, rules?: LoadoutRules): value is Build {
   try {
     const b = value as Build;
     if (
       typeof b.name !== "string" ||
       b.name.length > 40 ||
-      validateBuild(b).length
+      validateBuild(b, rules).length
     )
       return false;
     for (const key of [

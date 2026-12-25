@@ -4,11 +4,11 @@ import { restoreEnemy } from './combat.js';
 
 export const showcaseSetId = -3;
 
-export function buildFromShowcase(c, record = c) {
+export function buildFromShowcase(c, record = c, avatarKey = 'ganyu') {
   const b = defaultBuild('当前配装');
   b.talentMode = 'effective';
   Object.assign(b, {
-    avatarKey: 'ganyu',
+    avatarKey,
     level: c.level,
     ascension: c.ascension,
     constellation: c.con,
@@ -49,9 +49,10 @@ export function buildFromShowcase(c, record = c) {
   });
   return b;
 }
-export function showcaseLoadout(gear) {
+export function showcaseLoadout(gear, profile) {
   if (!gear?.talents) return null;
-  const a = buildFromShowcase(gear);
-  if (validateBuild(a).length) return null;
+  if (profile?.character.variantElement && gear.travelerElement !== profile.character.variantElement) return null;
+  const a = buildFromShowcase(gear, gear, profile?.avatarKey);
+  if (validateBuild(a, profile).length) return null;
   return {id:showcaseSetId, version:1, name:'展柜配装', snapshot:{a, enemy:restoreEnemy()}};
 }

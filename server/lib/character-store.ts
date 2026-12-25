@@ -62,7 +62,7 @@ export async function createCharacterStore(config: AuthConfig) {
             if (!a.showcase) {
                 const [row] = await sql.query('SELECT payload FROM user_characters WHERE user_id=$1 AND id=$2', [userId,a.id]);
                 const previous = row && JSON.parse(String(row.payload));
-                if (previous?.showcase) a = {...a, showcase:previous.showcase, otherShowcases:previous.otherShowcases};
+                if (previous?.showcase) a = {...a, showcase:previous.showcase, otherShowcases:previous.otherShowcases, loadoutHistory:previous.loadoutHistory};
             }
             const rows = await sql.query('UPDATE user_characters SET payload=$1,version=version+1,updated_at=$2 WHERE user_id=$3 AND id=$4 AND version=$5 RETURNING *', [JSON.stringify(a), new Date().toISOString(), userId, a.id, version]);
             if (!rows[0])

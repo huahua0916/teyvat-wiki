@@ -3,9 +3,10 @@ import type { Detail, Entry } from '~/types';
 import type { CharacterShowcase, PanelStat } from '~/domain/character-showcase';
 import type { showcaseScore } from '~/domain/showcase-score';
 import { GANYU_ID } from '~/domain/my-characters';
+import { showcaseLoadoutLink } from '~/utils/character-tools';
 import { variantElement } from '~/utils/traveler-variants';
 
-const props = defineProps<{character: Pick<Entry,'id'|'name'|'element'|'image'|'rarity'>; gear: CharacterShowcase; score: ReturnType<typeof showcaseScore>}>();
+const props = defineProps<{character: Pick<Entry,'id'|'name'|'element'|'image'|'rarity'|'hidden'>; gear: CharacterShowcase; score: ReturnType<typeof showcaseScore>}>();
 const emit = defineEmits<{refresh: []}>();
 const { data: book, error, refresh } = useArchiveData<Detail>('characters', () => props.character.id);
 const element = computed(() => props.gear.travelerElement || props.character.element);
@@ -50,7 +51,7 @@ const stats = computed(() => {
     <section v-else class="pending damage-card"><h3>单人伤害</h3><p>{{ character.name }}的伤害计算待开放</p></section>
     <footer>
       <span>UID {{ gear.uid }}</span>
-      <NuxtLink v-if="character.id === GANYU_ID" :to="{path:'/calculator/ganyu', query:{view:'home', uid:gear.uid}}">我的套装 ›</NuxtLink>
+      <NuxtLink v-if="!character.hidden" :to="showcaseLoadoutLink(character.id, gear.uid, gear.travelerElement)">用此配装 ›</NuxtLink>
     </footer>
   </article>
 </template>

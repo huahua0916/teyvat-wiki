@@ -79,6 +79,7 @@ export default defineNuxtConfig({
         "/calculator/ganyu",
         "/my-artifacts",
         "/my-characters",
+        "/loadouts",
         "/wishes",
         "/archive",
         "/guide",

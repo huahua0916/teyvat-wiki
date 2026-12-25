@@ -1,3 +1,4 @@
+import { elementSlots, equipmentParty, bowPartyEffects } from '../equipment-party.ts';
 import { weapons, sets, setCounts, calculate, defaultEnemy, meltHitOptions } from '../engine.ts';
 import { weaponRules, setRules, canSelfHeal, gearValue } from '../gear.ts';
 import { daybreakLevels } from './passive-tables.js';
@@ -54,29 +55,25 @@ export function restoreEnemy(previous) {
   }
   return enemy;
 }
-export const partyElementTypes = ['火', '水', '雷', '冰', '风', '岩', '草'];
+export { partyElementTypes } from '../equipment-party.ts';
 function gearPartyInfo(b, id, p, procs) {
   const f = 1 + (b.refinement - 1) * .25,
     percent = n => Number((n * 100).toFixed(2)) + '%';
+  const team = bowPartyEffects(Number(id), b.refinement, p);
   switch (String(id)) {
     case '15512':
-      {
-        const hand = Math.min(3, p.same + 1),
-          stage = Math.min(3, p.other);
-        const speed = stage ? [4, 7, 10][stage - 1] + 2 * (b.refinement - 1) : 0;
-        return '手法 ' + hand + ' 层 · 攻击力 +' + percent(.16 * f * hand) + (stage ? '，演技 ' + stage + ' 层 · 移速 +' + speed + '%' : '');
-      }
+      return '手法 ' + team.hand + ' 层 · 攻击力 +' + percent(team.atkPct) + (team.stage ? '，演技 ' + team.stage + ' 层 · 移速 +' + percent(team.speed) : '');
     case '15515':
       {
         const levels = daybreakLevels(procs, procs);
         return '本次普攻 +' + percent(levels.dayNormal * .1 * f) + '，战技 +' + percent(levels.daySkill * .1 * f) + '，爆发 +' + percent(levels.dayBurst * .1 * f);
       }
     case '15435':
-      return '同元素 ' + p.same + ' 人 · 精通 +' + p.same * 64 * f + '，异元素 ' + p.other + ' 人 · 攻击力 +' + percent(p.other * .12 * f);
+      return '同元素 ' + p.same + ' 人 · 精通 +' + team.em + '，异元素 ' + p.other + ' 人 · 攻击力 +' + percent(team.atkPct);
     case '15514':
-      return '异元素 ' + p.other + ' 人 · 重击 +' + percent([0, .2, .48][Math.min(2, p.other)] * f) + '，爆发 +' + percent([0, .1, .24][Math.min(2, p.other)] * f);
+      return '异元素 ' + p.other + ' 人 · 重击 +' + percent(team.charged) + '，爆发 +' + percent(team.burst);
     case '15431':
-      return '纳塔或异元素 ' + p.chain + ' 人 · 攻击力 +' + percent(p.chain * .048 * f) + (p.chain === 3 ? '，精通 +' + 24 * f : '');
+      return '纳塔或异元素 ' + p.chain + ' 人 · 攻击力 +' + percent(team.atkPct) + (team.em ? '，精通 +' + team.em : '');
     case '15416':
       return '队伍能量上限 ' + (60 + p.energy) + ' · 爆发伤害 +' + percent(Math.min(.4, (60 + p.energy) * .0012) * f);
     case '15433':
@@ -170,6 +167,46 @@ function sharedBuffControls(build, enemy) {
     }), ...(build.sharedBuffs?.arrowHits !== 0 && enemy.aura === 'electro' ? [buff('bloomElectro', '绽发前仍有雷附着', 0)] : []), ...(build.sharedBuffs?.arrowHits !== 0 && enemy.aura === 'pyro' ? [buff('bloomPyro', '绽发前仍有火附着', 1)] : [])]
   }];
 }
+// Old loadouts stored some bow conditions separately from the calculator.
+// Only migrate unambiguous values. A newer choice in the calculator wins.
+const legacyBowKeys = {
+  15304: { close: 'slingshot' },
+  15404: { layers: 'royal' }, 15406: { crescent: 'crescent' },
+  15407: { layers: 'compound' }, 15408: { layers: 'blackcliff' },
+  15410: { layers: 'ptAlley' }, 15411: { twilight: 'twilight' },
+  15412: { normal: 'waltzSkill', skillHit: 'waltzNormal' }, 15413: { skill: 'windblume' },
+  15414: { energy: 'fullEnergy' }, 15415: { platform: 'playstation', layers: 'predator' },
+  15417: { squire: 'squire' }, 15419: { layers: 'ibis' },
+  15424: { sun: 'sun' }, 15425: { heal: 'stillness' }, 15426: { layers: 'cloudforged' },
+  15427: { layers: 'rangeGauge' }, 15430: { layers: 'feathers' },
+  15433: { reaction: 'snare' }, 15434: { rainbow: 'ptRainbow' }, 15436: { skill: 'covenant' },
+  15502: { layers: 'amos' }, 15503: { elegy: 'elegy' }, 15507: { layers: 'polar' },
+  15508: { aqua: 'aqua' }, 15509: { layers: 'pulse' }, 15511: { hunt: 'hunter' },
+  15513: { grace: 'heartGrace' }, 15515: { normal: 'dayNormal', skill: 'daySkill', burst: 'dayBurst' },
+  15517: { cast: 'silverDawn' },
+};
+export function migrateBowConditions(build) {
+  if (!build?.weaponConditions) return;
+  const old = build.weaponConditions;
+  for (const [previous, key] of Object.entries(legacyBowKeys[build.weaponId] ?? {})) {
+    const value = old[previous];
+    if (!Number.isInteger(value)) continue;
+    const buffs = build.equipmentBuffs ??= {};
+    buffs[key] ??= (key === 'hunter' || key === 'slingshot') && value === 1 ? 2 : value;
+  }
+  delete build.weaponConditions;
+}
+
+const setThresholds = [[1, 'one'], [2, 'two'], [4, 'four']];
+export function activeArtifactSets(build) {
+  return Object.entries(setCounts(build)).flatMap(([id, count]) => {
+    const set = setById.get(id);
+    if (!set || id === 'none') return [];
+    const effects = setThresholds.filter(([n, key]) => count >= n && set[key])
+      .map(([pieces, key]) => ({ pieces, description: set[key] }));
+    return effects.length ? [{ set, count, effects }] : [];
+  });
+}
 function equipmentBuffControls(build, party) {
   const blocks = [],
     weapon = weaponById.get(build.weaponId);
@@ -203,10 +240,9 @@ function equipmentBuffControls(build, party) {
     note: weaponNote,
     weapon: true
   });
-  const counts = setCounts(build);
-  for (const [id, n] of Object.entries(counts)) {
-    const set = setById.get(id);
-    if (!set || id === 'none' || n < (set.one ? 1 : 2)) continue;
+  for (const group of activeArtifactSets(build)) {
+    const { set, count: n } = group;
+    const { id } = set;
     const items = [];
     let note = '';
     if (n >= 4 && set.four) {
@@ -222,8 +258,7 @@ function equipmentBuffControls(build, party) {
       title: set.name,
       items,
       note,
-      set,
-      count: n
+      ...group
     });
   }
   return blocks;
@@ -238,30 +273,7 @@ function buffValues(blocks, picks) {
   }
   return values;
 }
-function elementSlots(input) {
-  return Array.from({
-    length: 3
-  }, (_, i) => partyElementTypes.includes(input?.[i]) ? input[i] : '');
-}
-function equipmentParty(input) {
-  const elements = elementSlots(input.partyElements).filter(Boolean),
-    same = elements.filter(el => el === '冰').length;
-  const other = elements.length - same;
-  const value = (key, max) => {
-    const n = input.partyTraits?.[key];
-    return Number.isInteger(n) ? Math.max(0, Math.min(max, n)) : 0;
-  };
-  return {
-    count: elements.length,
-    same,
-    other,
-    chain: other + value('natlan', same),
-    energy: value('energy', 300),
-    moon: value('moon', 2),
-    elements: [...new Set(['冰', ...elements])]
-  };
-}
-function fullBuffDamage(build, enemy, character, party, equipmentCrit) {
+function fullBuffDamage(build, enemy, character, party, equipmentCrit, trial = {}) {
   const actor = buffValues(sharedBuffControls(character, enemy), character.sharedBuffs);
   const {
     amos = 5,
@@ -322,7 +334,7 @@ function fullBuffDamage(build, enemy, character, party, equipmentCrit) {
       ...conditions,
       gear: state
     }
-  }, targetState, equipmentCrit);
+  }, targetState, equipmentCrit, trial);
   if (!gear.finaleZero) return simulate(gear);
   // Finale's Normal and Burst bonuses are mutually exclusive. Evaluate each hit once in a valid state.
   const normal = simulate({
@@ -343,8 +355,14 @@ function fullBuffDamage(build, enemy, character, party, equipmentCrit) {
   const fullRows = new Map((full?.rows || []).map(row => [row.id, row]));
   return {
     ...normal,
+    // Finale only boosts normal attacks or the burst. With Hamayumi at
+    // full energy both charged hits use the full-energy simulation.
+    totals: normal.totals.map(total => {
+      if (total.id !== 'charged' || !full) return total;
+      return full.totals.find(row => row.id === 'charged') ?? total;
+    }),
     rows: normal.rows.map(row => {
-      const empty = row.group === '元素爆发' ? burstRows.get(row.id) : row;
+      const empty = row.group === '元素爆发' ? burstRows.get(row.id) ?? row : row;
       const charged = fullRows.get(row.id);
       return charged && charged.expected > empty.expected ? charged : empty;
     })

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useLoadoutNavigation } from "~/composables/useLoadoutNavigation";
+const { loadoutTarget } = useLoadoutNavigation();
+
 const { catalogMeta: meta } = useAppConfig();
 const config = useRuntimeConfig();
 const artBase = config.app.baseURL + "yuehaiting/";
@@ -25,6 +28,7 @@ const artBase = config.app.baseURL + "yuehaiting/";
           <h2 id="footer-loadouts"><a href="#damage-calculator">配装核算</a></h2>
           <NuxtLink to="/my-characters">我的角色</NuxtLink>
           <NuxtLink to="/my-artifacts">我的圣遗物</NuxtLink>
+          <NuxtLink :to="loadoutTarget">角色配装</NuxtLink>
           <NuxtLink to="/calculator">单人伤害计算</NuxtLink>
           <span class="footer-pending">队伍伤害计算 <small>待开放</small></span>
         </nav>

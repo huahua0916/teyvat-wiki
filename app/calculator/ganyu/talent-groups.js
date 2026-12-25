@@ -94,8 +94,7 @@ export function partyRequirementsFor(builds, snapshot) {
   const sets = builds.map((b) => setCounts(b));
   const four = (id) => sets.some((counts) => counts[id] >= 4);
   return {
-    elements:
-      weapons.some((id) => [15512, 15435, 15514, 15431].includes(id)) || four('15026') || four('10003'),
+    elements: true, // Elemental resonance also applies to builds without a party weapon.
     natlan: weapons.includes(15431) && equipmentParty(snapshot).same > 0,
     energy: weapons.includes(15416),
     moon: weapons.includes(15433) || four('15041') || four('15042'),

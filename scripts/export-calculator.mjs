@@ -109,3 +109,57 @@ await writeFile(
   new URL("../app/data/showcase-weapon-attack.json", import.meta.url),
   JSON.stringify({byId, curves}) + "\n",
 );
+
+// The loadout editor needs every level, including both sides of each ascension.
+// Reuse identical growth curves across characters, weapons and secondary stats.
+const growth = [];
+const indices = new Map();
+function curve(rows, key) {
+  const values = rows.map(row => Number(row[key].toFixed(6)));
+  const signature = JSON.stringify(values);
+  if (!indices.has(signature)) {
+    indices.set(signature, growth.length);
+    growth.push(values);
+  }
+  return indices.get(signature);
+}
+function energyCost(name) {
+  const burst = db.talents(name, { matchCategories: false })?.combat3?.attributes;
+  const cost = burst?.labels.find(label => label.startsWith("元素能量|"))?.match(/\{(param\d+)/)?.[1];
+  return cost ? burst.parameters[cost][0] : 0;
+}
+const travelerElements = archive.entries.find(entry => entry.kind === "characters" && entry.variantElements)?.variantElements || [];
+const travelerEnergy = Object.fromEntries(travelerElements.map(element => [element, energyCost(`旅行者 (${element}元素)`)]));
+const characters = {};
+for (const character of db.characters("names", options)) {
+  const rows = data.character.states.map(({ level, ascension }) => character.stats(level, ascension));
+  characters[character.id] = {
+    hp: curve(rows, "hp"), atk: curve(rows, "attack"), def: curve(rows, "defense"),
+    stat: character.substatType, bonus: curve(rows, "specialized"),
+    region: character.region || "", energy: energyCost(character.name),
+  };
+}
+// Refinement tables are not always linear. Retain the exact values at each rank,
+// flattening slash-separated tiers, e.g. "8/16/28%" becomes [8, 16, 28].
+function passiveRank(weapon, rank) {
+  const effect = weapon[`r${rank}`];
+  const description = clean(effect.description);
+  const numbers = effect.values?.length ? effect.values : description.match(/\d+(?:\.\d+)?%/g) || [];
+  const values = numbers.flatMap(value => value.split("/").map(parseFloat));
+  if (!values.every(Number.isFinite)) throw new Error(`Invalid passive values: ${weapon.name} R${rank}`);
+  return { description, values };
+}
+const equipment = {};
+for (const weapon of weapons) {
+  const rows = states(weapon, weapon.rarity <= 2 ? 4 : 6);
+  equipment[weapon.id] = {
+    atk: curve(rows, "attack"), stat: weapon.mainStatType || "", bonus: curve(rows, "specialized"),
+    maxRefinement: weapon.r2 ? 5 : 1,
+    passiveName: weapon.effectName || "",
+    ranks: weapon.r1 ? Array.from({ length: weapon.r2 ? 5 : 1 }, (_, i) => passiveRank(weapon, i + 1)) : [],
+  };
+}
+await writeFile(
+  new URL("../app/calculator/loadout-stats.json", import.meta.url),
+  JSON.stringify({ characters, travelerEnergy, equipment, growth }) + "\n",
+);

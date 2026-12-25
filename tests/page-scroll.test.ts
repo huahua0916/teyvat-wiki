@@ -42,12 +42,17 @@ for (const kind of kinds) {
   });
 }
 
-test("Ganyu returns to the filtered calculator roster at its saved position", () => {
-  const list = route("/calculator?element=冰&weapon=弓");
-  const visit = { url: list.fullPath, top: 480 };
-  const ganyu = route("/calculator/ganyu");
-  assert.deepEqual(pageScrollTarget(list, ganyu, null, visit), { left: 0, top: 480 });
-  assert.deepEqual(pageScrollTarget(route("/calculator"), ganyu, null, visit), top);
+test("calculator starts each level at the top and restores the previous scroll on Back", () => {
+  const roster = route("/calculator?uid=123456789");
+  const sets = route(roster.fullPath + "&sets=10000037");
+  const single = route("/calculator/ganyu?uid=123456789&set=showcase-2");
+  const select = route("/calculator/ganyu?uid=123456789&view=select&sets=showcase-2");
+  const compare = route("/calculator/ganyu?uid=123456789&view=compare&sets=showcase-2,local-1");
+  const saved = { left: 0, top: 480 };
+  for (const [from, to] of [[roster, sets], [sets, single], [single, select], [select, compare], [compare, single]] as const) {
+    assert.deepEqual(pageScrollTarget(to, from, null), top);
+    assert.deepEqual(pageScrollTarget(from, to, saved), saved);
+  }
 });
 
 test("history restores the actual position, even when the URL contains a stale anchor", () => {

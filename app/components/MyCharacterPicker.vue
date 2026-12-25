@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { characterCatalog } from '../domain/my-characters';
-const props = defineProps<{ excluded: string[]; busy?: boolean; error?: string; mode?: 'add' | 'switch' | 'remove'; availableIds?: string[]; currentId?: string }>();
+import type { Entry } from '../types';
+type PickerOption = Pick<Entry, 'id' | 'name' | 'element' | 'weaponType' | 'image' | 'variantElement'> & { key: string };
+const props = defineProps<{ options: PickerOption[]; currentId: string }>();
 const emit = defineEmits<{ close: []; choose: [id: string] }>();
 const query = ref('');
 const element = ref('');
 const weapon = ref('');
-const elements = [...new Set(characterCatalog.map(c => c.element).filter(Boolean))].sort();
-const weapons = [...new Set(characterCatalog.map(c => c.weaponType).filter(Boolean))];
+const elements = computed(() => [...new Set(props.options.map(c => c.element).filter(Boolean))].sort());
+const weapons = computed(() => [...new Set(props.options.map(c => c.weaponType).filter(Boolean))]);
 function reset() { query.value='';element.value='';weapon.value=''; }
-const filtered = computed(() => characterCatalog.filter(c => (!props.availableIds || props.availableIds.includes(c.id)) && `${c.name}${c.element}${c.weaponType}`.includes(query.value.trim()) && (!element.value || c.element === element.value) && (!weapon.value || c.weaponType === weapon.value)));
+const filtered = computed(() => props.options.filter(c => `${c.name}${c.element}${c.weaponType}${c.variantElement ? '旅行者' : ''}`.includes(query.value.trim()) && (!element.value || c.element === element.value) && (!weapon.value || c.weaponType === weapon.value)));
 </script>
 <template>
-  <CollectionDialog class="character-picker-dialog" :title="mode === 'remove' ? '选择要移除的角色' : mode === 'switch' ? '切换角色' : '添加角色'" :description="mode === 'remove' ? '选择角色后再次确认，其配装方案将一并移除，圣遗物仓库不受影响。' : mode === 'switch' ? '筛选已添加的角色，查看和管理他的配装方案。' : '每个角色可保存多套配装，暂未接入计算的角色也可以使用。'" :busy="busy" @close="emit('close')">
+  <CollectionDialog class="character-picker-dialog" title="切换角色" description="按名称、元素或武器筛选。每个角色的套装独立保存。" @close="emit('close')">
     <div class="picker-tools">
       <input v-model="query" autofocus type="search" aria-label="搜索角色" placeholder="搜索角色名称…">
       <div class="filter-row" role="group" aria-label="元素筛选">
@@ -28,9 +29,8 @@ const filtered = computed(() => characterCatalog.filter(c => (!props.availableId
       </div>
     </div>
     <div class="picker-results"><span role="status">{{ filtered.length }} 位角色</span><button v-if="query || element || weapon" type="button" class="collection-link" @click="reset">重置筛选 ↺</button></div>
-    <p v-if="error" role="alert" class="collection-error">{{ error }}</p>
     <div class="picker-list">
-      <div class="character-options"><button v-for="c in filtered" :key="c.id" :aria-pressed="mode === 'switch' ? currentId === c.id : undefined" :disabled="busy || excluded.includes(c.id)" @click="emit('choose', c.id)"><ArchiveImage :src="c.image" :alt="c.name"/><b>{{ c.name }}</b><small>{{ mode === 'switch' && currentId === c.id ? '当前角色' : excluded.includes(c.id) ? '已添加' : `${c.element} · ${c.weaponType}` }}</small></button></div>
+      <div class="character-options"><button v-for="c in filtered" :key="c.key" :aria-pressed="currentId === c.key" @click="emit('choose', c.key)"><ArchiveImage :src="c.image" :alt="c.name"/><b>{{ c.name }}</b><small>{{ currentId === c.key ? '当前角色' : `${c.element} · ${c.weaponType}` }}</small></button></div>
       <p v-if="!filtered.length" class="collection-empty">没有匹配的角色，试试其他筛选条件。</p>
     </div>
   </CollectionDialog>

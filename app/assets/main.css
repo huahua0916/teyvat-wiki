@@ -87,6 +87,20 @@ a {
 ::selection {
   background: #d8e3d2;
 }
+.scaling-number {
+  font: inherit;
+  font-weight: 650;
+  padding: 2px 5px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--damage-border, #e0e5df);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.scaling-number.refinement {
+  color: #88632e;
+  background: linear-gradient(135deg, #fbf4e7, #f4e6cc);
+  box-shadow: inset 0 0 0 1px #e8d5b0;
+}
 .site-shell {
   max-width: 1440px;
   margin: auto;

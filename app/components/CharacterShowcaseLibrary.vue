@@ -1,65 +1,17 @@
 <script setup lang="ts">
-import { characterCatalog, characterShowcases, type CharacterInput } from '~/domain/my-characters';
-import { showcaseNickname, showcaseWeapons, type CharacterShowcase } from '~/domain/character-showcase';
-import { readMissingNicknames } from '~/services/public-showcase';
+import { useShowcaseRosters } from '~/composables/useShowcaseRosters';
+import { playerName, showcaseChanges, type CharacterInput } from '~/domain/my-characters';
+import { showcaseWeapons } from '~/domain/character-showcase';
 import { showcaseScore, type ShowcaseBaseStats } from '~/domain/showcase-score';
 import baseStatsIndex from '~/data/showcase-base-stats.json';
 
 const route = useRoute();
 const router = useRouter();
-const store = useMyCharacters();
+const { store, accounts, groups } = useShowcaseRosters();
 const uid = computed(() => typeof route.query.uid === 'string' ? route.query.uid : '');
 const characterId = computed(() => typeof route.query.character === 'string' ? route.query.character : '');
 const home = computed(() => !uid.value);
-const catalog = new Map(characterCatalog.map(entry => [entry.id, entry]));
-type Member = {character: typeof characterCatalog[number]; gear: CharacterShowcase};
-
-const groups = computed(() => {
-  const result = new Map<string, Member[]>();
-  for (const record of store.items.value) {
-    const character = catalog.get(record.id);
-    if (!character) continue;
-    for (const gear of characterShowcases(record)) {
-      let list = result.get(gear.uid);
-      if (!list) result.set(gear.uid, list = []);
-      list.push({character, gear});
-    }
-  }
-  for (const list of result.values()) list.sort((a,b) => Number(!!a.gear.offShowcase) - Number(!!b.gear.offShowcase)
-    || (a.gear.rosterPosition ?? Infinity) - (b.gear.rosterPosition ?? Infinity) || a.character.id.localeCompare(b.character.id));
-  return result;
-});
 const managing = ref(false);
-function playerName(roster: Member[]) {
-  for (const {gear} of roster) {
-    const nickname = showcaseNickname(gear.nickname);
-    if (nickname) return nickname;
-  }
-}
-const accounts = computed(() => [...groups.value]
-  .map(([uid, members]) => ({
-    uid,
-    nickname: playerName(members),
-    addedAt: Math.min(...members.map(m => m.gear.uidAddedAt ?? 0)),
-  }))
-  .sort((a,b) => a.addedAt - b.addedAt || a.uid.localeCompare(b.uid)));
-
-const showcaseApi = useRuntimeConfig().app.baseURL.replace(/\/$/, '') + '/api/showcase';
-const attempted = new Set<string>();
-watch([store.owner, accounts], async ([owner, list], [previousOwner], onCleanup) => {
-  if (owner !== previousOwner) attempted.clear();
-  const missing = list.filter(a => !a.nickname && !attempted.has(a.uid)).map(a => a.uid);
-  if (!missing.length) return;
-  const controller = new AbortController();
-  onCleanup(() => controller.abort());
-  const names = await readMissingNicknames(showcaseApi, missing, controller.signal);
-  if (controller.signal.aborted) return;
-  // Reloading after a successful write must not retry other, unavailable UIDs in a loop.
-  for (const key of missing) attempted.add(key);
-  await store.fillNicknames(owner, names).catch(() => {
-    // A later visit can retry without interrupting the saved roster.
-  });
-}, {immediate: import.meta.client});
 
 const baseStats: Partial<Record<string, ShowcaseBaseStats>> = baseStatsIndex;
 const members = computed(() => (groups.value.get(uid.value) ?? []).map(({character, gear}) => ({
@@ -67,7 +19,7 @@ const members = computed(() => (groups.value.get(uid.value) ?? []).map(({charact
   score: showcaseScore(gear.artifacts, character.name, character.id, gear.travelerElement || character.element, baseStats[character.id]),
 })));
 const current = computed(() => members.value.find(m => m.character.id === characterId.value));
-const lookupForm = ref<{lookup: () => Promise<void>}>();
+const lookupForm = useTemplateRef('lookupForm');
 let rosterScroll = 0;
 
 function parentPage() {
@@ -90,7 +42,12 @@ async function removeUid(key: string) {
   }
 }
 async function saveLookup(key: string, items: CharacterInput[]) {
+  const owner = store.owner.value;
+  const before = groups.value.get(key);
   await store.add(items, true, key);
+  if (!before || uid.value !== key || store.owner.value !== owner) return;
+  if (store.error.value) throw new Error(store.error.value);
+  return showcaseChanges(before, groups.value.get(key) ?? []);
 }
 async function refreshFromDetail() {
   await router.push({path:'/my-characters', query:{uid:uid.value}});
@@ -108,9 +65,9 @@ watch(() => route.fullPath, (_, before) => {
 
 <template>
   <div class="showcase-page tool-page has-quick-nav">
-    <DetailQuickNav section="tools" title="我的角色" hide-tool-links :back-action="home ? undefined : parentPage" />
+    <DetailQuickNav section="tools" title="我的角色" :back-action="home ? undefined : parentPage" />
     <div class="showcase-body" :class="{'uid-home': home, 'roster-body': uid && !characterId, 'detail-body': !!characterId}">
-      <p v-if="store.error.value" class="failure" role="alert">{{ store.error.value }} <button class="collection-link" @click="store.load()">重新加载</button></p>
+      <p v-if="store.error.value && !lookupForm?.hasFeedback" class="failure" role="alert">{{ store.error.value }} <button class="collection-link" @click="store.load()">重新加载</button></p>
       <template v-if="home">
         <CharacterUidImport :key="store.owner.value" :save="saveLookup" :has-showcase="hasShowcase"
           :disabled="!store.ready.value || store.busy.value" @open="openShowcase"/>
@@ -119,21 +76,10 @@ watch(() => route.fullPath, (_, before) => {
             <h2 id="showcases-title">我的 UID</h2>
             <button type="button" :disabled="store.busy.value" aria-controls="showcase-uids" @click="managing = !managing">{{ managing ? '完成' : '管理' }}</button>
           </div>
-          <ul id="showcase-uids" class="uid-list">
-            <li v-for="account in accounts" :key="account.uid">
-              <NuxtLink class="uid-link" :to="{path:'/my-characters', query:{uid:account.uid}}"
-                :aria-label="'查看'+(account.nickname ? account.nickname+'的' : '')+'角色面板，UID '+account.uid">
-                <span class="nickname" dir="auto">{{ account.nickname ?? '—' }}</span>
-                <span class="uid-number">{{ account.uid }}</span>
-                <svg v-if="!managing" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-              </NuxtLink>
-              <button v-if="managing" type="button" class="remove" :disabled="store.busy.value"
-                :aria-label="'移除'+(account.nickname ?? '')+'，UID '+account.uid" @click="removeUid(account.uid)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
-              </button>
-            </li>
-          </ul>
+          <CharacterUidList id="showcase-uids" :accounts="accounts" :managing="managing" :busy="store.busy.value"
+            :target="key => ({ path: '/my-characters', query: { uid: key } })" @remove="removeUid" />
         </section>
+        <CharacterBackup :key="store.owner.value" :store="store" />
       </template>
       <p v-else-if="!store.ready.value && !store.error.value" class="empty" role="status">正在读取展柜…</p>
       <template v-else-if="store.ready.value && members.length && !characterId">
@@ -188,31 +134,9 @@ watch(() => route.fullPath, (_, before) => {
 .uid-collection{margin-top:12px}
 .section-bar{display:flex;align-items:center;min-height:46px;justify-content:space-between}
 .section-bar h2{font-family:inherit;font-weight:600;font-size:14px;line-height:1.4;color:var(--ink)}
-.section-bar button,.remove{padding:0;border:0;background:transparent;min-width:44px;min-height:44px}
+.section-bar button{padding:0;border:0;background:transparent;min-width:44px;min-height:44px}
 .section-bar button{color:var(--green);font-size:13px;text-align:right}
 .section-bar button:hover{text-decoration:underline}
-.uid-list{list-style:none;margin:0;padding:0;overflow:hidden;background:var(--detail-card-bg);border:1px solid #dedfd8;border-radius:11px}
-.uid-list li{display:flex;position:relative;height:54px}
-.uid-list li+li::before{content:"";position:absolute;inset:0 16px auto;height:1px;background:#e9e9e3;pointer-events:none}
-.uid-link{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 13px 0 16px}
-.uid-link:has(+.remove){padding-right:0}
-.uid-list :focus-visible{outline-offset:-3px;border-radius:8px}
-.nickname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:22px;font-weight:550;color:var(--ink)}
-.uid-number{flex:none;white-space:nowrap;font:450 14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#506653}
-.uid-list svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.uid-link svg{color:#668270}
-.uid-link:hover svg{color:var(--green);transform:translateX(2px)}
-.remove{display:grid;place-items:center;color:#a04b3d}
-.remove svg{width:18px;height:18px}
-@container(max-width:320px){
-  .uid-link{padding-inline:13px 9px;gap:6px}
-  .nickname{font-size:14px}
-  .uid-number{font-size:13px}
-}
-@container(max-width:280px){
-  .uid-link{padding-inline:11px 7px;gap:4px}
-  .uid-number{letter-spacing:.015em}
-}
 .showcase-body :deep(button:disabled){opacity:.6;cursor:default}
 .empty{padding:14px 10px;font-size:13px;color:var(--show-muted);border:1px dashed var(--show-line);border-radius:8px;background:var(--show-card)}
 .roster-body{padding-top:12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}

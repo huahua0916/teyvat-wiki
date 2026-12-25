@@ -1,11 +1,68 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculate, defaultBuild, demoArtifacts, talentTableMax } from '../app/calculator/engine.ts';
-import { fullBuffDamage, equipmentParty, restoreEnemy } from '../app/calculator/ganyu/combat.js';
+import { calculate, defaultBuild, demoArtifacts, talentTableMax, weapons } from '../app/calculator/engine.ts';
+import { activeArtifactSets, buffValues, equipmentBuffControls, fullBuffDamage, equipmentParty, migrateBowConditions, restoreEnemy } from '../app/calculator/ganyu/combat.js';
+import { trialActor, trialRolls } from '../app/calculator/ganyu/damage-trial.ts';
+import { passiveLayout, readStacks, weaponCounts } from '../app/calculator/ganyu/damage-weapon.js';
+import { passiveBreakdown } from '../app/calculator/ganyu/passive-tables.js';
+import { applyBundle } from '../app/calculator/ganyu/artifact-edit.js';
 import { showcaseLoadout } from '../app/calculator/ganyu/showcase-build.js';
 import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
 import { weaponRanking, variants } from '../app/calculator/ganyu/weapon-ranking.js';
 import { manualRow, prepareBuild } from '../app/calculator/ganyu/precision.js';
+import { damageBuild, damageGroups, relativeDamage } from '../app/calculator/ganyu/damage-report.ts';
+
+test('damage reports share unrounded charged hits and never total unrelated actions', () => {
+  const a = defaultBuild();
+  const saved = structuredClone(a);
+  const build = damageBuild(a);
+  assert.deepEqual(a, saved);
+  assert.equal(damageBuild({...a, weaponId:0}), undefined);
+  for (const aura of ['none','pyro','electro']) for (const arrowHits of [0,1]) {
+    const current = {...build, sharedBuffs:{arrowHits}};
+    const result = fullBuffDamage(current, restoreEnemy({aura}), current, equipmentParty({partyElements:[]}));
+    const groups = damageGroups(result, !!arrowHits);
+    const rows = groups.flatMap(g => g.rows);
+    assert.deepEqual(rows.filter(r => r.total).map(r => r.id), ['chargedTotal']);
+    assert.deepEqual(groups.filter(g => g.secondary).map(g => g.rows.length), [6,2,3]);
+    const [total, arrow, bloom] = groups[0].rows;
+    assert.equal(arrow.missed, !arrowHits);
+    assert.equal(bloom.kind, '冰伤');
+    assert.equal(rows.find(r => r.id === 'normal1').kind, '物伤');
+    for (const key of ['expected','crit','nonCrit']) {
+      const sum = (arrowHits ? arrow[key] + arrow.reaction : 0) + bloom[key] + bloom.reaction;
+      assert.ok(Math.abs(total[key] - sum) < 1e-7, aura + ' ' + key);
+    }
+  }
+  assert.equal(relativeDamage(90,100), '-10.0%');
+  assert.equal(relativeDamage(100,90), '+11.1%');
+  assert.equal(relativeDamage(100,0), '—');
+});
+
+test('Hamayumi with Finale uses the same energy state for the two charged hits and their total', () => {
+  const build = {...defaultBuild(), weaponId:15414,
+    artifacts: demoArtifacts().map(piece => ({...piece, set:'15040'})),
+    equipmentBuffs: {fullEnergy:1, finaleZero:1}};
+  const result = fullBuffDamage(build, restoreEnemy(), build, equipmentParty({partyElements:[]}));
+  const [total, arrow, bloom] = damageGroups(result, true)[0].rows;
+  for (const metric of ['expected','crit','nonCrit']) assert.equal(total[metric], arrow[metric]+bloom[metric]);
+});
+
+test('artifact details only include the thresholds reached by each set', () => {
+  function active(...ids) {
+    const b = defaultBuild();
+    b.artifacts.forEach((piece, index) => { piece.set = ids[index] ?? 'none'; });
+    return Object.fromEntries(activeArtifactSets(b).map(({set, effects}) => {
+      for (const effect of effects) assert.ok(effect.description);
+      return [set.id, effects.map(effect => effect.pieces)];
+    }));
+  }
+  assert.deepEqual(active('wanderer', 'emblem'), {});
+  assert.deepEqual(active('wanderer', 'emblem', 'emblem', 'wanderer', '15009'),
+    { wanderer: [2], emblem: [2], '15009': [1] });
+  assert.deepEqual(active('wanderer', 'wanderer', 'wanderer'), { wanderer: [2] });
+  assert.deepEqual(active('wanderer', 'wanderer', 'wanderer', 'wanderer', 'wanderer'), { wanderer: [2, 4] });
+});
 
 test('effective burst and skill levels are used verbatim at C6 and level 100', () => {
   const build = {...defaultBuild(), talentMode:'effective', constellation:6, level:100, talents:{...talentTableMax}};
@@ -102,4 +159,103 @@ test('ideal ranking exchanges ten points of hit crit rate for twenty points of c
     assert.ok(Math.abs(row.critical / (1 + row.critDamage) - fifty[i].critical / (1 + fifty[i].critDamage)) < 1e-7);
   }
   assert.deepEqual(reference, original);
+});
+
+test('legacy loadout bow layers transfer to combat once and respect calculator overrides', () => {
+  const saved = { ...defaultBuild(), weaponId: 15507, weaponConditions: { layers: 2 } };
+  const build = structuredClone(saved);
+  migrateBowConditions(build);
+  assert.deepEqual(build.equipmentBuffs, { polar: 2 });
+  assert.equal(build.weaponConditions, undefined);
+  assert.equal(saved.weaponConditions.layers, 2);
+  const party = equipmentParty({});
+  const damage = b => fullBuffDamage(b, restoreEnemy(), b, party).rows.find(hit => hit.id === 'arrow').crit;
+  assert.ok(damage(build) < damage(saved));
+  const newer = { ...saved, equipmentBuffs: { polar: 0 } };
+  migrateBowConditions(newer);
+  assert.equal(newer.equipmentBuffs.polar, 0);
+  assert.ok(damage(newer) < damage(build));
+});
+
+test('single-set trials preserve effective talents and all ascension boundaries', () => {
+  const base = {...defaultBuild(), constellation:6};
+  assert.equal(trialActor(base).burst, 13);
+  for (const level of [90,95,100]) {
+    const build = {...base, level, talentMode:'effective'};
+    const actor = trialActor(build);
+    assert.equal(actor.rank, level+'/'+level);
+    assert.equal(actor.burst, 10);
+    assert.equal(actor.skill, 10);
+    assert.equal(calculate(build, restoreEnemy()).errors.length, 0);
+  }
+  assert.equal(trialActor({...base, level:80, ascension:5}).rank, '80/80');
+  assert.equal(trialActor({...base, level:80, ascension:6}).rank, '80/90');
+});
+
+test('trial rolls apply once to base stats and damage, clamped to the equipped secondary stats', () => {
+  const a = defaultBuild();
+  a.artifacts[0].main.value = 4780;
+  a.artifacts[0].subs[0] = {stat:'cr', value:6.61, precision:'uid'};
+  const saved = structuredClone(a);
+  const rows = trialRolls(a.artifacts, {hp:-1,cr:-7,atkPct:2});
+  const substats = Object.fromEntries(rows.map(row => [row.k,row.value]));
+  assert.equal(rows.find(r => r.k==='cr').n, -2);
+  assert.equal(Math.abs(substats.hp), 0);
+  assert.equal(substats.atkPct, 9.91);
+  const enemy=restoreEnemy(), party=equipmentParty({});
+  const result=fullBuffDamage(a,enemy,a,party,undefined,{substats});
+  const base=calculate(a,enemy,undefined,{substats});
+  assert.ok(Math.abs(base.panel.cr - .05) < 1e-8);
+  assert.equal(result.panel.atk, base.panel.atk);
+  assert.ok(result.panel.atk>calculate(a,enemy).panel.atk);
+  assert.deepEqual(a,saved);
+});
+
+test('two-piece pair changes only the four requested slots and preserves UID precision', () => {
+  const b = {...defaultBuild(),artifacts:demoArtifacts().map(p=>({...p,rarity:5,level:20,set:'wanderer'}))};
+  const cup = structuredClone(b.artifacts[3]);
+  const affix = {stat:'cr',value:7.001,precision:'uid',shown:7};
+  b.artifacts[0].subs[0] = affix;
+  applyBundle(b,'gladiator','10000037','cryo',[0,1]);
+  applyBundle(b,'blizzard','10000037','cryo',[2,4]);
+  assert.deepEqual(b.artifacts[3],cup);
+  assert.deepEqual(b.artifacts[0].subs[0],affix);
+  assert.deepEqual(activeArtifactSets(b).map(g=>g.count),[2,2]);
+  assert.deepEqual(calculate(b,restoreEnemy()).errors,[]);
+});
+
+test('manual bow stacks never create a teammate, consume resonance or change artifact counts', () => {
+  function damage(weaponId,stacks,partyElements=[]) {
+    const b = {...defaultBuild(),weaponId,equipmentBuffs:{snare:1}};
+    const trial = {weaponParty:weaponCounts(weaponId,readStacks(stacks))};
+    return fullBuffDamage(b,restoreEnemy(),b,equipmentParty({partyElements}),undefined,trial);
+  }
+  const solo=damage(15512,{magicHand:3});
+  const pyro=damage(15512,{magicHand:3},['火','火','水']);
+  const atk=solo.panel.baseAtk;
+  assert.ok(Math.abs(solo.panel.atk/atk-1.48)<1e-8);
+  assert.ok(Math.abs(pyro.panel.atk/atk-1.73)<1e-8);
+  assert.equal(damage(15512,{magicHand:1},['冰','冰','冰']).panel.atk,damage(15512,{magicHand:1}).panel.atk);
+  for (const [id,options] of [[15431,{chain:3}],[15435,{stoneSame:2,stoneOther:1}],
+    [15433,{netMoon:2}],[15416,{totalEnergy:300}],[15514,{vulture:2}]]) {
+    const low=damage(id,{});
+    const high=damage(id,options);
+    assert.ok(high.panel.em>low.panel.em || high.rows.find(r=>r.id==='burst').expected>low.rows.find(r=>r.id==='burst').expected, String(id));
+  }
+});
+
+test('every bow renders valid passive controls and benefits for each refinement', () => {
+  const party=equipmentParty({});
+  for(const w of weapons) for(let r=1;r<=w.maxRefinement;r++){
+    const b={...defaultBuild(),weaponId:w.id,refinement:r};
+    const gear=equipmentBuffControls(b,party).find(g=>g.weapon);
+    const ev=buffValues([gear],{});
+    const stacks=readStacks();
+    const layers=passiveBreakdown(w,r,ev,weaponCounts(w.id,stacks)??party,100,true);
+    const layout=passiveLayout(w,r,stacks,{gear,ev,layers});
+    for(const entry of layout.fields){
+      assert.ok(entry.options.some(o=>o.n===entry.value), w.name+' '+entry.key);
+    }
+    assert.doesNotMatch(JSON.stringify(layout),/NaN|undefined/, w.name);
+  }
 });

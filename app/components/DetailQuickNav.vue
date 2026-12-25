@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useLoadoutNavigation } from "~/composables/useLoadoutNavigation";
 import type { Kind, ResourceKind } from "~/types";
 import type { PageVisit } from "~/utils/page-history";
-const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools' | 'history'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean }>();
+import { loadoutsPath } from "~/utils/character-tools";
+const props = defineProps<{ kind?: Kind | ResourceKind; title: string; section?: 'tools' | 'history'; backAction?: () => void; mobileBack?: () => void; hideToolLinks?: boolean; titleToTop?: boolean }>();
+const scrollFromTitle = computed(() => props.section === 'history' || props.titleToTop);
 const router = useRouter();
 const route = useRoute();
 const visits = useState<PageVisit[]>("page-history", () => []);
@@ -14,10 +17,12 @@ const labels: Record<Kind | ResourceKind, string> = {
   enemies: "敌人",
 };
 const toolLinks = [
-  { to: '/my-artifacts', label: '我的圣遗物' },
   { to: '/my-characters', label: '我的角色' },
+  { to: '/my-artifacts', label: '我的圣遗物' },
+  { to: loadoutsPath, label: '角色配装' },
   { to: '/calculator', label: '伤害计算' },
 ];
+const { loadoutTarget } = useLoadoutNavigation();
 function catalogTarget(key: string) {
   if (key === props.kind) return archiveReturn?.value || `/${key}`;
   return route.path === `/${key}` ? route.fullPath : `/${key}`;
@@ -61,7 +66,7 @@ function scrollToTop() {
       </svg>
       <span>返回</span>
     </button>
-    <button v-if="section === 'history'" type="button" class="pagebar-title pagebar-top" :aria-label="title + '，回到顶部'" @click="scrollToTop">
+    <button v-if="scrollFromTitle" type="button" class="pagebar-title pagebar-top" :aria-label="title + '，回到顶部'" @click="scrollToTop">
       {{ title }}
     </button>
     <span v-else class="pagebar-title" :title="title">{{ title }}</span>
@@ -77,7 +82,15 @@ function scrollToTop() {
     </NuxtLink>
   </nav>
   <nav v-if="section === 'tools' && !hideToolLinks" class="tool-switcher" aria-label="配装与计算导航">
-    <NuxtLink v-for="item in toolLinks" :key="item.to" :to="item.to" :aria-current="route.path === item.to || route.path.startsWith(item.to + '/') ? 'page' : undefined">{{ item.label }}</NuxtLink>
+    <NuxtLink
+      v-for="item in toolLinks"
+      :key="item.to"
+      :to="item.to === loadoutsPath ? loadoutTarget : item.to"
+      :replace="item.to === loadoutsPath && route.path === loadoutsPath"
+      :aria-current="route.path === item.to || route.path.startsWith(item.to + '/') ? 'page' : undefined"
+    >
+      {{ item.label }}
+    </NuxtLink>
   </nav>
   <nav v-else-if="!kind && !section" class="archive-switcher" aria-label="图鉴分类">
     <NuxtLink
@@ -93,7 +106,7 @@ function scrollToTop() {
     </NuxtLink>
   </nav>
   <button
-    v-if="section !== 'history'"
+    v-if="!scrollFromTitle"
     class="archive-back-top"
     type="button"
     aria-label="回到顶部"
@@ -173,7 +186,7 @@ function scrollToTop() {
 }
 .tool-switcher {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }

@@ -35,6 +35,19 @@ export interface CharacterShowcase {
   weaponStats?: Affix[];
   travelerElement?: string;
 }
+// Read time, nickname, showcase position, panel and substat order can all change
+// independently of the equipment. Only editable loadout data identifies a set.
+export function showcaseBuildKey(g: CharacterShowcase) {
+  return JSON.stringify([
+    g.travelerElement, g.level, g.ascension, g.con, g.talents,
+    g.weaponId, g.weaponLevel, g.weaponAscension, g.refine,
+    g.artifacts.map(p => p && [
+      p.set, p.rarity, p.level, p.main.stat, p.main.value,
+      p.subs.map(s => [s.stat, s.value]).sort(),
+    ]),
+  ]);
+}
+
 export interface ShowcaseMember {
   id: string;
   name: string;

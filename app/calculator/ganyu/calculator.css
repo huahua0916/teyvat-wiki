@@ -52,6 +52,7 @@
 #ganyu-calculator .fw-person h3 {font:650 22px/1.2 "Songti SC",serif;letter-spacing:.02em}
 #ganyu-calculator .fw-person small,#ganyu-calculator .fw-name small {display:block}
 #ganyu-calculator .fw-person button {margin-left:auto;}
+#ganyu-calculator .pf-stat-footnote {font-size:11px;line-height:1.6;color:var(--quiet);margin-top:9px}
 #ganyu-calculator .fw-nav {display:flex;border-bottom:1px solid var(--line);margin-inline:calc(-1 * var(--inset));padding-inline:var(--inset);}
 #ganyu-calculator .fw-nav button {flex:1;min-height:44px;border-radius:0;border-bottom:2px solid transparent;color:var(--quiet)}
 #ganyu-calculator .fw-nav button[aria-current="page"] {color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
@@ -128,8 +129,15 @@
 #ganyu-calculator .pf-three .pf-extra {display:none;}
 #ganyu-calculator .df-body>label>.archive-pick-host {width:100%;}
 @container (max-width:345px) {
- #ganyu-calculator .pf-three {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;}
- #ganyu-calculator .pf-basics {display:flex;flex-wrap:wrap;column-gap:10px;row-gap:0;}
+ #ganyu-calculator .df-body {--inset:8px;}
+ #ganyu-calculator .pf-settings {padding-inline:6px;}
+ #ganyu-calculator .df-phone label.pf-field {gap:4px;}
+ #ganyu-calculator .pf-field .archive-pick-host:is([data-ui-key=level],[data-ui-key=weaponLevel]) {width:95px;}
+ #ganyu-calculator .pf-field .app-select-trigger {padding-inline:5px;gap:3px;}
+}
+@container (max-width:299px) {
+ #ganyu-calculator .df-phone label.pf-field {flex-direction:column;align-items:stretch;padding-block:5px;}
+ #ganyu-calculator .pf-field .archive-pick-host {width:100%;}
 }
 @media (prefers-color-scheme: dark) {
  #ganyu-calculator .pf-field .pf-caption,#ganyu-calculator .df-phone label.archive-field-label {color:#b5c2a7;}
@@ -143,22 +151,47 @@
 }
 #ganyu-calculator .pf-equipped {margin:9px 0 0;padding-block:0;}
 #ganyu-calculator .pf-equipped .loadout-weapon-row {
- display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;
- width:100%;min-height:48px;padding:5px 0;gap:8px;text-align:left;
+ display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;
+ width:100%;min-height:48px;padding:5px 0;gap:2px 8px;text-align:left;
 }
-#ganyu-calculator .loadout-weapon-row img {width:32px;height:32px;object-fit:contain;border-radius:5px;}
+#ganyu-calculator .loadout-weapon-row img {grid-row:span 2;width:40px;height:40px;object-fit:contain;border-radius:5px;}
 #ganyu-calculator .loadout-weapon-name {min-width:0;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
+#ganyu-calculator .pf-weapon-stats {grid-column:2/-1;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--quiet);font-size:12px;}
+#ganyu-calculator .pf-weapon-stats>span {white-space:nowrap;}
+#ganyu-calculator .pf-weapon-stats b {color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums;}
+@container (max-width:320px) {
+  #ganyu-calculator .pf-weapon-stats {font-size:11px;column-gap:8px;}
+}
 #ganyu-calculator .loadout-weapon-change {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--accent);font-size:12px;}
 #ganyu-calculator .loadout-weapon-change i {display:block;width:6px;height:6px;margin-right:2px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);}
 #ganyu-calculator .pf-equipped .pf-weapon {border-top:1px solid var(--settings-edge);margin:0;padding:0;}
 #ganyu-calculator .loadout-weapon-row:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px;}
 
 #ganyu-calculator .pf-relics {margin-top:9px;padding-block:8px;}
+#ganyu-calculator .pf-relics h3 small {margin-left:4px;font-weight:400;}
+#ganyu-calculator .pf-relic-hint {font-size:12px;color:var(--accent);}
+#ganyu-calculator button.pf-relic-tile .pf-relic-slot {display:inline-flex;align-items:center;gap:3px;color:var(--accent);}
+#ganyu-calculator button.pf-relic-tile .pf-relic-slot::after {content:"";width:5px;height:5px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);}
+#ganyu-calculator button.pf-relic-tile:hover .fw-art {box-shadow:inset 0 0 0 1px var(--accent);}
+#ganyu-calculator .pf-gear-details {border-top:1px solid var(--settings-edge);margin-top:4px;}
+#ganyu-calculator .pf-gear-details>summary {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;cursor:pointer;list-style:none;font-size:12px;color:var(--quiet);}
+#ganyu-calculator .pf-gear-details>summary::-webkit-details-marker {display:none;}
+#ganyu-calculator .pf-gear-details>summary .pf-stat-toggle {flex:none;}
+#ganyu-calculator .pf-gear-titles {display:flex;flex-wrap:wrap;gap:2px 12px;padding-block:5px;}
+#ganyu-calculator .pf-gear-titles>span {white-space:nowrap;}
+#ganyu-calculator .pf-gear-details:not([open]) .pf-set-count,
+#ganyu-calculator .pf-gear-details[open] .pf-set-count+.pf-gear-titles {display:none;}
+#ganyu-calculator .pf-gear-details[open] {padding-bottom:5px;}
+#ganyu-calculator .pf-gear-details[open]>summary>span:first-child {color:var(--ink);font-weight:550;}
+#ganyu-calculator .pf-gear-details h4 {margin:8px 0 0;font-size:12px;font-weight:550;}
+#ganyu-calculator .pf-gear-details>summary+:is(.ap-threshold,h4) {margin-top:0;}
+#ganyu-calculator .pf-equipped .wp-description {margin:0;line-height:1.95;}
+#ganyu-calculator .pf-equipped .scaling-number {white-space:nowrap;}
 #ganyu-calculator .pf-panel {margin-top:9px;padding-block:6px 8px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
 #ganyu-calculator .pf-panel .df-head {min-height:36px;margin:0 0 2px;align-items:center;}
 #ganyu-calculator .pf-stat-toggle {display:flex;align-items:center;gap:6px;min-height:36px;padding:0 2px 0 9px;color:var(--accent);font-size:12px;}
 #ganyu-calculator .pf-stat-toggle i {width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-top:-3px;}
-#ganyu-calculator .pf-stat-toggle[aria-expanded=true] i {transform:rotate(225deg);margin-top:3px;}
+#ganyu-calculator .pf-stat-toggle[aria-expanded=true] i,#ganyu-calculator .pf-gear-details[open] .pf-stat-toggle i {transform:rotate(225deg);margin-top:3px;}
 #ganyu-calculator .pf-stat-list {display:block;margin:0;}
 #ganyu-calculator .pf-stat {display:flex;min-width:0;align-items:baseline;justify-content:space-between;gap:3px;padding:6px 0;border-bottom:1px solid var(--settings-edge);}
 #ganyu-calculator .pf-stat-list .pf-stat:last-child {border-bottom:0;}
@@ -198,6 +231,10 @@
 #ganyu-calculator :is(.pf-relic-main,.pf-relic-affix) b {font-variant-numeric:tabular-nums;color:var(--ink);}
 #ganyu-calculator .pf-relic-subs {grid-row:span 4;display:grid;grid-template-rows:subgrid;gap:3px;width:100%;padding-top:2px;}
 #ganyu-calculator .pf-no-subs {font-size:11px;color:var(--quiet);white-space:nowrap;}
+@container (max-width:345px) {
+  #ganyu-calculator .pf-relic-grid {column-gap:2px}
+  #ganyu-calculator :is(.pf-relic-main,.pf-relic-affix,.pf-no-subs,.pf-relic-main b) {font-size:10px;column-gap:1px}
+}
 #ganyu-calculator .pf-slot-a11y {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 
 #ganyu-calculator .archive-pick-host .app-select-trigger > span {
@@ -311,35 +348,7 @@
 #ganyu-calculator .gm-stat-row .archive-pick-host {width:100%;min-width:0;}
 
 
-#ganyu-calculator .uid-entry-btn {border:1px solid var(--select-edge);border-radius:7px;background:var(--select-fill);color:var(--accent);font:500 12px/1.4 "PingFang SC",sans-serif;min-height:32px;padding:5px 10px;}
-#ganyu-calculator .gm-dialog[data-kind=uid] {width:min(318px,calc(100vw - 28px));}
-#ganyu-calculator .uid-form {margin:0;display:flex;min-height:0;flex-direction:column;}
-#ganyu-calculator .uid-content {padding:0 14px 12px;overflow-y:auto;overscroll-behavior:contain;}
-#ganyu-calculator .uid-label-line {display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
-#ganyu-calculator .uid-label-line label,#ganyu-calculator .uid-options legend {font-size:12px;color:var(--quiet);}
-#ganyu-calculator #uid-entry {box-sizing:border-box;display:block;width:100%;height:36px;padding:0 9px;color:var(--ink);border:1px solid var(--select-edge);border-radius:6px;background:var(--select-fill);font:400 16px/1.4 "PingFang SC",sans-serif;font-variant-numeric:tabular-nums;}
-#ganyu-calculator #uid-entry::placeholder {color:var(--quiet);font-size:12px;opacity:.75;}
-#ganyu-calculator .uid-note {font-size:12px;line-height:1.5;color:var(--quiet);margin:8px 0 0;}
-#ganyu-calculator .uid-footer {display:flex;flex:none;justify-content:flex-end;padding:9px 14px;border-top:1px solid var(--settings-edge);}
-#ganyu-calculator .uid-footer button {border-radius:6px;min-height:35px;padding:6px 14px;font:500 13px/1.4 "PingFang SC",sans-serif;}
-#ganyu-calculator .uid-options {margin:0;padding:0;border:0;min-width:0;}
-#ganyu-calculator .uid-options legend {padding:0;margin:0 0 6px;}
-#ganyu-calculator .uid-option {position:relative;display:flex;align-items:center;gap:8px;padding:7px 8px;color:var(--ink);border:1px solid var(--settings-edge);border-radius:7px;background:var(--select-fill);}
-#ganyu-calculator .uid-option+.uid-option {margin-top:5px;}
-#ganyu-calculator .uid-option:has(input:checked) {border-color:var(--accent);background:var(--soft);}
-#ganyu-calculator .uid-option:focus-within {outline:2px solid var(--select-edge);outline-offset:1px;}
-#ganyu-calculator .uid-option input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;}
-#ganyu-calculator .uid-option img {width:36px;height:36px;flex:none;border-radius:6px;background:var(--warm);}
-#ganyu-calculator .uid-option-text {flex:1;min-width:0;}
-#ganyu-calculator .uid-option-title {display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;}
-#ganyu-calculator .uid-option-title strong {font:600 14px/1.4 "PingFang SC",sans-serif;}
-#ganyu-calculator .uid-option-title small,#ganyu-calculator .uid-option-gear {font:400 11px/1.5 "PingFang SC",sans-serif;color:var(--quiet);}
-#ganyu-calculator .uid-option-gear {display:block;margin-top:2px;}
-#ganyu-calculator .uid-option i {width:12px;height:12px;border:1px solid var(--select-edge);border-radius:50%;flex:none;}
-#ganyu-calculator .uid-option input:checked~i {background:var(--accent);border:3px solid var(--select-fill);outline:1px solid var(--accent);}
-#ganyu-calculator .uid-other {margin:9px 0 0;color:var(--quiet);font:12px/1.5 "PingFang SC",sans-serif;}
-#ganyu-calculator .uid-other summary {padding:5px 0;}
-#ganyu-calculator .uid-other p {margin:4px 0;}
+#ganyu-calculator .fw-mode-btn {border:1px solid var(--select-edge);border-radius:7px;background:var(--select-fill);color:var(--accent);font:500 12px/1.4 "PingFang SC",sans-serif;min-height:32px;padding:5px 10px;}
 #ganyu-calculator .gm-grade {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0 0;}
 #ganyu-calculator .gm-grade .pf-field {display:flex;align-items:center;gap:5px;}
 #ganyu-calculator .gm-grade .archive-pick-host {min-width:52px;}
@@ -471,9 +480,9 @@
 #ganyu-calculator .bf-row:has(.archive-pick-host) {grid-template-columns:minmax(4em,1fr) fit-content(66%);gap:8px;}
 #ganyu-calculator .bf-row .archive-pick-host {width:fit-content;min-width:min(68px,100%);max-width:100%;justify-self:end;}
 #ganyu-calculator .bf-row input[type=number] {width:82px;min-height:30px;text-align:right;}
-#ganyu-calculator .bf-row input.bf-toggle {appearance:none;box-sizing:border-box;flex:none;display:block;width:34px;height:20px;min-height:20px;padding:0;margin:0;border:1px solid var(--select-edge);border-radius:12px;background:var(--soft);}
+#ganyu-calculator :is(.bf-row, .lp-team > summary) input.bf-toggle {appearance:none;box-sizing:border-box;flex:none;display:block;width:34px;height:20px;min-height:20px;padding:0;margin:0;border:1px solid var(--select-edge);border-radius:12px;background:var(--soft);}
 #ganyu-calculator .bf-toggle::before {content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--quiet);margin:3px;}
-#ganyu-calculator .bf-row .bf-toggle:checked {background:var(--accent);border-color:var(--accent);}
+#ganyu-calculator :is(.bf-row, .lp-team > summary) .bf-toggle:checked {background:var(--accent);border-color:var(--accent);}
 #ganyu-calculator .bf-toggle:checked::before {background:var(--paper);transform:translateX(14px);}
 #ganyu-calculator .bf-reset {justify-self:end;min-height:38px;padding:6px 3px;color:var(--accent);font-size:12px;}
 @media(pointer:coarse){#ganyu-calculator .bf-card-head {min-height:44px;}}
@@ -562,3 +571,206 @@
 #ganyu-calculator [data-archive-rarity="5"] {--archive-art-background:#ece3cc;}
 #ganyu-calculator .df-phone { width:100%; max-width:none; margin:0; color-scheme:light; }
 #ganyu-calculator .gm-piece-art { display:inline-block; flex:none; width:var(--piece-size,34px); height:var(--piece-size,34px); object-fit:contain; }
+
+#ganyu-calculator .lp-settings {font:13px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;}
+#ganyu-calculator .lp-settings>summary {display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;list-style:none;}
+#ganyu-calculator .lp-settings>summary::-webkit-details-marker {display:none;}
+#ganyu-calculator .lp-settings>summary strong {margin-right:auto;font-size:15px;white-space:nowrap;}
+#ganyu-calculator .lp-settings>summary span {font-size:12px;color:var(--quiet);text-align:right;}
+#ganyu-calculator .lp-settings>summary::after {content:"";flex:none;width:6px;height:6px;margin:0 3px 3px 0;border:solid var(--accent);border-width:0 1px 1px 0;transform:rotate(45deg);}
+#ganyu-calculator .lp-settings[open]>summary::after {transform:rotate(225deg);margin-block:3px 0;}
+#ganyu-calculator .lp-settings h4 {margin:0;border-top:1px solid var(--settings-edge);padding:10px 0 0;font-size:12px;font-weight:500;color:var(--quiet);}
+#ganyu-calculator .lp-settings .bf-row {min-height:44px;padding:5px 0;gap:8px;}
+#ganyu-calculator .lp-settings .bf-toggle {cursor:pointer;}
+#ganyu-calculator .lp-conditions .bf-row {border-bottom:0;}
+#ganyu-calculator .lp-team .bf-set {padding:0;}
+#ganyu-calculator .lp-team .bf-elements {padding:0;gap:6px;}
+#ganyu-calculator .lp-team .bf-elements .app-select-trigger {width:100%;}
+#ganyu-calculator .lp-field {display:flex;align-items:center;min-width:0;gap:10px;}
+#ganyu-calculator .lp-visited {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding-bottom:6px;}
+#ganyu-calculator .lp-visited label {display:flex;align-items:center;min-height:32px;gap:3px;cursor:pointer;}
+#ganyu-calculator .lp-visited input {margin:0;accent-color:var(--accent);}
+#ganyu-calculator .lp-effects {display:grid;gap:5px;padding:4px 0 9px;font-size:12px;}
+#ganyu-calculator .lp-effects:empty {display:none;}
+#ganyu-calculator .lp-effects p {display:grid;grid-template-columns:minmax(0,auto) minmax(50%,1fr);align-items:baseline;gap:10px;margin:0;}
+#ganyu-calculator .lp-effects span,#ganyu-calculator .lp-effects small {font-size:12px;color:var(--quiet);}
+#ganyu-calculator .lp-effects b {font-size:12px;text-align:right;font-weight:500;color:var(--accent);overflow-wrap:anywhere;}
+#ganyu-calculator .pf-stat-details>section+section {margin-top:3px;border-top:1px solid var(--settings-edge);padding-top:3px;}
+#ganyu-calculator .lp-special dl {margin:0;}
+#ganyu-calculator .lp-special dl>div {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 10px;padding:7px 0;}
+#ganyu-calculator .lp-special dt {color:var(--ink);font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+#ganyu-calculator .lp-special dd {margin:0;font-variant-numeric:tabular-nums;}
+#ganyu-calculator .lp-special [data-special-bonus] {color:var(--accent);font-size:14px;font-weight:550;white-space:nowrap;}
+#ganyu-calculator .lp-special .lp-sources {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--quiet);font-size:11px;line-height:1.5;}
+#ganyu-calculator .lp-special .lp-sources span {max-width:100%;overflow-wrap:anywhere;}
+
+/* Loadout editor */
+.s-loadout #ganyu-calculator .empty-weapon {
+  display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:0;
+  border:0;background:transparent;color:var(--ink);font-size:14px;
+}
+.s-loadout #ganyu-calculator .empty-weapon span:first-child {
+  display:grid;place-items:center;width:40px;height:40px;border-radius:7px;background:#eef1e9;color:var(--quiet);font-size:22px;
+}
+.s-loadout #ganyu-calculator .empty-weapon span:last-child {margin-left:auto;color:var(--accent);font-size:13px}
+/* Pair each weapon attribute with its value, leaving the name and change
+   action on a separate line even when the weapon has a long name. */
+.s-loadout #ganyu-calculator .pf-equipped .loadout-weapon-row {
+  grid-template-columns: clamp(56px, 17cqw, 72px) minmax(0, 1fr) auto;
+  gap: 6px clamp(10px, 3cqw, 16px);
+  padding: 5px 0 7px;
+}
+.s-loadout #ganyu-calculator .loadout-weapon-row img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 9px;
+}
+.s-loadout #ganyu-calculator .loadout-weapon-name {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.s-loadout #ganyu-calculator .loadout-weapon-change {
+  align-self: start;
+  gap: 6px;
+  line-height: 23px;
+  font-weight: 500;
+}
+.s-loadout #ganyu-calculator .pf-weapon-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.s-loadout #ganyu-calculator .pf-weapon-stats > span {
+  display: grid;
+  justify-items: start;
+}
+.s-loadout #ganyu-calculator .pf-weapon-stats > span + span {
+  padding-left: clamp(10px, 4cqw, 20px);
+  border-left: 1px solid var(--settings-edge);
+}
+.s-loadout #ganyu-calculator .pf-weapon-stats b {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--accent);
+}
+.s-loadout #ganyu-calculator .pf-weapon .pf-basics {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  column-gap: clamp(12px, 5cqw, 28px);
+}
+.s-loadout #ganyu-calculator .pf-weapon .pf-field .archive-pick-host {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.s-loadout #ganyu-calculator .pf-weapon .app-select-trigger { width: 100%; }
+@container (max-width: 330px) {
+  .s-loadout #ganyu-calculator .pf-weapon .pf-basics { column-gap: 9px; grid-template-columns: 1.5fr 1fr; }
+  .s-loadout #ganyu-calculator .pf-weapon .archive-pick-host .app-select-trigger { padding-inline: 4px; }
+  .s-loadout #ganyu-calculator .pf-weapon-stats b { font-size: 15px; }
+  .s-loadout #ganyu-calculator .pf-math { column-gap: 1px; }
+}
+
+#ganyu-calculator :is(.lp-link, .lp-reset) {
+  min-height: 36px;
+  padding: 0 2px;
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#ganyu-calculator .lp-footer {
+  display: flex;
+  gap: clamp(6px, 3cqw, 15px);
+  align-items: center;
+  font-size: 12px;
+  color: var(--quiet);
+}
+#ganyu-calculator .lp-mode {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--soft);
+  color: var(--accent);
+  font: 500 11px/1.5 system-ui, sans-serif;
+}
+#ganyu-calculator .lp-footer {
+  margin-top: 5px;
+  border-top: 1px solid var(--settings-edge);
+  justify-content: space-between;
+}
+#ganyu-calculator .lp-footer + .pf-stat-details { margin-top: 0; }
+#ganyu-calculator .lp-changes .lp-up { color: var(--accent); }
+#ganyu-calculator .lp-changes .lp-down { color: light-dark(#ae4833, #ff9f89); }
+#ganyu-calculator .lp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--settings-edge);
+}
+#ganyu-calculator .lp-presets button {
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 12px;
+  padding: 2px;
+  min-height: 34px;
+  border-radius: 6px;
+}
+#ganyu-calculator .lp-presets button[aria-pressed=true] { background: var(--accent); color: var(--paper); }
+#ganyu-calculator .lp-team .bf-elements {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: center;
+  margin-bottom: 6px;
+}
+#ganyu-calculator .lp-team .bf-elements small { display: block; font-size: 11px; color: var(--quiet); }
+#ganyu-calculator .lp-team .bf-elements strong { display: block; line-height: 44px; color: var(--accent); }
+#ganyu-calculator .lp-changes {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  padding: 9px;
+  margin: 5px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#ganyu-calculator .lp-changes > strong { display: block; color: var(--accent); margin-bottom: 4px; }
+#ganyu-calculator .lp-changes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 1em auto minmax(4em, auto);
+  gap: 4px;
+  align-items: baseline;
+  color: var(--quiet);
+  min-height: 24px;
+  padding: 3px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#ganyu-calculator .lp-changes b { font-weight: 550; text-align: right; color: var(--ink); }
+#ganyu-calculator .lp-hint { margin: 2px 0 8px; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+#ganyu-calculator .lp-conditions .bf-row + .lp-hint { margin-top: -3px; }
+#ganyu-calculator .lp-reset { display: block; margin-left: auto; }
+.s-loadout #ganyu-calculator .gm-dialog:is([data-kind=weapon], [data-kind=artifact]) {
+  width: min(394px, calc(100vw - 24px));
+  max-height: min(680px, 94dvh);
+}
+#ganyu-calculator .lp-preview:not(:empty) {
+  flex: none;
+  max-height: min(242px, 31dvh);
+  padding: 7px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--settings-edge);
+}
+#ganyu-calculator .lp-preview-info { display: grid; gap: 2px; font-size: 13px; }
+#ganyu-calculator .lp-preview-info small { color: var(--quiet); font-size: 12px; }
+#ganyu-calculator .gm-search .lp-hint { margin: 7px 0 0; }
+@container (max-width: 330px) {
+  #ganyu-calculator .lp-changes { padding: 7px; font-size: 11px; }
+  #ganyu-calculator .lp-team .bf-elements { gap: 3px; }
+}

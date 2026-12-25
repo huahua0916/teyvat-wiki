@@ -15,6 +15,40 @@ import { mainStats, subStats } from '../app/domain/artifact-stats.ts';
 import { calculate, defaultBuild, defaultEnemy } from '../app/calculator/engine.ts';
 import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
 import { readMissingNicknames } from '../app/services/public-showcase.ts';
+import { showcaseAccounts, showcaseChanges, showcaseRosters } from '../app/domain/my-characters.ts';
+
+test('showcase feedback reports new names and equipment or panel changes only', () => {
+  const gear = {uid:'123456789', at:'first', level:90, ascension:6, con:0, weaponId:15502,
+    weaponLevel:90, weaponAscension:6, refine:1, artifacts:Array(5).fill(null), panel:{atk:2000,hp:15000}};
+  const [amber, ganyu] = showcaseRosters([
+    {id:'10000021',plans:[],showcase:gear}, {id:GANYU_ID,plans:[],showcase:gear},
+  ]).get(gear.uid)!;
+  const before = [ganyu!, amber!];
+  const moved = {...ganyu!,gear:{...gear,at:'later',nickname:'旅人',rosterPosition:1,panel:{hp:15000,atk:2000}}};
+  const retained = {...amber!,gear:{...gear,offShowcase:true}};
+  assert.deepEqual(showcaseChanges(before, [retained, moved]), {roles:[],updated:[]});
+  assert.deepEqual(showcaseChanges([retained, moved], before), {roles:[],updated:[]});
+  const equipment = {...ganyu!,gear:{...gear,weaponId:15507}};
+  assert.deepEqual(showcaseChanges([ganyu!], [equipment, amber!]), {roles:['安柏'],updated:['甘雨']});
+  const panel = {...amber!,gear:{...gear,panel:{...gear.panel,atk:2123}}};
+  assert.deepEqual(showcaseChanges(before, [panel, ganyu!]), {roles:[],updated:['安柏']});
+  assert.deepEqual(showcaseChanges([{...ganyu!,gear:{...gear,panel:undefined}}], [ganyu!]),
+    {roles:[],updated:['甘雨']});
+});
+
+test('UID lists share one saved order, nickname and roster per UID across different characters', () => {
+  const gear = { uid:'123456789', uidAddedAt:2, at:'2026-12-22', level:90, ascension:6, con:0,
+    weaponId:15502, weaponLevel:90, weaponAscension:6, refine:1, artifacts:Array(5).fill(null) };
+  const other = { ...gear, uid:'987654321', nickname:'清心', uidAddedAt:1, weaponId:15507 };
+  const groups = showcaseRosters([
+    { id:GANYU_ID, plans:[], showcase:{ ...gear, rosterPosition:0, offShowcase:true }, otherShowcases:[other] },
+    { id:'10000021', plans:[], showcase:{ ...gear, rosterPosition:2, nickname:'远行' } },
+    { id:'10000022', plans:[] },
+  ]);
+  assert.deepEqual(showcaseAccounts(groups).map(a => [a.uid, a.nickname]), [[other.uid, '清心'],[gear.uid,'远行']]);
+  assert.deepEqual(groups.get(gear.uid)?.map(m => m.character.id), ['10000021', GANYU_ID]);
+  assert.equal(groups.get(other.uid)?.[0]?.gear.weaponId, 15507);
+});
 const plan = (name='融化配装',rarity=5): CharacterPlan => ({id:randomUUID(),name,artifacts:mainStats.map((stats,slot)=>({id:randomUUID(),set:'wanderer',slot,rarity,level:rarity===5?20:16,main:{stat:stats[0]!,value:fullLevelMainValue(rarity,slot,stats[0]!)},subs:subStats.filter(s=>s!==stats[0]).slice(0,4).map(stat=>({stat,value:5})),note:'',locked:false}))});
 test('character plans validate identity, all five slots, names and limits',()=>{
   const p=plan();
@@ -159,6 +193,7 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   await merge({...gear,con:3});
   const refreshed = (await store.list(userId))[0]!;
   assert.equal(refreshed.showcase?.con,3);
+  assert.deepEqual(refreshed.loadoutHistory?.map(s => [s.uid,s.con]),[[gear.uid,0],[gear.uid,2]]);
   assert.deepEqual(refreshed.otherShowcases?.map(s => [s.uid,s.con]),[[secondUid.uid,4]]);
   assert.equal((await (await call('GET',second)).json()).items[0].showcase,undefined);
 
@@ -187,6 +222,7 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   assert.deepEqual(repaired.showcase,{...g.showcase,nickname:'星星'});
   assert.deepEqual(repaired.otherShowcases,[{...g.otherShowcases![0],nickname:'清心'}]);
   assert.deepEqual(repaired.plans,g.plans);
+  assert.deepEqual(repaired.loadoutHistory,g.loadoutHistory);
   assert.equal(repaired.version,g.version+1);
   assert.equal((await call('PATCH', first, {owner:userId,nicknames:{[gear.uid]:'过期昵称'}})).status,200);
   assert.deepEqual((await store.list(userId)).find(row => row.id===GANYU_ID),repaired);
@@ -199,6 +235,7 @@ test('account plans persist through restart, isolate owners, prevent CSRF and co
   assert.equal(g.showcase?.uid,secondUid.uid);
   assert.equal(g.showcase?.nickname,'清心');
   assert.equal(g.otherShowcases,undefined);
+  assert.equal(g.loadoutHistory,undefined);
   await call('DELETE',first,{uids:[gear.uid,secondUid.uid]});
   g = (await store.list(userId)).find(row => row.id===GANYU_ID)!;
   assert.equal(g.showcase,undefined);

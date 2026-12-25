@@ -99,15 +99,6 @@ function hint(part: (typeof parts.value)[number], index: number) {
 .scaling-text {
   white-space: inherit;
 }
-.scaling-number {
-  font: inherit;
-  font-weight: 650;
-  padding: 2px 5px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px var(--damage-border, #e0e5df);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
 .scaling-number.talent {
   color: var(--damage-ink, #57665d);
   background: var(--damage-bg, #eef1ed);
@@ -115,11 +106,6 @@ function hint(part: (typeof parts.value)[number], index: number) {
 .scaling-number.talent[data-damage-element="physical"] {
   --damage-bg: #fdfdf8;
   --damage-border: #cbd2d6;
-}
-.scaling-number.refinement {
-  color: #88632e;
-  background: linear-gradient(135deg, #fbf4e7, #f4e6cc);
-  box-shadow: inset 0 0 0 1px #e8d5b0;
 }
 .scaling-number sup {
   font-size: 9px;
