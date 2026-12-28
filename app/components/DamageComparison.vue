@@ -35,6 +35,9 @@ const base = computed(() => scores.value.find(s => s.item.key === display.value.
 const high = computed(() => Math.max(1, ...scores.value.map(s => s.value)));
 const physical = computed(() => active.value?.kind === '物伤');
 const resFields = enemyResistanceFields as {key:'physicalRes'|'cryoRes';label:string;options:number[]}[];
+const auraOptions = Object.entries(auras).map(([value, label]) => ({ value, label: label.split(' · ')[0]! }));
+const teamOptions = [{ value: '', label: '无' }, ...partyElementTypes.map(value => ({ value, label: value }))];
+const metricOptions = (Object.keys(damageMetrics) as DamageMetric[]).map(value => ({ value, label: damageMetrics[value] }));
 const auraName = computed(() => auras[enemy.value.aura as keyof typeof auras]?.split(' · ')[0]);
 type Control = {key:string; label:string; max:number; choices?:string[]; locked?:boolean; hint?:string; base:number};
 type Block = {title:string; items:Control[]};
@@ -89,11 +92,17 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
     </button>
     <div class="ca-body" id="damage-settings" v-show="open">
       <div class="ca-controls">
-        <label class="y-field">敌人等级<select v-model="enemy.level"><option v-for="{level} in enemyLevels" :key="level" :value="level">{{ level }} 级</option></select></label>
-        <label class="y-field">命中前附着<select v-model="enemy.aura"><option v-for="(label,key) in auras" :key="key" :value="key">{{ label.split(' · ')[0] }}</option></select></label>
+        <label class="y-field">敌人等级
+          <AppSelect compact fit-options v-model="enemy.level" label="敌人等级"
+            :options="enemyLevels.map(({ level }) => ({ value: level, label: level + ' 级' }))" />
+        </label>
+        <label class="y-field">命中前附着
+          <AppSelect compact fit-options v-model="enemy.aura" label="命中前附着" :options="auraOptions" />
+        </label>
         <template v-for="field in resFields" :key="field.key">
           <label v-if="field.key === 'cryoRes' || display.tab === 'normal'" class="y-field">{{ field.label }}
-            <select v-model="enemy[field.key]"><option v-for="v in field.options" :key="v" :value="v">{{ v }}%</option></select>
+            <AppSelect compact fit-options v-model="enemy[field.key]" :label="field.label"
+              :options="field.options.map(value => ({ value, label: value + '%' }))" />
           </label>
         </template>
       </div>
@@ -103,27 +112,28 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
           <span>{{ c.label }}<small v-if="c.hint">{{ c.hint }}</small></span>
           <input v-if="c.max === 1 && !c.choices" type="checkbox" :checked="!!c.value" @change="change($event,group.scope,c)">
           <input v-else-if="c.max > 100" type="number" min="0" :max="c.max" :value="c.value" @change="change($event,group.scope,c)">
-          <select v-else :value="c.value" @change="change($event,group.scope,c)">
-            <option v-for="(_,index) in c.max + 1" :key="index" :value="index">{{ c.choices?.[index] ?? index + ' 层' }}</option>
-          </select>
+          <AppSelect v-else compact fit-options search-mode="off" :label="c.label"
+            :model-value="c.value" @change="setup[group.scope][c.key] = $event"
+            :options="Array.from({ length: c.max + 1 }, (_, value) => ({ value, label: c.choices?.[value] ?? value + ' 层' }))" />
         </label>
       </template>
       <h3>队友元素</h3>
       <div class="ca-party">
         <label v-for="(_,i) in setup.partyElements" :key="i" class="y-field">队友 {{ i+1 }}
-          <select v-model="setup.partyElements[i]">
-            <option value="">无</option><option v-for="el in partyElementTypes" :key="el">{{ el }}</option>
-          </select>
+          <AppSelect compact fit-options search-mode="off" v-model="setup.partyElements[i]"
+            :label="'队友 ' + (i + 1) + ' 元素'" :options="teamOptions" />
         </label>
       </div>
       <label v-if="needs.natlan" class="y-field">同元素纳塔队友
-        <select v-model="setup.partyTraits.natlan"><option v-for="(_,i) in party.same+1" :key="i" :value="i">{{ i }} 人</option></select>
+        <AppSelect compact fit-options v-model="setup.partyTraits.natlan" label="同元素纳塔队友"
+          :options="Array.from({ length: party.same + 1 }, (_, value) => ({ value, label: value + ' 人' }))" />
       </label>
       <label v-if="needs.energy" class="y-field">队友能量上限合计
         <input type="number" min="0" max="300" v-model.number="setup.partyTraits.energy" />
       </label>
       <label v-if="needs.moon" class="y-field">月兆
-        <select v-model="setup.partyTraits.moon"><option v-for="(name,i) in ['无月兆','初辉','满辉']" :key="i" :value="i">{{ name }}</option></select>
+        <AppSelect compact fit-options v-model="setup.partyTraits.moon" label="月兆"
+          :options="['无月兆', '初辉', '满辉'].map((label, value) => ({ value, label }))" />
       </label>
     </div>
   </section>
@@ -159,9 +169,7 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
 
   <section v-if="active" class="y-panel ca-out" aria-label="对比结果">
     <div class="ca-title y-between"><h3>{{ active.title }}<small v-if="active.tag">{{ active.tag }}</small></h3>
-      <span class="ca-pick"><select v-model="display.metric" aria-label="伤害类型">
-        <option v-for="(label,key) in damageMetrics" :value="key" :key="key">{{ label }}</option>
-      </select><i class="chevron" /></span>
+      <AppSelect class="ca-pick" compact fit-options v-model="display.metric" label="伤害类型" :options="metricOptions" />
     </div>
     <div aria-live="polite">
       <NuxtLink v-for="{item,value} in scores" :key="item.key" class="y-score" :class="{'y-topscore':value === high}" :to="damageLink(uid,'single',[item.key])">
@@ -175,9 +183,8 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
       </NuxtLink>
     </div>
     <label class="ca-base y-between"><small>对比基准</small>
-      <span class="ca-pick"><select v-model="display.base">
-        <option v-for="item in items" :key="item.key" :value="item.key">{{ item.name }}</option>
-      </select><i class="chevron" /></span>
+      <AppSelect class="ca-pick" compact fit-options v-model="display.base" label="对比基准"
+        :options="items.map(item => ({ value: item.key, label: item.name }))" />
     </label>
   </section>
 </template>

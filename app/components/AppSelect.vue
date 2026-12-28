@@ -2,7 +2,7 @@
 const props = withDefaults(
   defineProps<{
     modelValue?: T;
-    options: readonly { value: T; label: string; image?: string }[];
+    options: readonly { value: T; label: string; image?: string; group?: string; disabled?: boolean }[];
     label: string;
     disabled?: boolean;
     placeholder?: string;
@@ -60,9 +60,10 @@ function place() {
     const end = Math.min(viewportWidth - 8, (bounds?.right ?? viewportWidth) - 4);
     const popup = panel.value;
     popup.style.width = 'max-content';
-    popup.style.minWidth = Math.min(rect.width, end - start) + 'px';
+    popup.style.minWidth = Math.min(Math.max(rect.width, props.minMenuWidth ?? 0), end - start) + 'px';
     popup.style.maxWidth = (end - start) + 'px';
     width = popup.getBoundingClientRect().width;
+    popup.style.width = width + 'px';
     left = Math.max(start, Math.min(rect.left, end - width));
   }
   const below = window.innerHeight - rect.bottom - 18;
@@ -92,15 +93,24 @@ function close(focus = false) {
   open.value = false;
   if (focus) trigger.value?.focus({ preventScroll: true });
 }
+function enabledIndex(start: number, step = 1) {
+  const items = filtered.value;
+  for (let i = 0; i < items.length; i++) {
+    const index = (start + i * step + items.length) % items.length;
+    if (!items[index]?.disabled) return index;
+  }
+  return -1;
+}
+function selectedIndex(last = false) {
+  const index = filtered.value.findIndex(item => item.value === props.modelValue && !item.disabled);
+  return index >= 0 ? index : last ? enabledIndex(filtered.value.length - 1, -1) : enabledIndex(0);
+}
 async function show(last = false) {
   if (props.disabled || !props.options.length || open.value) return;
   host.value = trigger.value?.closest("dialog") ?? document.body;
   query.value = "";
   open.value = true;
-  const index = props.options.findIndex(
-    (item) => item.value === props.modelValue,
-  );
-  active.value = index >= 0 ? index : last ? props.options.length - 1 : 0;
+  active.value = selectedIndex(last);
   await nextTick();
   if (!open.value || !panel.value) return;
   panel.value.showPopover();
@@ -111,7 +121,7 @@ async function show(last = false) {
 }
 function choose(index: number) {
   const item = filtered.value[index];
-  if (!item || props.disabled) return;
+  if (!item || item.disabled || props.disabled) return;
   emit("update:modelValue", item.value);
   if (item.value !== props.modelValue) emit("change", item.value);
   close(true);
@@ -134,14 +144,10 @@ function onKey(event: KeyboardEvent) {
       void show(event.key === "ArrowUp");
       return;
     }
-    const size = filtered.value.length;
-    active.value = !size
-      ? -1
-      : event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? size - 1
-          : (active.value + (event.key === "ArrowDown" ? 1 : -1) + size) % size;
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    if (event.key === "Home") active.value = enabledIndex(0);
+    else if (event.key === "End") active.value = enabledIndex(filtered.value.length - 1, -1);
+    else active.value = enabledIndex(active.value + step, step);
     void nextTick(reveal);
   } else if (
     (event.key === "Enter" || event.key === " ") &&
@@ -161,7 +167,7 @@ function toggle(event: Event) {
 watch(query, async () => {
   // Clearing a previous search before opening must not override the selected row.
   if (!open.value) return;
-  active.value = filtered.value.length ? 0 : -1;
+  active.value = enabledIndex(0);
   await nextTick();
   place();
   reveal();
@@ -180,10 +186,7 @@ watch(
       close();
       return;
     }
-    active.value = Math.max(
-      0,
-      filtered.value.findIndex((item) => item.value === props.modelValue),
-    );
+    active.value = selectedIndex();
     await nextTick();
     place();
   },
@@ -228,9 +231,7 @@ onBeforeUnmount(cleanup);
       @click="open ? close() : show()"
       @keydown="onKey"
     >
-      <span :class="{ 'is-placeholder': !selected }">{{
-        selected?.label ?? placeholder
-      }}</span>
+      <span :class="{ 'is-placeholder': !selected }"><slot>{{ selected?.label ?? placeholder }}</slot></span>
       <svg
         viewBox="0 0 16 16"
         width="16"
@@ -300,39 +301,43 @@ onBeforeUnmount(cleanup);
           role="listbox"
           :aria-label="label"
         >
-          <div
-            v-for="(item, index) in filtered"
-            :id="optionId(index)"
-            :key="item.value"
-            role="option"
-            class="app-select-option"
-            :class="{ 'is-active': active === index }"
-            :aria-selected="item.value === modelValue"
-            @pointermove="active = index"
-            @mousedown.prevent
-            @click.stop="choose(index)"
-          >
-            <span class="app-select-option-label">
-              <ArchiveImage v-if="item.image" class="app-select-option-image" :src="item.image" alt="" aria-hidden="true" />
-              <span>{{ item.label }}</span>
-            </span>
-            <svg
-              v-if="item.value === modelValue"
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              aria-hidden="true"
+          <template v-for="(item, index) in filtered" :key="item.value">
+            <div v-if="item.group && filtered[index - 1]?.group !== item.group" class="app-select-group" role="presentation">
+              {{ item.group }}
+            </div>
+            <div
+              :id="optionId(index)"
+              role="option"
+              class="app-select-option"
+              :class="{ 'is-active': active === index }"
+              :aria-selected="item.value === modelValue"
+              :aria-disabled="item.disabled || undefined"
+              @pointermove="!item.disabled && (active = index)"
+              @mousedown.prevent
+              @click.stop="choose(index)"
             >
-              <path
-                d="m3 8 3 3 7-7"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </div>
+              <span class="app-select-option-label">
+                <ArchiveImage v-if="item.image" class="app-select-option-image" :src="item.image" alt="" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </span>
+              <svg
+                v-if="item.value === modelValue"
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="m3 8 3 3 7-7"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </template>
           <div v-if="!filtered.length" class="app-select-empty" role="status">
             没有匹配选项，试试其他关键词
           </div>
@@ -502,6 +507,18 @@ onBeforeUnmount(cleanup);
 }
 .app-select-option.is-active[aria-selected="true"] {
   background: #dcebd8;
+}
+.app-select-group {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #637963;
+  background: #f3f6ef;
+  border-radius: 5px;
+}
+.app-select-option[aria-disabled="true"] {
+  color: #8b998e;
+  cursor: not-allowed;
 }
 .app-select-popup.is-compact {
   padding: 4px;

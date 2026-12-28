@@ -60,6 +60,9 @@ const fullSet = ref(''),
   modePair = ref(false),
   keep = ref(3);
 const isBundle = computed(() => dialog.value === 'bundle');
+const subOptions = computed(() => Object.keys(subNames)
+  .filter(value => value !== piece.value.main.stat)
+  .map(value => ({ value, label: subNames[value] })));
 const ranks = computed(() => (piece.value ? allowedRanks(piece.value, part.value) : []));
 const combo = computed(() => (modePair.value ? pair.value : fullSet.value ? [fullSet.value] : []));
 const placement = computed(() => {
@@ -347,17 +350,12 @@ function changeAmount(c, e) {
           @change="changeAmount(c, $event)"
           @keydown.enter="$event.target.blur()"
         />
-        <select
-          v-else
-          :aria-label="c.label"
-          :value="values[c.key]"
-          :disabled="c.locked"
-          @change="$emit('change', 'equipment', c.key, +$event.target.value)"
-        >
-          <option v-for="n of c.max + 1" :value="n - 1">
-            {{ c.choices?.[n - 1] ?? n - 1 + (c.key === 'reverie' ? ' 档' : ' 层') }}
-          </option>
-        </select>
+        <AppSelect v-else compact fit-options search-mode="off" :label="c.label"
+          :model-value="values[c.key]" :disabled="c.locked"
+          :options="Array.from({ length: c.max + 1 }, (_, value) => ({
+            value, label: c.choices?.[value] ?? value + (c.key === 'reverie' ? ' 档' : ' 层'),
+          }))"
+          @change="$emit('change', 'equipment', c.key, $event)" />
       </label>
       <p v-if="g.note" class="relic-note">{{ g.note }}</p>
       <div v-for="eff of g.effects" class="effect" :key="eff.pieces">
@@ -400,51 +398,29 @@ function changeAmount(c, e) {
             ></span>
           </button>
           <div class="grade">
-            <label
-              >星级<select aria-label="圣遗物星级" :value="piece.rarity" @change="grade(+$event.target.value)">
-                <option v-for="r of ranks" :key="r" :value="r">{{ r }} 星</option>
-              </select></label
-            >
-            <label
-              >强化<select
-                aria-label="圣遗物强化等级"
-                :value="piece.level"
-                @change="grade(piece.rarity, +$event.target.value)"
-              >
-                <option v-for="n in rankCap(piece.rarity) + 1" :value="n - 1">+{{ n - 1 }}</option>
-              </select></label
-            >
+            <label>星级
+              <AppSelect compact fit-options label="圣遗物星级" :model-value="piece.rarity"
+                :options="ranks.map(value => ({ value, label: value + ' 星' }))" @change="grade($event)" />
+            </label>
+            <label>强化
+              <AppSelect compact fit-options search-mode="off" label="圣遗物强化等级" :model-value="piece.level"
+                :options="Array.from({ length: rankCap(piece.rarity) + 1 }, (_, value) => ({ value, label: '+' + value }))"
+                @change="grade(piece.rarity, $event)" />
+            </label>
           </div>
           <h3>主词条</h3>
           <div class="affix">
             <span v-if="mainStats[part].length === 1" class="fixed-main">{{
               artifactLabels[piece.main.stat]
             }}</span>
-            <select
-              v-else
-              :value="piece.main.stat"
-              aria-label="主词条类型"
-              @change="mainChange($event.target.value)"
-            >
-              <option v-for="key of mainStats[part]" :value="key">{{ artifactLabels[key] }}</option>
-            </select>
+            <AppSelect v-else compact fit-options search-mode="off" label="主词条类型" :model-value="piece.main.stat"
+              :options="mainStats[part].map(value => ({ value, label: artifactLabels[value] }))" @change="mainChange" />
             <output aria-label="主词条数值" aria-live="polite">{{ displayAffix(piece.main) }}</output>
           </div>
           <h3>副词条</h3>
           <div v-for="(row, j) of piece.subs" :key="j" class="affix">
-            <select
-              :aria-label="'第 ' + (j + 1) + ' 条副词条属性'"
-              :value="row.stat"
-              @change="subChange(j, $event.target.value)"
-            >
-              <option
-                v-for="key of Object.keys(subNames).filter((k) => k !== piece.main.stat)"
-                :key="key"
-                :value="key"
-              >
-                {{ subNames[key] }}
-              </option>
-            </select>
+            <AppSelect compact fit-options search-mode="off" :label="'第 ' + (j + 1) + ' 条副词条属性'"
+              :model-value="row.stat" :options="subOptions" @change="subChange(j, $event)" />
             <label :key="row.stat" class="sub-value"
               ><input
                 type="number"
@@ -475,14 +451,13 @@ function changeAmount(c, e) {
               <button :aria-pressed="!modePair" @click="choosePair(false)">四件套</button>
               <button :aria-pressed="modePair" @click="choosePair(true)">2 + 2</button>
             </div>
-            <label class="keep-row"
-              ><span>保留散件</span
-              ><select aria-label="保留散件部位" :value="keep" @change="keep = +$event.target.value">
-                <option v-for="(p, i) of wearing" :value="i">
-                  {{ slots[i] }} · {{ equipped(p) ? setById.get(p.set).name : '未装备' }}
-                </option>
-              </select></label
-            >
+            <label class="keep-row">
+              <span>保留散件</span>
+              <AppSelect compact fit-options label="保留散件部位" v-model="keep"
+                :options="wearing.map((p, value) => ({
+                  value, label: slots[value] + ' · ' + (equipped(p) ? setById.get(p.set).name : '未装备'),
+                }))" />
+            </label>
           </template>
           <label v-if="!isBundle" class="relic-search">
             <svg viewBox="0 0 24 24">

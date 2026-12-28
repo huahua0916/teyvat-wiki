@@ -8,7 +8,7 @@ const props = defineProps({
   active: Boolean,
   weapon: Object,
   bowRank: Object,
-  bowGroups: Array,
+  bowOptions: Array,
   refinement: Number,
   stacks: Object,
   result: Object,
@@ -68,8 +68,7 @@ const editingEnergy = ref(false),
 const energyInvalid = computed(
   () => !/^\d+$/.test(energyDraft.value) || Number(energyDraft.value) < 60 || Number(energyDraft.value) > 360
 );
-function editControl(row, e) {
-  const raw = e.target.value;
+function editControl(row, raw) {
   if (raw === 'custom') {
     editingEnergy.value = true;
     energyDraft.value = String(props.stacks.totalEnergy);
@@ -146,36 +145,16 @@ function equip(id) {
         </span>
         <strong>{{ weapon.name }}</strong>
       </button>
-      <label class="pick">
-        <strong>Lv.{{ bowRank.level }}{{ bowRank.promoted ? '+' : '' }}</strong>
-        <select
-          aria-label="武器等级与突破"
-          :key="weapon.maxAscension"
-          :value="bowRank.key"
-          @change="$emit('change', 'bow', 'rank', $event.target.value)"
-        >
-          <optgroup v-for="g of bowGroups" :key="g.name" :label="g.name">
-            <option v-for="l of g.items" :value="l.key" :key="l.key">
-              Lv.{{ l.key
-              }}{{
-                l.promoted ? ' · 已突破' : l.level === l.max && l.ascension < weapon.maxAscension ? ' · 未突破' : ''
-              }}
-            </option>
-          </optgroup>
-        </select>
-      </label>
-      <label class="pick" :class="{ fixed: weapon.maxRefinement === 1 }">
-        <strong>精炼 {{ refinement }}</strong>
-        <select
-          aria-label="精炼等级"
-          :disabled="weapon.maxRefinement === 1"
-          :key="weapon.maxRefinement"
-          :value="refinement"
-          @change="$emit('change', 'bow', 'refinement', +$event.target.value)"
-        >
-          <option v-for="i of weapon.maxRefinement" :value="i" :key="i">精炼 {{ i }} 阶</option>
-        </select>
-      </label>
+      <AppSelect compact fit-options label="武器等级与突破" :min-menu-width="196"
+        :model-value="bowRank.key" :options="bowOptions" @change="$emit('change', 'bow', 'rank', $event)">
+        Lv.{{ bowRank.level }}{{ bowRank.promoted ? '+' : '' }}
+      </AppSelect>
+      <AppSelect compact fit-options label="精炼等级" :disabled="weapon.maxRefinement === 1"
+        :model-value="refinement"
+        :options="Array.from({ length: weapon.maxRefinement }, (_, i) => ({ value: i + 1, label: '精炼 ' + (i + 1) + ' 阶' }))"
+        @change="$emit('change', 'bow', 'refinement', $event)">
+        精炼 {{ refinement }}
+      </AppSelect>
       <dl class="bow-stats" aria-label="武器属性" aria-live="polite" aria-atomic="true">
         <div v-for="st of weaponStats" :key="st.label">
           <dt>{{ st.label }}</dt>
@@ -195,17 +174,10 @@ function equip(id) {
             </span>
             <small v-if="row.hint">{{ row.hint }}</small>
           </span>
-          <span class="buff-pick" :class="{ locked: row.locked }">
-            <select
-              :aria-label="row.label"
-              :value="row.key === 'totalEnergy' && editingEnergy ? 'custom' : row.value"
-              :disabled="row.locked"
-              @change="editControl(row, $event)"
-            >
-              <option v-for="o of row.options" :key="o.n" :value="o.n" :disabled="o.disabled">{{ o.text }}</option>
-            </select>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </span>
+          <AppSelect class="buff-pick" compact fit-options search-mode="off" :label="row.label"
+            :model-value="row.key === 'totalEnergy' && editingEnergy ? 'custom' : row.value"
+            :disabled="row.locked" :options="row.options.map(o => ({ value: o.n, label: o.text, disabled: o.disabled }))"
+            @change="editControl(row, $event)" />
         </label>
       </template>
       <div v-if="weapon.id === 15416 && editingEnergy" class="energy-edit">

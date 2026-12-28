@@ -94,6 +94,14 @@ const levelGroups = [
     }))
     .reverse(),
 ];
+function rankOptions(groups, maxAscension) {
+  return groups.flatMap(({ name, items }) => items.map((l) => ({
+    group: name,
+    value: l.key,
+    label: 'Lv.' + l.key + (l.promoted ? ' · 已突破' : l.level === l.max && l.ascension < maxAscension ? ' · 未突破' : ''),
+  })));
+}
+const actorOptions = rankOptions(levelGroups, 6);
 const talentInfo = [
   ['normal', '普攻', 'Skill_A_02'],
   ['skill', '战技', 'Skill_S_Ganyu_01'],
@@ -109,6 +117,7 @@ const bowRank = computed(() => {
   const valid = bowGroups.value.flatMap((g) => g.items);
   return valid.find((l) => l.key === s.now.bow.rank) ?? valid[0];
 });
+const bowOptions = computed(() => rankOptions(bowGroups.value, weapon.value.maxAscension));
 const build = computed(() => {
   const { level, ascension } = rank.value,
     actor = s.now.actor;
@@ -181,7 +190,14 @@ const sections = [
     'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 1v5m0 12v5M1 12h5m12 0h5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   ],
 ];
-const modes = { main: '主要攻击', normal: '普通攻击', skill: '元素战技', burst: '元素爆发' };
+const modeOptions = [
+  { value: 'main', label: '主要攻击' },
+  { value: 'normal', label: '普通攻击' },
+  { value: 'skill', label: '元素战技' },
+  { value: 'burst', label: '元素爆发' },
+];
+const teamOptions = [{ value: '', label: '未选择' }, ...partyElementTypes.map(value => ({ value, label: value }))];
+const auraOptions = Object.entries(auras).map(([value, label]) => ({ value, label }));
 const subs = { normal: '普攻六段', aimed: '瞄准射击', plunge: '下落攻击' };
 const normalMap = { normal: ['normal'], aimed: ['aimed', 'charged'], plunge: ['plunge'] };
 const hints = {
@@ -238,7 +254,9 @@ const hitConditions = computed(() => controlsByKey(['arrowHits', 'weakspot', 'bl
 const fields = [
   { key: 'level', label: '敌人等级', options: enemyLevels.map((x) => x.level) },
   ...enemyResistanceFields,
-];
+].map(({ key, label, options }) => ({
+  key, label, options: options.map(value => ({ value, label: key === 'level' ? 'Lv.' + value : value + '%' })),
+}));
 const partyText = computed(() =>
   result.value.p.resonance.effects
     .map(
@@ -260,8 +278,8 @@ const weaponSummary = computed(
   () => weapon.value.name + ' · Lv.' + bowRank.value.key + ' · 精炼 ' + build.value.refinement + ' 阶'
 );
 
-function chooseMode(e) {
-  s.mode = e.target.value;
+function chooseMode(mode) {
+  s.mode = mode;
   s.sub = 'normal';
 }
 </script>
@@ -310,13 +328,8 @@ function chooseMode(e) {
           <h3>伤害明细</h3>
           <span v-for="kind of kinds" :key="kind" :class="['kind', { phys: kind === '物伤' }]">{{ kind }}</span>
           <span v-if="simOn" class="sim-tag">模拟中</span>
-          <label class="choose"
-            ><span>{{ modes[s.mode] }}</span
-            ><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
-            ><select aria-label="攻击方式" :value="s.mode" @change="chooseMode">
-              <option v-for="(name, k) in modes" :key="k" :value="k">{{ name }}</option>
-            </select></label
-          >
+          <AppSelect class="choose" compact fit-options label="攻击方式"
+            :model-value="s.mode" :options="modeOptions" @change="chooseMode" />
         </div>
         <div
           v-if="s.mode === 'normal'"
@@ -380,43 +393,24 @@ function chooseMode(e) {
             <div class="growth" role="group" aria-label="角色等级、命座与天赋">
               <label class="pick">
                 <span>角色等级</span>
-                <strong
-                  >{{ rank.level }}<i>/{{ rank.max }}</i></strong
-                >
-                <select
-                  aria-label="角色等级与突破"
-                  :value="s.now.actor.rank"
-                  @change="adjust('actor', 'rank', $event.target.value)"
-                >
-                  <optgroup v-for="g of levelGroups" :key="g.name" :label="g.name">
-                    <option v-for="l of g.items" :value="l.key" :key="l.key">
-                      Lv.{{ l.key
-                      }}{{ l.promoted ? ' · 已突破' : l.level === l.max && l.ascension < 6 ? ' · 未突破' : '' }}
-                    </option>
-                  </optgroup>
-                </select>
+                <AppSelect compact fit-options label="角色等级与突破" :min-menu-width="196"
+                  :model-value="s.now.actor.rank" :options="actorOptions" @change="adjust('actor', 'rank', $event)">
+                  {{ rank.level }}<i>/{{ rank.max }}</i>
+                </AppSelect>
               </label>
               <label class="pick">
                 <span>命座</span>
-                <strong>{{ build.constellation }}<i> 命</i></strong>
-                <select
-                  aria-label="角色命座"
-                  :value="build.constellation"
-                  @change="adjust('actor', 'constellation', +$event.target.value)"
-                >
-                  <option v-for="i of 7" :key="i" :value="i - 1">{{ i - 1 }} 命</option>
-                </select>
+                <AppSelect compact fit-options label="角色命座" :model-value="build.constellation"
+                  :options="Array.from({ length: 7 }, (_, value) => ({ value, label: value + ' 命' }))"
+                  @change="adjust('actor', 'constellation', $event)">
+                  {{ build.constellation }}<i>命</i>
+                </AppSelect>
               </label>
               <label v-for="t of talents" :key="t.key" class="pick">
                 <span>{{ t.label }}</span>
-                <strong>{{ t.level }}</strong>
-                <select
-                  :aria-label="t.label + '天赋等级'"
-                  :value="t.level"
-                  @change="adjust('actor', t.key, +$event.target.value)"
-                >
-                  <option v-for="i of talentTableMax[t.key]" :key="i" :value="i">{{ i }} 级</option>
-                </select>
+                <AppSelect compact fit-options search-mode="off" :label="t.label + '天赋等级'" :model-value="t.level"
+                  :options="Array.from({ length: talentTableMax[t.key] }, (_, i) => ({ value: i + 1, label: i + 1 + ' 级' }))"
+                  @change="adjust('actor', t.key, $event)">{{ t.level }}</AppSelect>
               </label>
             </div>
             <p v-if="!switches.length" class="no-buffs">当前等级和命座尚未解锁角色增益</p>
@@ -427,7 +421,7 @@ function chooseMode(e) {
             :active="s.cat === 'weapon'"
             :weapon="weapon"
             :bow-rank="bowRank"
-            :bow-groups="bowGroups"
+            :bow-options="bowOptions"
             :refinement="build.refinement"
             :stacks="s.now.stacks"
             :result="result"
@@ -444,47 +438,29 @@ function chooseMode(e) {
           <template v-if="s.cat === 'party'">
             <div class="line setname"><b>队友元素</b><small>甘雨 · 冰元素</small></div>
             <div class="members" role="group" aria-label="队友元素">
-              <label v-for="(type, i) in s.now.partyElements" :key="i"
-                >队友 {{ i + 1
-                }}<select
-                  :aria-label="'队友 ' + (i + 1) + ' 元素'"
-                  :class="{ vacant: !type }"
-                  :value="type"
-                  @change="adjust('partyElements', i, $event.target.value)"
-                >
-                  <option value="">未选择</option>
-                  <option v-for="el in partyElementTypes" :key="el">{{ el }}</option>
-                </select></label
-              >
+              <label v-for="(type, i) in s.now.partyElements" :key="i">
+                队友 {{ i + 1 }}
+                <AppSelect compact fit-options search-mode="off" :label="'队友 ' + (i + 1) + ' 元素'"
+                  :class="{ vacant: !type }" :model-value="type" :options="teamOptions"
+                  @change="adjust('partyElements', i, $event)" />
+              </label>
             </div>
             <p aria-live="polite">
               {{ partyText || (result.p.count === 3 ? '未触发元素共鸣' : '满编后计算元素共鸣') }}
             </p>
           </template>
           <template v-if="s.cat === 'reaction'">
-            <label class="setting"
-              ><span><b>命中前附着</b><small>决定本次攻击的元素反应</small></span
-              ><select
-                aria-label="命中前附着"
-                :value="s.now.enemy.aura"
-                @change="adjust('enemy', 'aura', $event.target.value)"
-              >
-                <option v-for="(v, k) in auras" :value="k">{{ v }}</option>
-              </select></label
-            >
+            <label class="setting">
+              <span><b>命中前附着</b><small>决定本次攻击的元素反应</small></span>
+              <AppSelect compact fit-options label="命中前附着" :model-value="s.now.enemy.aura"
+                :options="auraOptions" @change="adjust('enemy', 'aura', $event)" />
+            </label>
           </template>
           <div v-if="s.cat === 'enemy'" class="members enemy-values" role="group" aria-label="敌人属性">
-            <label v-for="f of fields" :key="f.key"
-              >{{ f.label }}
-              <select
-                :aria-label="f.label"
-                :value="s.now.enemy[f.key]"
-                @change="adjust('enemy', f.key, Number($event.target.value))"
-              >
-                <option v-for="v of f.options" :key="v" :value="v">
-                  {{ f.key === 'level' ? 'Lv.' + v : v + '%' }}
-                </option>
-              </select>
+            <label v-for="f of fields" :key="f.key">
+              {{ f.label }}
+              <AppSelect compact fit-options :label="f.label" :model-value="s.now.enemy[f.key]"
+                :options="f.options" @change="adjust('enemy', f.key, $event)" />
             </label>
           </div>
           <label v-for="c of switches" :key="c.key" class="setting">
@@ -497,14 +473,9 @@ function chooseMode(e) {
               ><b>{{ c.label }}</b
               ><small>{{ hints[c.key] || c.hint }}</small></span
             >
-            <select
-              v-if="c.key === 'c4'"
-              aria-label="西狩层数"
-              :value="result.sv.c4"
-              @change="adjust('shared', 'c4', +$event.target.value)"
-            >
-              <option v-for="i of c.max + 1" :key="i" :value="i - 1">{{ i - 1 }} 层 · +{{ (i - 1) * 5 }}%</option>
-            </select>
+            <AppSelect v-if="c.key === 'c4'" compact fit-options label="西狩层数" :model-value="result.sv.c4"
+              :options="Array.from({ length: c.max + 1 }, (_, value) => ({ value, label: value + ' 层 · +' + value * 5 + '%' }))"
+              @change="adjust('shared', 'c4', $event)" />
             <input
               v-else
               type="checkbox"

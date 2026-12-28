@@ -14,11 +14,11 @@
  font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;
  & * {box-sizing:border-box}
  & :is(h2,h3,dl,dt,dd,p){margin:0;color:inherit;letter-spacing:0}
- & button,& select,& input {appearance:none;margin:0;min-width:0;min-height:0;border:0;box-shadow:none;border-radius:0;padding:0;background:none;font:inherit;color:inherit;touch-action:manipulation}
- & button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+ & button:where(:not(.app-select-trigger)),& input {appearance:none;margin:0;min-width:0;min-height:0;border:0;box-shadow:none;border-radius:0;padding:0;background:none;font:inherit;color:inherit;touch-action:manipulation}
+ & button:where(:not(.app-select-trigger)){display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
  & button:disabled{opacity:.48;cursor:default}
  & button:enabled:active {filter:brightness(.93)}
- & :is(button,input,select,summary):focus-visible,& .choose:focus-within {outline:2px solid var(--active);outline-offset:-2px}
+ & :is(button,input,summary):focus-visible {outline:2px solid var(--active);outline-offset:-2px}
  & b,& h3 {font-weight:600}
  & svg {display:block;flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
  & img {display:block;object-fit:contain;flex:none}
@@ -44,9 +44,8 @@
  & h3 {font-size:15px;line-height:22px;color:var(--ink);font-weight:650;white-space:nowrap}
  & .kind {font-size:11.5px;color:var(--blue-ink);display:flex;gap:4px;align-items:center}
  & .kind:before {content:'';background:currentColor;width:6px;height:6px;border-radius:50%}
- & .choose {margin-left:auto;position:relative;color:var(--accent-ink);border:1px solid var(--edge);border-radius:8px;display:flex;align-items:center;gap:6px;font-weight:520;font-size:12px;padding:5px 7px 5px 10px}
- & .choose select {position:absolute;inset:-6px 0;width:100%;height:42px;opacity:0}
- & .choose svg {width:14px;height:14px}
+ & .choose {margin-left:auto;width:auto;flex:none}
+ & .choose .app-select-trigger {min-height:29px;font-size:12px;padding-inline:10px 6px}
  & table {margin:0;table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;line-height:20px;white-space:nowrap}
  & :is(th,td) {padding:3px 6px;background:none;border:0;font-weight:400;text-align:left;vertical-align:top;color:var(--body)}
  & td,& thead th:nth-child(n+3) {text-align:right}
@@ -72,7 +71,8 @@
  & .categories button[aria-pressed=true] {background:var(--light);color:var(--accent-ink);font-weight:650;box-shadow:inset 0 -2px currentColor}
  & .setting {padding:6px 2px;min-height:56px;gap:10px;touch-action:manipulation}
  & .setting+.setting {border-top:1px solid var(--rule)}
- & .setting>span {flex:1;min-width:0}
+ & .setting>span:not(.app-select) {flex:1;min-width:0}
+ & .setting>.app-select {width:auto;flex:none;max-width:55%}
  & .setting img {display:block;width:33px;height:33px;background:var(--ability);border-radius:50%;padding:4px}
  & .settings b {font-size:13.5px;line-height:20px;font-weight:600}
  & small {display:block;font-weight:400;font-size:12px;line-height:17px;color:var(--quiet)}
@@ -95,35 +95,31 @@
  & .sub button[aria-pressed=true] {font-weight:650;color:var(--accent-ink)}
  & .sub button[aria-pressed=false] + button[aria-pressed=false]::before {content:'';position:absolute;left:0;width:1px;height:12px;background:color-mix(in srgb,var(--quiet) 27%,transparent)}
  & .settings {min-height:168px;display:flow-root}
- & .growth {margin:9px 0 3px;display:grid;grid-template-columns:1.35fr 1.03fr repeat(3,1fr);background:var(--stripe);border-radius:10px;isolation:isolate}
+ & .growth {margin:9px 0 3px;display:grid;grid-template-columns:minmax(76px,1.35fr) 1.03fr repeat(3,1fr);background:var(--stripe);border-radius:10px;isolation:isolate}
  & .pick {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:54px;gap:3px;border-radius:8px;white-space:nowrap;font-size:12px;line-height:16px;color:var(--body)}
  & .pick+.pick::before {content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--edge)}
- & .pick strong {display:flex;align-items:baseline;justify-content:center;font-size:14px;font-weight:610;line-height:18px;color:var(--accent-ink)}
- & .pick strong:after {content:'';height:5px;width:5px;border-bottom:1.5px solid;border-right:1.5px solid;transform:translateY(-1.5px) rotate(45deg);align-self:center;margin-left:7px;opacity:.9}
+ & .pick .app-select-trigger {justify-content:center;min-height:18px;gap:2px;border:none;padding:0;background:none;font-size:14px;font-weight:610;line-height:18px;box-shadow:none}
+ & .pick .app-select-trigger::before {content:"";position:absolute;inset:0}
+ & .pick:has(.is-open) {background:var(--light)}
  & .pick i {font-weight:500;font-size:12px;line-height:16px;font-style:normal;margin-left:2px}
- & .pick:focus-within {outline:2px solid var(--active);outline-offset:-2px}
- & .pick select {position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;font-size:16px}
+ & .pick:has(:focus-visible) {outline:2px solid var(--active);outline-offset:-2px}
+ & .pick .app-select-trigger:focus-visible {outline:none}
  & .no-buffs {text-align:center;color:var(--quiet);padding:18px 0}
  & .settings[data-cat=actor]>.setting{min-height:51px;padding-block:5px}
  & .hit-conditions{margin-top:3px}
  & .hit-conditions h4{margin:0;padding:4px 8px;font-size:12.5px;line-height:18px;font-weight:600;letter-spacing:0;color:var(--accent-ink);background:var(--stripe);border-radius:6px}
  & .hit-conditions .setting{min-height:49px;padding-block:4px}
- & .settings[data-cat=actor] .setting select {font-size:12px}
  & .settings:is([data-cat=party],[data-cat=enemy]) {min-height:0}
  & .settings .enemy-values {display:flex;flex-direction:column;gap:0;margin:2px 1px 0}
  & .settings .enemy-values label {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;min-height:46px;font-size:13.5px;font-weight:550;line-height:20px;color:var(--ink)}
  & .settings .enemy-values label+label {box-shadow:inset 0 1px var(--rule)}
- & .settings .enemy-values label::after {top:50%;bottom:auto;transform:translateY(-75%) rotate(45deg)}
- & .settings .enemy-values select {width:94px;margin:0;font-size:13px;padding-left:11px}
+ & .settings .enemy-values .app-select {width:94px;margin:0}
  & .settings[data-cat=party] .setname {margin-block:3px 2px}
  & .settings[data-cat=party] .members {margin:2px 0 2px}
- & .members label{position:relative}
- & .members label::after{content:"";position:absolute;bottom:14px;right:11px;width:6px;height:6px;border:solid var(--accent-ink);border-width:0 1.25px 1.25px 0;transform:rotate(45deg);pointer-events:none}
- & .settings .members select{background:var(--card-bg);min-height:32px;height:32px;line-height:18px;padding:0 24px 0 9px}
- & .settings .members select.vacant{font-weight:400;color:var(--quiet)}
+ & .members .app-select {display:block;margin-top:4px}
+ & .members .vacant .app-select-trigger {color:var(--quiet);font-weight:400}
  @media(pointer:coarse){
-  & .settings .members select{height:44px}
-  & .members label::after{bottom:20px}
+  & :is(.members,.setting,.buff-field) .app-select-trigger {min-height:44px}
  }
  & .settings[data-cat=party] p {padding-bottom:2px}
  & .settings[data-cat=weapon] .line {min-height:33px}
@@ -132,7 +128,7 @@
  & .bow-shade::backdrop{background:light-dark(#10251e73,#050c09aa)}
  & .bow-dialog{max-width:480px}
  & .editor .trial-compare{display:flex;align-items:center;min-height:40px;font-size:12px;color:var(--accent-ink)}
- & .editor :is(input,button,select){scroll-margin-top:min(315px, 50dvh)}
+ & .editor :is(input,button){scroll-margin-top:min(315px, 50dvh)}
  & .bow-dialog {width:calc(100% - 28px);height:min(78%,638px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:var(--card-bg);box-shadow:0 8px 30px #03150933,0 2px 6px #04190c18}
  & .picker-title {display:flex;flex:none;align-items:center;justify-content:space-between;height:52px;padding:0 6px 0 16px;border-bottom:1px solid var(--rule)}
  & .picker-title h2 {font-size:17px;line-height:24px;font-weight:650;letter-spacing:.2px}
@@ -164,9 +160,6 @@
  & :is(.bow-name,.profile-weapon) img[data-rarity="4"] {background:light-dark(#e8e1f1,#504363)}
  & :is(.bow-name,.profile-weapon) img[data-rarity="3"] {background:light-dark(#dae8ef,#3b536a)}
  & :is(.bow-name,.profile-weapon) img:is([data-rarity="1"],[data-rarity="2"]) {background:var(--rule)}
- & .pick.fixed strong {color:var(--body)}
- & .pick.fixed strong:after {display:none}
- & .pick.fixed,& .pick.fixed select {cursor:default}
  & .bow-effects :disabled {opacity:.52}
  & .bow-effects .gear-note {font-size:12.5px;font-weight:500;color:var(--accent-ink);padding:3px 3px 7px}
  & .bow-effects .bow-desc {padding:0 3px 4px;font-size:12px;line-height:1.7;text-align:left;white-space:pre-line;overflow-wrap:anywhere;color:var(--body)}
@@ -175,16 +168,14 @@
  & .effect {display:flex;gap:12px;font-size:12px;line-height:19px;padding:5px 0;color:var(--body)}
  & .effect b {flex:none;color:var(--accent-ink);font-size:12px}
  & .members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 5px;color:var(--body);font-size:12px}
- & .members select,& .setting select {background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 13px center/4px 4px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--card-bg);font-weight:500;color:var(--accent-ink);font-size:12.5px;border:1px solid var(--edge);border-radius:7px;padding:7px 22px 7px 7px;min-height:37px}
- & .members select {display:block;width:100%;margin-top:4px}
  & p {font-size:12px;line-height:19px;color:var(--body);padding:5px 0}
 }
 @media (hover:hover){
  .damage-work .damage-single .bow-choice[aria-pressed=false]:hover {background:var(--stripe);border-color:var(--edge)}
  .damage-work .damage-single .picker-close:hover svg {background:var(--edge)}
- .damage-work .damage-single .growth:not(.loadout) .pick:not(.fixed):hover {background:var(--light)}
+ .damage-work .damage-single .growth:not(.loadout) .pick:hover {background:var(--light)}
  .damage-work .damage-single .sub button[aria-pressed=false]:hover {color:var(--accent-ink);background:color-mix(in srgb,var(--card-bg) 36%,transparent)}
- .damage-work .damage-single .categories button[aria-pressed=false]:hover,.damage-work .damage-single .choose:hover {background:var(--stripe);color:var(--accent-ink)}
+ .damage-work .damage-single .categories button[aria-pressed=false]:hover {background:var(--stripe);color:var(--accent-ink)}
 }
 @media (pointer:coarse){
  .damage-work .damage-single .sub button {height:44px}
@@ -222,8 +213,7 @@
  .damage-work .damage-single .bow-choice small {letter-spacing:-.25px}
  .damage-work .damage-single .bow-choice img {width:32px;height:32px}
  .damage-work .damage-single .chosen {width:16px;height:15px}
- .damage-work .damage-single .pick strong {font-size:13px}
- .damage-work .damage-single .pick strong:after {margin-left:5px}
+ .damage-work .damage-single .pick .app-select-trigger {font-size:13px;gap:0}
  .damage-work .damage-single .pick i {font-size:11px;margin-left:1px}
  .damage-work .damage-single .box {padding-inline:7px}
  .damage-work .damage-single .summary {gap:6px}
@@ -243,17 +233,14 @@
 .damage-work .damage-single {
  & .growth.loadout {--indent:58px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px 7px;padding:8px 1px 8px var(--indent);margin:0 2px;background:transparent;border-radius:0;border-bottom:1px solid var(--rule)}
  & .loadout .pick {min-height:30px}
- & .loadout .pick+.pick::before {display:none}
  & .loadout .bow-name {align-items:flex-start;justify-content:center;text-align:left}
  & .bow-art {position:absolute;top:0;left:calc(-1 * var(--indent));width:calc(var(--indent) - 9px);display:grid;justify-items:center;gap:2px}
  & .bow-name .stars {font-size:9px;line-height:11px;letter-spacing:.5px;color:light-dark(#b17b21,#f4c46a)}
- & .loadout .bow-name strong {font-size:14px;line-height:19px;font-weight:640;color:var(--ink)}
- & .loadout .bow-name strong:after {transform:rotate(-45deg);color:var(--accent-ink);margin-left:5px}
- & .loadout label.pick {padding-inline:9px;background:transparent;border:1px solid var(--edge);border-radius:8px}
- & .loadout label.pick:not(.fixed):hover {border-color:var(--quiet)}
+ & .loadout .bow-name strong {display:flex;align-items:center;font-size:14px;line-height:19px;font-weight:640;color:var(--ink)}
+ & .loadout .bow-name strong:after {content:'';flex:none;height:5px;width:5px;border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(-45deg);color:var(--accent-ink);margin-left:5px}
+ & .loadout .app-select-trigger {min-height:30px;font-size:12px;gap:3px;padding-inline:8px 5px}
+ & .loadout .app-select-trigger:disabled {color:var(--body);background:none;border-color:transparent;opacity:1}
  & .loadout .bow-name:hover strong {color:var(--accent-ink)}
- & .loadout label.pick strong {font-size:12px;font-weight:550}
- & .loadout label.fixed {border-color:transparent}
  & .bow-stats {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space);--space:clamp(9px,4.3cqw,18px)}
  & .bow-stats>div {display:flex;align-items:baseline;gap:5px;line-height:22px;position:relative;white-space:nowrap}
  & .bow-stats>div+div {padding-left:var(--space)}
@@ -264,7 +251,7 @@
 @container (max-width:375px) {
  .damage-work .damage-single {
   & .growth.loadout {--indent:54px;column-gap:5px}
-  & .loadout label.pick {padding-inline:7px}
+  & .loadout .app-select-trigger {padding-inline:6px 4px}
   & .loadout .bow-name strong {font-size:13px}
   & .bow-stats {--space:10px}
   & .bow-stats>div {gap:4px}
@@ -274,7 +261,7 @@
 @container (max-width:345px) {
  .damage-work .damage-single {
   & .growth.loadout {--indent:51px;margin-inline:1px}
-  & .loadout label.pick {padding-inline:5px}
+  & .loadout .app-select-trigger {padding-inline:4px 2px;gap:1px}
   & .bow-name .stars {font-size:8px;letter-spacing:0}
   & .bow-stats {--space:7px}
   & .bow-stats dt {font-size:11px}
@@ -288,10 +275,7 @@
  & .buff-values {display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--body);font-size:12px;line-height:18px}
  & .buff-values span {white-space:nowrap}
  & .buff-values strong {font-weight:620;font-size:13px;color:var(--accent-ink);margin-left:1px}
- & .buff-pick {position:relative;display:flex;align-items:center;flex:none;max-width:100%;margin-left:auto;color:var(--accent-ink)}
- & .buff-pick select {display:block;max-width:100%;min-width:78px;min-height:33px;font-weight:550;font-size:13px;line-height:18px;padding:6px 28px 6px 12px;background:var(--card-bg);border:1px solid var(--edge);border-radius:8px;text-align:left;text-align-last:left}
- & .buff-pick svg {pointer-events:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke-width:1.9}
- & .buff-pick.locked svg {display:none}
+ & .buff-pick .app-select-trigger {min-width:78px;font-weight:550}
  & .buff-field[data-key=hunter] .buff-copy {flex-basis:56px}
  & .buff-field[data-key=slingshot] .buff-copy,& .buff-field[data-key=slingshotBloom] .buff-copy {flex-basis:86px}
  & .buff-note {display:block;margin:0 3px 7px;font-size:11.5px;color:var(--quiet)}
@@ -301,17 +285,13 @@
  & .energy-edit [role=alert] {margin-top:4px;color:light-dark(#a13323,#ffbeac)}
  & .settings[data-cat=weapon] {min-height:0}
 }
-@media (hover:hover) {
- .damage-work .damage-single .buff-pick select:enabled:hover {background:var(--stripe);border-color:var(--quiet)}
-}
 @media (pointer:coarse) {
  .damage-work .damage-single .buff-field {padding-block:3px;min-height:50px}
- .damage-work .damage-single .buff-pick select {min-height:44px}
 }
 @container (max-width:354px) {
  .damage-work .damage-single {
   & .buff-field {gap:5px;margin-inline:0}
-  & .buff-pick select {font-size:12.5px;min-width:72px;padding-inline:9px 25px}
+  & .buff-pick .app-select-trigger {font-size:12.5px;min-width:72px;padding-inline:8px 5px}
   & .buff-copy {column-gap:8px}
   & .buff-copy small {font-size:11px;line-height:16px}
   & .buff-values {font-size:11.5px}
@@ -322,7 +302,6 @@
 .damage-work .damage-single {
  & .bow-effects .simple-tier .buff-copy {gap:0 12px}
  & .bow-effects .simple-tier .buff-values {margin-left:auto;padding-right:5px}
- & .bow-effects .simple-tier .buff-pick select {font-variant-numeric:tabular-nums}
 }
 @container (max-width:354px) {
  .damage-work .damage-single .bow-effects .simple-tier .buff-copy {gap:2px 6px}
@@ -365,11 +344,10 @@
  & .bow-effects .effect-pair strong{margin:0}
  & .bow-effects .buff-field[data-key=venom] .buff-values{font-size:11.5px}
  & .bow-effects .buff-field[data-key=fairy]+.effect-pair span{font-size:11.5px}
- & .bow-effects .buff-field[data-key=hunter] select{font-size:12.5px}
- & .bow-effects .buff-field[data-key=totalEnergy] select{min-width:81px}
+ & .bow-effects .buff-field[data-key=hunter] .app-select-trigger{font-size:12.5px}
+ & .bow-effects .buff-field[data-key=totalEnergy] .app-select-trigger{min-width:81px}
  & .bow-effects .buff-field:has(+.effect-pair){padding-bottom:4px}
  & .bow-effects .buff-note{line-height:17px}
- & .bow-effects .buff-pick select{font-variant-numeric:tabular-nums}
  & .loadout .bow-name{min-width:0}
  & .loadout .bow-name strong{white-space:normal;overflow-wrap:anywhere}
  & .loadout .bow-name strong:after{flex:none}
@@ -379,8 +357,7 @@
   & .bow-effects .buff-field{gap:0 6px}
   & .bow-effects .buff-copy>b{font-size:12.5px}
   & .bow-effects .buff-copy .buff-values{padding-right:0}
-  & .bow-effects .buff-pick select{padding-left:9px;padding-right:25px}
-  & .bow-effects .buff-field[data-key=hunter] select{font-size:12px}
+  & .bow-effects .buff-field[data-key=hunter] .app-select-trigger{font-size:12px}
   & .bow-effects .effect-pair{--pair-pad:10px;margin-inline:3px}
   & .bow-effects .effect-pair span{gap:1px 4px}
   & .bow-effects .effect-pair strong{font-size:12px}
@@ -391,7 +368,7 @@
  .damage-work .damage-single{
   & .bow-effects .buff-field{gap:0 5px}
   & .bow-effects .buff-copy>b{font-size:12px}
-  & .bow-effects .buff-pick select{font-size:12px}
+  & .bow-effects .buff-pick .app-select-trigger{font-size:12px}
   & .bow-effects .buff-values{font-size:11.5px}
   & .bow-effects .buff-field[data-key=venom] .buff-values{font-size:11px}
  }
@@ -456,7 +433,7 @@
  .damage-work .damage-single .sim-foot{gap:3px;padding-inline:2px}
  .damage-work .damage-single .report .heading{gap:5px}
  .damage-work .damage-single .sim-tag{padding-inline:4px}
- .damage-work .damage-single .report .choose{padding-inline:6px;gap:3px}
+ .damage-work .damage-single .report .choose .app-select-trigger{padding-inline:6px 3px;gap:2px}
 }
 @media(pointer:coarse){
  .damage-work .damage-single .simulation{--step:43px;--unit:43px}
@@ -540,7 +517,7 @@
  & .set-bonus.duo .relic-subtitle{font-size:12.5px;line-height:18px;overflow-wrap:anywhere}
  & .relic-control{padding:3px 0;min-height:42px}
  & .relic-control b{font-size:13px}
- & .relic-control select{min-width:76px;padding-inline:12px 22px}
+ & .relic-control .app-select {min-width:76px}
  & .relic-control .amount{width:86px;border:1px solid var(--edge);border-radius:7px;background:var(--card-bg);height:34px;text-align:center;font-size:13px;color:var(--accent-ink)}
  & .relic-note{color:var(--accent-ink);padding:2px 0}
  & .relic-none{text-align:center;color:var(--quiet);padding-block:10px;border-top:1px solid var(--rule)}
@@ -555,8 +532,8 @@
  & .bundle-mode button{border-radius:7px;font-size:13px;font-weight:500;color:var(--body);height:32px}
  & .bundle-mode button[aria-pressed=true]{background:var(--card-bg);color:var(--accent-ink);font-weight:650;box-shadow:0 1px 4px var(--shadow),0 0 0 .5px var(--edge)}
  & .keep-row{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:550;font-size:13px;white-space:nowrap;min-height:55px}
- & .relic-dialog select{background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 13px center/4px 4px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right 9px center/4px 4px no-repeat,var(--card-bg);border:1px solid var(--edge);border-radius:8px;color:var(--body);font-size:13px;font-weight:500;height:38px;padding-inline:10px 23px;min-width:0}
- & .keep-row select{flex:1 1 auto;max-width:72%;color:var(--accent-ink);height:34px;font-size:12.5px}
+ & .relic-dialog .app-select-trigger {min-height:38px}
+ & .keep-row .app-select {flex:1 1 auto;max-width:72%}
  & .relic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  & .set-choice{border-radius:10px;border:1px solid var(--rule);padding:6px;gap:7px;justify-content:flex-start;text-align:left;white-space:normal;position:relative}
  & .set-choice[aria-pressed=true]{background:var(--light);border-color:var(--active);box-shadow:inset 0 0 0 .5px var(--active);color:var(--accent-ink)}
@@ -588,7 +565,7 @@
  & .name-action{color:var(--accent-ink);display:flex;align-items:center;gap:3px;font-size:13px;font-weight:500;flex-shrink:0;margin-left:auto}
  & .grade{display:grid;grid-template-columns:1fr 1fr;gap:17px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
  & .grade label{display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap;color:var(--body)}
- & .grade select{flex:1;color:var(--accent-ink)}
+ & .grade .app-select {flex:1}
  & .piece-body h3{font-size:14px;line-height:20px;margin:14px 0 8px}
  & .affix{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:center}
  & .affix+.affix{margin-top:8px}
@@ -624,7 +601,7 @@
   & .relic-grid{gap:5px}
   & .set-choice>.relic-icon{width:27px}
   & .keep-row{gap:5px}
-  & .keep-row select{max-width:78%;font-size:12px;padding-left:7px}
+  & .keep-row .app-select {max-width:78%}
   & .affix{gap:7px}
   & .grade{gap:10px}
   & .relic-confirm{padding-inline:13px}
@@ -632,7 +609,7 @@
 }
 @media(pointer:coarse){
  .damage-work .damage-single{
-  & .relic-search,& .sub-value,& .relic-dialog select,& .bundle-mode button,& .relic-actions button{min-height:44px}
+  & .relic-search,& .sub-value,& .relic-dialog .app-select-trigger,& .bundle-mode button,& .relic-actions button{min-height:44px}
   & .relic-search input,& .sub-value input{font-size:16px}
   & .change-kit{min-height:44px}
  }
