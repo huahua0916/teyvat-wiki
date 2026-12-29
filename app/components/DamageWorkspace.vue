@@ -49,11 +49,14 @@ watch(store.owner, () => {
 });
 // Reuse the active enemy and team between detail and comparison. Each set
 // keeps its own level, talents, weapon and artifact stats.
-watch([() => props.view, () => props.ids, library], () => {
+watch([() => props.view, () => props.ids, library] as const, (_, [previousView, previousIds]) => {
   if ((props.view === 'select' && !chosen.value.length) || props.view === 'compare') {
     chosen.value = props.ids.filter(key => usable.value.some(item => item.key === key));
   }
   if (props.view === 'single' && from.value?.view !== 'compare') chosen.value = [...props.ids];
+  if (props.view === 'single' && previousView === 'single' && previousIds?.[0] !== props.ids[0]) {
+    setup.value = undefined;
+  }
   if (!setup.value && current.value?.build) {
     setup.value = damageSetup({...current.value.snapshot, a:current.value.build});
   }
@@ -113,10 +116,7 @@ function start() {
             <NuxtLink :to="view === 'single' ? {path:loadoutsPath,query:current.query} : loadoutSetsLink(uid,GANYU_ID)">去配装</NuxtLink>
           </p>
           <DamageComparison v-else-if="setup && view === 'compare'" :uid="uid" :items="entries" v-model:setup="setup" v-model:display="display" />
-          <DamageSingle v-else-if="setup && current.build" :key="store.owner.value + current.key" :build="current.build" v-model:setup="setup">
-            <NuxtLink v-if="backLabel !== '对比结果' && usable.length >= 2" class="trial-compare"
-              :to="damageLink(uid,'select',[current.key])">套装对比</NuxtLink>
-          </DamageSingle>
+          <DamageSingle v-else-if="setup && current.build" :key="store.owner.value + current.key" :build="current.build" v-model:setup="setup" />
         </template>
       </template>
     </section>

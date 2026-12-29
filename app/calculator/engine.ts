@@ -139,6 +139,28 @@ export interface DamageRow {
   reactionMultiplier: number;
   em: number;
   note: string;
+  // Only the interactive report requests these per-hit inputs. Saved builds,
+  // rankings and the other calculators keep their original result shape.
+  trace?: {
+    build: Build;
+    enemy: Enemy;
+    actor: ReturnType<typeof characterBase>;
+    bow: (typeof weapons)[number]["states"][number];
+    weaponStat?: Stat;
+    stats: Record<Stat, number>;
+    atHit: CastState;
+    atkRate: number;
+    iceBonus: number;
+    flat: number;
+    uncapped: number;
+    forced: boolean;
+    cryoShred: number;
+    armorBreak: number;
+    reactShred: number;
+    reactExtra: number;
+    substats?: DamageTrial["substats"];
+    weaponParty?: DamageTrial["weaponParty"];
+  };
 }
 export const defaultEnemy = (): Enemy => ({
   level: 90,
@@ -376,6 +398,7 @@ export function setCounts(b: Build) {
 
 // Trial values never belong to a saved build or a UID artifact.
 export interface DamageTrial {
+  trace?: boolean;
   substats?: Partial<Record<Stat, number>>;
   weaponParty?: Pick<NonNullable<Build["equipmentParty"]>, "same" | "other" | "chain" | "energy" | "moon">;
 }
@@ -609,23 +632,18 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     if (has("14002", 4) && electroOnTarget) bonus += 0.35;
     const guaranteed =
       extra?.forceCrit || (isCharged && (id === "bloom" ? c.bloomWeakspot : c.weakspot));
-    const rate = Math.min(
-      1,
-      Math.max(
-        0,
-        cr +
-          blizzardCR +
-          (b.equipmentParty?.resonance?.cryo && (frozenBeforeHit || cryoOnTarget) ? 0.15 : 0) +
-          effects.targetCR +
-          (element === "cryo" ? effects.cryoCR : 0) +
-          (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
-           selectedReactionHits(e).includes("arrow") &&
-           ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? 0.16 : 0) +
-          (frost && b.ascension >= 1 && c.a1 ? 0.2 : 0) +
-          (isCharged ? effects.chargedCR : 0) +
-          (group === "元素爆发" ? (b.weaponId === 15513 && b.heartGrace && canSelfHeal(b) ? 0.28 * (1 + 0.25 * (r - 1)) : effects.burstCR) : 0),
-      ),
-    );
+    const uncapped = cr +
+      blizzardCR +
+      (b.equipmentParty?.resonance?.cryo && (frozenBeforeHit || cryoOnTarget) ? 0.15 : 0) +
+      effects.targetCR +
+      (element === "cryo" ? effects.cryoCR : 0) +
+      (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
+       selectedReactionHits(e).includes("arrow") &&
+       ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? 0.16 : 0) +
+      (frost && b.ascension >= 1 && c.a1 ? 0.2 : 0) +
+      (isCharged ? effects.chargedCR : 0) +
+      (group === "元素爆发" ? (b.weaponId === 15513 && b.heartGrace && canSelfHeal(b) ? 0.28 * (1 + 0.25 * (r - 1)) : effects.burstCR) : 0);
+    const rate = Math.min(1, Math.max(0, uncapped));
     const effectiveCR = guaranteed ? 1 : rate;
     const shred =
       element === "cryo" &&
@@ -675,6 +693,16 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     const amplifiedNonCrit = directNonCrit * reactionMultiplier;
     const nonCrit = amplifiedNonCrit + reactionDamage;
     rows.push({
+      ...(trial?.trace && {
+        trace: {
+          build: b, enemy: e, actor: character, bow: weaponStats, weaponStat, stats: rowStats,
+          atHit: context, atkRate: rowStats.atkPct + (has("noblesse", 4) && context.noblesse ? 0.2 : 0),
+          iceBonus: effects.melt, flat: isEquipment ? 0 : effects.flat, uncapped, forced: !!guaranteed,
+          cryoShred: shred, armorBreak: element === "physical" && e.superconductActive ? 0.4 : 0,
+          reactShred: reactionShred, reactExtra: effects.superconduct,
+          substats: trial.substats, weaponParty: trial.weaponParty,
+        },
+      }),
       id,
       name,
       group,

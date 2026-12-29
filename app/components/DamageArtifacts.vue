@@ -22,7 +22,7 @@ import {
 import { loadoutArtifactSets as allSets } from '~/calculator/loadout';
 import { GANYU_ID } from '~/domain/my-characters';
 
-const props = defineProps({ wearing: Array, suits: Array, values: Object });
+const props = defineProps({ wearing: Array, suits: Array, values: Object, changed: Array, previous: Object });
 const emit = defineEmits(['change']);
 const imageUrl = usePublicImageUrl();
 const shortSet = (id) => relicSetShortName(setById.get(id)?.name || '');
@@ -124,6 +124,7 @@ function resetList() {
 }
 async function showRelic(kind) {
   dialog.value = kind;
+  pendingRemove.value = false;
   resetList();
   await nextTick();
   dialogRoot.value?.querySelector('.picker-close')?.focus({ preventScroll: true });
@@ -148,7 +149,23 @@ function choosePair(flag) {
   modePair.value = flag;
   resetList();
 }
+const pendingRemove = ref(false);
+const setLoss = computed(() => {
+  const old = wearing.value[part.value];
+  if (!piece.value || !equipped(old) || (!pendingRemove.value && piece.value.set === old.set)) return '';
+  const suit = suits.value.find(g => g.set.id === old.set);
+  if (!suit?.effects.some(effect => effect.pieces === suit.count)) return '';
+  return suit.title + ' ' + suit.count + ' 件 → ' + (suit.count - 1) + ' 件，' + suit.count + ' 件套效果将失效';
+});
+function removePiece() {
+  if (!pendingRemove.value) {
+    pendingRemove.value = true;
+    if (setLoss.value) return;
+  }
+  finishPiece(true);
+}
 function pieceOpen(i) {
+  pendingRemove.value = false;
   part.value = i;
   piece.value = clone(wearing.value[i]);
   if (equipped(piece.value)) {
@@ -277,7 +294,7 @@ function changeAmount(c, e) {
     <div class="relic-row" role="group" aria-label="单件更换">
       <button
         type="button"
-        class="slot-item"
+        class="slot-item" :data-edited="changed[i]"
         v-for="(p, i) of wearing"
         :key="i"
         @click="pieceOpen(i)"
@@ -324,7 +341,7 @@ function changeAmount(c, e) {
       :key="g.set.id"
     >
       <div v-if="suits.length > 1" class="relic-subtitle">{{ g.title }}</div>
-      <label v-for="c in g.items" :key="c.key" class="setting relic-control">
+      <label v-for="c in g.items" :key="c.key" class="setting relic-control" :data-edited="values[c.key]!==previous[c.key]">
         <span
           ><b>{{ c.label }}</b
           ><small v-if="c.hint">{{ c.hint }}</small></span
@@ -381,7 +398,7 @@ function changeAmount(c, e) {
         </button>
       </header>
       <template v-if="dialog === 'editor'">
-        <div class="piece-body bow-scroll">
+        <div class="piece-body bow-scroll" @input="pendingRemove = false" @change="pendingRemove = false">
           <button
             type="button"
             class="piece-name"
@@ -399,7 +416,7 @@ function changeAmount(c, e) {
           </button>
           <div class="grade">
             <label>星级
-              <AppSelect compact fit-options label="圣遗物星级" :model-value="piece.rarity"
+              <AppSelect compact fit-options search-mode="off" label="圣遗物星级" :model-value="piece.rarity"
                 :options="ranks.map(value => ({ value, label: value + ' 星' }))" @change="grade($event)" />
             </label>
             <label>强化
@@ -439,8 +456,12 @@ function changeAmount(c, e) {
           <p v-if="notice" class="warning" role="status">{{ notice }}</p>
           <p v-if="fault" class="warning" role="alert">{{ fault }}</p>
         </div>
+        <div v-if="setLoss" class="set-warning" role="status">
+          <span>{{ setLoss }}</span>
+          <button v-if="pendingRemove" type="button" @click="pendingRemove = false">取消</button>
+        </div>
         <footer class="relic-actions">
-          <button v-if="equipped(wearing[part])" class="unwear" @click="finishPiece(true)">卸下</button>
+          <button v-if="equipped(wearing[part])" class="unwear" @click="removePiece">{{ pendingRemove ? "确认卸下" : "卸下" }}</button>
           <button class="relic-confirm" @click="finishPiece()">确认更换</button>
         </footer>
       </template>
@@ -453,7 +474,7 @@ function changeAmount(c, e) {
             </div>
             <label class="keep-row">
               <span>保留散件</span>
-              <AppSelect compact fit-options label="保留散件部位" v-model="keep"
+              <AppSelect compact fit-options search-mode="off" label="保留散件部位" v-model="keep"
                 :options="wearing.map((p, value) => ({
                   value, label: slots[value] + ' · ' + (equipped(p) ? setById.get(p.set).name : '未装备'),
                 }))" />

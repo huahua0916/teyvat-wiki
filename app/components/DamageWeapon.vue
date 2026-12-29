@@ -12,6 +12,8 @@ const props = defineProps({
   refinement: Number,
   stacks: Object,
   result: Object,
+  base: Object,
+  previous: Object,
 });
 const emit = defineEmits(['change']);
 const imageUrl = usePublicImageUrl();
@@ -129,11 +131,11 @@ function equip(id) {
 </script>
 
 <template>
-  <template v-if="active">
+  <section v-if="active" class="weapon-sheet" aria-label="武器与被动设置">
     <div class="growth loadout" role="group" aria-label="武器选择、等级与精炼">
       <button
         type="button"
-        class="pick bow-name"
+        class="pick bow-name" :data-edited="weapon.id!==base.bow.id"
         aria-label="选择武器"
         aria-haspopup="dialog"
         :aria-expanded="choosing"
@@ -145,11 +147,11 @@ function equip(id) {
         </span>
         <strong>{{ weapon.name }}</strong>
       </button>
-      <AppSelect compact fit-options label="武器等级与突破" :min-menu-width="196"
+      <AppSelect compact fit-options search-mode="off" label="武器等级与突破" :data-edited="bowRank.key!==base.bow.rank" :min-menu-width="196"
         :model-value="bowRank.key" :options="bowOptions" @change="$emit('change', 'bow', 'rank', $event)">
         Lv.{{ bowRank.level }}{{ bowRank.promoted ? '+' : '' }}
       </AppSelect>
-      <AppSelect compact fit-options label="精炼等级" :disabled="weapon.maxRefinement === 1"
+      <AppSelect compact fit-options search-mode="off" label="精炼等级" :data-edited="refinement!==base.bow.refinement" :disabled="weapon.maxRefinement === 1"
         :model-value="refinement"
         :options="Array.from({ length: weapon.maxRefinement }, (_, i) => ({ value: i + 1, label: '精炼 ' + (i + 1) + ' 阶' }))"
         @change="$emit('change', 'bow', 'refinement', $event)">
@@ -164,7 +166,7 @@ function equip(id) {
     </div>
     <div class="bow-effects" :key="weapon.id">
       <template v-for="row of weaponLayout.fields" :key="row.key">
-        <label class="buff-field" :class="{ 'simple-tier': row.benefits.length }" :data-key="row.key">
+        <label class="buff-field" :data-edited="row.value!==(row.source==='stacks'?base.stacks:previous)[row.key]" :class="{ 'simple-tier': row.benefits.length }" :data-key="row.key">
           <span class="buff-copy">
             <b>{{ row.label }}</b>
             <span class="buff-values" v-if="row.benefits.length" aria-live="polite" aria-atomic="true">
@@ -211,6 +213,7 @@ function equip(id) {
       </div>
       <p v-if="weaponLayout.note" class="gear-note" aria-live="polite">{{ weaponLayout.note }}</p>
       <small v-if="passiveFootnote" class="buff-note">{{ passiveFootnote }}</small>
+      <small v-if="weaponLayout.fields.some(f=>f.source==='stacks')" class="passive-note">被动按此处设置计算，与队伍和共鸣独立</small>
       <button
         v-if="passiveTitle && hasDetails"
         type="button"
@@ -220,13 +223,13 @@ function equip(id) {
         :aria-expanded="expanded"
         :aria-label="passiveTitle + ' · 武器被动详情'"
       >
-        <b>{{ passiveTitle }}</b
+        <b>{{ weapon.passiveName || passiveTitle }}</b
         ><span
           >{{ expanded ? '收起详情' : '被动详情'
           }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
         ></span>
       </button>
-      <h3 v-else-if="passiveTitle" class="passive-label">{{ passiveTitle }}</h3>
+      <h3 v-else-if="passiveTitle" class="passive-label">{{ weapon.passiveName || passiveTitle }}</h3>
       <p
         v-if="passiveText && (!hasDetails || expanded)"
         class="bow-desc skill-description"
@@ -243,7 +246,7 @@ function equip(id) {
         />
       </p>
     </div>
-  </template>
+  </section>
   <DamageDialog v-if="choosing" label="bow-pick-title" @dismiss="choosing = false"
     ><section class="bow-dialog">
       <header class="picker-title">

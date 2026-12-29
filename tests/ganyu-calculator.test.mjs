@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { effectScope } from 'vue';
 import { calculate, defaultBuild, demoArtifacts, talentTableMax, weapons } from '../app/calculator/engine.ts';
 import { activeArtifactSets, buffValues, equipmentBuffControls, fullBuffDamage, equipmentParty, migrateBowConditions, restoreEnemy } from '../app/calculator/ganyu/combat.js';
 import { trialActor, trialRolls } from '../app/calculator/ganyu/damage-trial.ts';
@@ -10,7 +11,140 @@ import { showcaseLoadout } from '../app/calculator/ganyu/showcase-build.js';
 import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
 import { weaponRanking, variants } from '../app/calculator/ganyu/weapon-ranking.js';
 import { manualRow, prepareBuild } from '../app/calculator/ganyu/precision.js';
-import { damageBuild, damageGroups, relativeDamage } from '../app/calculator/ganyu/damage-report.ts';
+import { damageBuild, damageGroups, damageSetup, relativeDamage } from '../app/calculator/ganyu/damage-report.ts';
+import { useSingleSession } from '../app/calculator/ganyu/use-single-session.js';
+import { damageDetails, appliedList } from '../app/calculator/ganyu/damage-details.js';
+
+function singleSession(t) {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const build = damageBuild({ ...defaultBuild(), artifacts:demoArtifacts(), constellation:1 });
+  const setup = damageSetup({ a:build });
+  const original = structuredClone({ build, setup });
+  t.after(() => assert.deepEqual({ build, setup }, original));
+  return scope.run(() => useSingleSession({ build, setup }, () => {}));
+}
+
+test('single report compares gear under one live environment and restores only the gear', t => {
+  const s = singleSession(t);
+  s.adjust('enemy', 'aura', 'pyro');
+  s.adjust('partyElements', 0, '火');
+  s.adjust('shared', 'weakspot', 1);
+  assert.equal(s.comparing.value, false);
+  assert.equal(s.dirty.value.environment, true);
+  assert.equal(s.selected.value.expected, s.selected.value.previous.expected);
+  assert.ok(damageDetails(s.selected.value, false, false).keys.includes('reaction'));
+  s.adjust('equipment', 'amos', 2);
+  assert.equal(s.comparing.value, true);
+  s.capture();
+  assert.equal(s.custom.value, true);
+  assert.equal(s.comparing.value, false);
+  s.adjust('enemy', 'aura', 'electro');
+  s.adjust('bow', 'id', 15512);
+  s.adjust('stacks', 'magicHand', 3);
+  assert.deepEqual(s.now.value.partyElements, ['火','','']);
+  assert.equal(s.baseline.value.ev.amos, 2);
+  assert.equal(s.baseline.value.r.rows.find(r=>r.id==='arrow').reaction, 'superconduct');
+  s.restore();
+  assert.equal(s.now.value.enemy.aura, 'electro');
+  assert.equal(s.result.value.ev.amos, 2);
+  assert.equal(s.comparing.value, false);
+  s.resetReference();
+  assert.equal(s.comparing.value, true);
+  s.resetAll();
+  assert.equal(s.canReset.value, false);
+});
+
+test('simulation compares with current gear and measures the next roll on the simulated panel', t => {
+  const s = singleSession(t);
+  s.adjust('equipment', 'amos', 1);
+  const current = s.selected.value.expected;
+  assert.notEqual(s.selected.value.previous.expected, current);
+  s.switchMode(true);
+  assert.equal(s.comparing.value, false);
+  const first = s.gains.value[0];
+  assert.ok(first.delta > 0);
+  s.editRoll(s.simRows.value[0], 1);
+  assert.equal(s.selected.value.expected, first.after);
+  assert.equal(s.selected.value.previous.expected, current);
+  const second = s.gains.value[0];
+  assert.ok(second.delta < first.delta);
+  s.editRoll(s.simRows.value[0], 2);
+  assert.equal(s.selected.value.expected, second.after);
+  s.chooseHit(s.hits.value[1], 'crit');
+  assert.equal(s.gains.value[0], '仅影响期望');
+  s.switchMode(false);
+  s.capture();
+  assert.equal(s.hits.value[0].expected, current);
+  s.switchMode(true);
+  assert.equal(s.selected.value.id, 'bloom');
+  assert.equal(s.net.value, 2);
+  s.clearRolls();
+  assert.equal(s.comparing.value, false);
+});
+
+test('even a net-zero draft survives buff edits and is cleared by confirmed loadout changes', t => {
+  const s = singleSession(t);
+  function draft() {
+    s.switchMode(true);
+    s.editRoll(s.simRows.value[0], 1);
+    s.editRoll(s.simRows.value[1], -1);
+    assert.equal(s.net.value, 0);
+    assert.equal(s.comparing.value, true);
+    s.switchMode(false);
+  }
+  draft();
+  s.adjust('shared', 'a4', 0);
+  s.adjust('equipment', 'amos', 3);
+  s.adjust('partyElements', 0, '水');
+  s.adjust('enemy', 'level', 100);
+  s.adjust('enemy', 'aura', 'electro');
+  s.adjust('actor', 'rank', s.now.value.actor.rank);
+  s.adjust('relics', null, structuredClone(s.now.value.relics));
+  assert.ok(s.hasDraft.value);
+  s.capture();
+  assert.ok(s.hasDraft.value);
+  const pieces = structuredClone(s.now.value.relics);
+  pieces[0].set = 'gladiator';
+  for (const edit of [
+    ['actor','rank','95/95'], ['actor','rank','100/100'], ['actor','constellation',3],
+    ['actor','normal',11], ['actor','burst',13], ['actor','skill',12],
+    ['bow','rank','80/90'], ['bow','refinement',3], ['bow','id',15512], ['relics',null,pieces],
+  ]) {
+    s.adjust(...edit);
+    assert.equal(s.hasDraft.value, false, edit[1]);
+    assert.equal(s.result.value.r.errors.length, 0);
+    draft();
+  }
+  s.restore();
+  assert.equal(s.hasDraft.value, false);
+  draft();
+  s.resetAll();
+  assert.equal(s.hasDraft.value, false);
+});
+
+test('single report separates transformative reactions and traces actual direct hits', t => {
+  const s = singleSession(t);
+  s.adjust('enemy','aura','electro');
+  const rows = s.hits.value;
+  assert.ok(!rows.some(row => row.total));
+  const arrow = rows.find(row => row.id === 'arrow');
+  const reactions = rows.filter(row => row.independent);
+  assert.equal(reactions.length, 1);
+  const reaction = reactions[0];
+  assert.equal(arrow.expected + reaction.expected, arrow.raw.expected);
+  const proc = damageDetails(reaction, false, false);
+  assert.equal(proc.sides[0].formula.length, 1);
+  assert.ok(!proc.keys.includes('crit') && !proc.keys.includes('def'));
+  assert.ok(appliedList(reaction, proc.sides[0], true).length);
+  const direct = damageDetails(arrow, false, false);
+  assert.equal(direct.sides[0].formula.length, 3);
+  assert.equal(direct.sides[0].expected, arrow.expected);
+  s.switchMode(true);
+  s.chooseHit(reaction);
+  assert.equal(s.gains.value[0], '不适用');
+  assert.ok(s.gains.value[3].delta > 0);
+});
 
 test('damage reports share unrounded charged hits and never total unrelated actions', () => {
   const a = defaultBuild();

@@ -52,6 +52,6 @@ export function trialRolls(artifacts: Artifact[], counts: Partial<Record<RollKey
     const formatted = percent
       ? (Math.round(abs * 10 + 1e-8) / 10).toFixed(1) + '%'
       : String(Math.round(abs + 1e-8));
-    return { k, label, value, n, req, min, delta: (n > 0 ? '+' : n < 0 ? '−' : '') + formatted };
+    return { k, label, avg, percent, value, n, req, min, delta: (n > 0 ? '+' : n < 0 ? '−' : '') + formatted };
   });
 }

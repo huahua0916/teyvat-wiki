@@ -93,15 +93,15 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
     <div class="ca-body" id="damage-settings" v-show="open">
       <div class="ca-controls">
         <label class="y-field">敌人等级
-          <AppSelect compact fit-options v-model="enemy.level" label="敌人等级"
+          <AppSelect compact fit-options search-mode="off" v-model="enemy.level" label="敌人等级"
             :options="enemyLevels.map(({ level }) => ({ value: level, label: level + ' 级' }))" />
         </label>
         <label class="y-field">命中前附着
-          <AppSelect compact fit-options v-model="enemy.aura" label="命中前附着" :options="auraOptions" />
+          <AppSelect compact fit-options search-mode="off" v-model="enemy.aura" label="命中前附着" :options="auraOptions" />
         </label>
         <template v-for="field in resFields" :key="field.key">
           <label v-if="field.key === 'cryoRes' || display.tab === 'normal'" class="y-field">{{ field.label }}
-            <AppSelect compact fit-options v-model="enemy[field.key]" :label="field.label"
+            <AppSelect compact fit-options search-mode="off" v-model="enemy[field.key]" :label="field.label"
               :options="field.options.map(value => ({ value, label: value + '%' }))" />
           </label>
         </template>
@@ -125,14 +125,14 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
         </label>
       </div>
       <label v-if="needs.natlan" class="y-field">同元素纳塔队友
-        <AppSelect compact fit-options v-model="setup.partyTraits.natlan" label="同元素纳塔队友"
+        <AppSelect compact fit-options search-mode="off" v-model="setup.partyTraits.natlan" label="同元素纳塔队友"
           :options="Array.from({ length: party.same + 1 }, (_, value) => ({ value, label: value + ' 人' }))" />
       </label>
       <label v-if="needs.energy" class="y-field">队友能量上限合计
         <input type="number" min="0" max="300" v-model.number="setup.partyTraits.energy" />
       </label>
       <label v-if="needs.moon" class="y-field">月兆
-        <AppSelect compact fit-options v-model="setup.partyTraits.moon" label="月兆"
+        <AppSelect compact fit-options search-mode="off" v-model="setup.partyTraits.moon" label="月兆"
           :options="['无月兆', '初辉', '满辉'].map((label, value) => ({ value, label }))" />
       </label>
     </div>
@@ -169,7 +169,7 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
 
   <section v-if="active" class="y-panel ca-out" aria-label="对比结果">
     <div class="ca-title y-between"><h3>{{ active.title }}<small v-if="active.tag">{{ active.tag }}</small></h3>
-      <AppSelect class="ca-pick" compact fit-options v-model="display.metric" label="伤害类型" :options="metricOptions" />
+      <AppSelect class="ca-pick" compact fit-options search-mode="off" v-model="display.metric" label="伤害类型" :options="metricOptions" />
     </div>
     <div aria-live="polite">
       <NuxtLink v-for="{item,value} in scores" :key="item.key" class="y-score" :class="{'y-topscore':value === high}" :to="damageLink(uid,'single',[item.key])">
@@ -183,7 +183,7 @@ function change(event:Event, scope:'shared'|'equipment', control:Control) {
       </NuxtLink>
     </div>
     <label class="ca-base y-between"><small>对比基准</small>
-      <AppSelect class="ca-pick" compact fit-options v-model="display.base" label="对比基准"
+      <AppSelect class="ca-pick" compact fit-options search-mode="off" v-model="display.base" label="对比基准"
         :options="items.map(item => ({ value: item.key, label: item.name }))" />
     </label>
   </section>
