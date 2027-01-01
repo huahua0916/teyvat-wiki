@@ -1,10 +1,10 @@
 # 月海亭
 
-《原神》非官方中文资料站。[打开在线图鉴](https://huahua0916.github.io/teyvat-wiki/) · [甘雨伤害计算器](https://huahua0916.github.io/teyvat-wiki/calculator/)
+《原神》非官方中文资料站。[打开在线图鉴](https://huahua0916.github.io/teyvat-wiki/) · [角色伤害计算器](https://huahua0916.github.io/teyvat-wiki/calculator/)
 
 - 浏览角色、武器、圣遗物、素材和敌人图鉴，查看天赋倍率、装备效果和素材来源。
 - 选择角色、天赋或武器的当前等级和目标等级，计算养成所需的材料与摩拉。
-- 记录自己的角色与圣遗物，用甘雨单人计算器比较两套配装的伤害。
+- 记录自己的角色与圣遗物，用单人伤害计算器比较同一角色的多套配装。全角色均可调整角色、装备和反应条件，查看[单人伤害配置与复验说明](./docs/damage-calculator/configuration.md)。
 
 「抽卡分析」入口暂时关闭，由 `nuxt.config.ts` 中的 `appConfig.wishEntryEnabled` 控制。原页面保留 [UIGF](https://uigf.org/zh/standards/UIGF.html) 祈愿备份导入、统计和导出功能。
 

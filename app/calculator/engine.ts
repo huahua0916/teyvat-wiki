@@ -1,4 +1,7 @@
+import { ganyuBows } from './damage/config/weapons/ganyu.ts';
+import { ganyuSets } from './damage/config/artifacts/ganyu.ts';
 import data from "./data.json" with { type: "json" };
+import { bowKind, ganyu, ganyuEffects, ganyuLevels } from "./damage/config/pilots/ganyu.ts";
 
 import {
   auraOptions,
@@ -104,15 +107,17 @@ export interface Enemy {
   physicalRes: number;
   aura: Aura;
   reactionHits?: MeltHitId[];
-  burstReactionHits?: number;
   freezeImmune?: boolean;
   superconductActive?: boolean;
   bloomAuraSpent?: boolean;
   // Optional fields preserve saved libraries created before reactions were supported.
   meltHits?: MeltHitId[];
-  burstMeltHits?: number;
   cryoImmune: boolean;
-  burstHits: number;
+  // Legacy saves may specify several icicles. A positive reaction count only
+  // enables the reaction on the single shard being previewed.
+  burstHits?: number;
+  burstMeltHits?: number;
+  burstReactionHits?: number;
 }
 export interface DamageRow {
   id: string;
@@ -168,13 +173,10 @@ export const defaultEnemy = (): Enemy => ({
   physicalRes: 10,
   aura: "none",
   meltHits: defaultMeltHits(),
-  burstMeltHits: 1,
   reactionHits: defaultMeltHits(),
-  burstReactionHits: 1,
   freezeImmune: false,
   superconductActive: false,
   cryoImmune: false,
-  burstHits: 1,
 });
 export function emptyArtifacts(): Artifact[] {
   return mainStats.map((stats, i) => ({
@@ -322,7 +324,7 @@ export function validateEnemy(e: Enemy): string[] {
     errors.push("敌人等级须为 1–200 的整数。");
   if (!inRange(e.cryoRes, -100, 1000) || !inRange(e.physicalRes, -100, 1000))
     errors.push("敌人抗性须为 -100%–1000%。");
-  if (!inRange(e.burstHits, 1, 50, true))
+  if (e.burstHits !== undefined && !inRange(e.burstHits, 1, 50, true))
     errors.push("冰棱命中数须为 1–50 的整数。");
   if (!auraOptions.some((option) => option.id === e.aura))
     errors.push("敌人状态无效。");
@@ -341,7 +343,7 @@ export function validateEnemy(e: Enemy): string[] {
       (isMeltAura(e.aura) &&
         Array.isArray(e.meltHits) &&
         e.meltHits.includes("burst") &&
-        e.burstMeltHits > e.burstHits))
+        e.burstMeltHits > (e.burstHits ?? 1)))
   )
     errors.push("融化冰棱数须为 0 至实际命中数之间的整数。");
   if (
@@ -360,7 +362,7 @@ export function validateEnemy(e: Enemy): string[] {
         !isMeltAura(e.aura) &&
         Array.isArray(e.reactionHits) &&
         e.reactionHits.includes("burst") &&
-        e.burstReactionHits > e.burstHits))
+        e.burstReactionHits > (e.burstHits ?? 1)))
   )
     errors.push("反应冰棱数须为 0 至实际命中数之间的整数。");
   for (const key of ["freezeImmune", "superconductActive"] as const)
@@ -409,16 +411,6 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     return {
       errors,
       rows: [] as DamageRow[],
-      totals: [] as {
-        id: string;
-        name: string;
-        nonCrit: number;
-        crit: number;
-        expected: number;
-        directExpected: number;
-        reactionDamage: number;
-        reactionLabel: string;
-      }[],
       panel: null,
       sets: [] as typeof sets,
     };
@@ -474,12 +466,17 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
   const counts = setCounts(b),
     has = (id: string, n: number) => (counts[id] ?? 0) >= n;
   const r = b.refinement;
-  if (b.weaponId === 15508) stats.hpPct += 0.12 + 0.04 * r;
-  if (has("wanderer", 2)) stats.em += 80;
-  if (has("blizzard", 2)) stats.cryo += 0.15;
-  for (const id of ["shimenawa", "gladiator"])
-    if (has(id, 2)) stats.atkPct += 0.18;
-  if (has("emblem", 2)) stats.er += 0.2;
+  const bow = ganyuBows[b.weaponId];
+  const set = ganyuSets[Object.keys(counts).find(id => has(id, 4)) ?? ''];
+  const castAtk = (context: CastState) => set?.castAtk?.(context) ?? 0;
+  stats.hpPct += bow?.hp?.(r) ?? 0;
+  let twoBurst = 0;
+  for (const [id, count] of Object.entries(counts)) {
+    if (count < 2) continue;
+    const effect = ganyuSets[id];
+    if (effect?.panel) stats[effect.panel[0]] += effect.panel[1];
+    twoBurst += effect?.twoBurst ?? 0;
+  }
   const baseAtk = character.attack + weaponStats.attack;
   const effectCache = new Map<CastState, ReturnType<typeof equipmentEffects>>();
   const effectsAt = (context: CastState) => {
@@ -500,7 +497,7 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     const s = statsAt(context);
     return (
       baseAtk *
-        (1 + s.atkPct + (has("noblesse", 4) && context.noblesse ? 0.2 : 0)) +
+        (1 + s.atkPct + castAtk(context)) +
       s.atk
     );
   };
@@ -509,18 +506,17 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     return character.hp * (1 + s.hpPct) + s.hp;
   };
   const cryoAt = (context: CastState) =>
-    statsAt(context).cryo + (b.ascension >= 4 && context.a4 ? 0.2 : 0);
+    statsAt(context).cryo + (b.ascension >= ganyuEffects.a4.ascension && context.a4 ? ganyuEffects.a4.amount : 0);
   const panelStats = statsAt(b.conditions.current);
   const cr = 0.05 + panelStats.cr,
     cd = character.specialized + panelStats.cd,
     er = 1 + panelStats.er;
   const c = b.conditions;
   const defense = defenseMultiplier(b.level, e.level);
-  const normal = data.talents.combat1 as Record<string, number[]>;
-  const skill = data.talents.combat2 as Record<string, number[]>;
-  const burst = data.talents.combat3 as Record<string, number[]>;
-  const skillLevel = b.talents.skill + (b.talentMode !== "effective" && b.constellation >= 5 ? 3 : 0);
-  const burstLevel = b.talents.burst + (b.talentMode !== "effective" && b.constellation >= 3 ? 3 : 0);
+  const levels = ganyuLevels(b);
+  const curves: Record<keyof Build['talents'], Record<string, number[]>> = {
+    normal: data.talents.combat1, skill: data.talents.combat2, burst: data.talents.combat3,
+  };
   const rows: DamageRow[] = [];
   const add = (
     id: string,
@@ -554,44 +550,22 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     if (isPlunge) bonus += effects.plunge;
     if (group === "元素战技") bonus += effects.skill;
     if (group === "元素爆发") bonus += effects.burst;
-    if (b.weaponId === 15304 && (isNormal || isCharged)) {
-      const distance = gearValue(
-        b,
-        id === "bloom" ? "slingshotBloom" : "slingshot",
-        context,
-      );
-      bonus +=
-        distance === 0 ? -0.1 : distance === 2 ? 0.36 + 0.06 * (r - 1) : 0;
-    }
-    if (b.weaponId === 15302 && isCharged && (id === "bloom" ? c.bloomWeakspot : c.weakspot))
-      bonus += 0.24 + 0.06 * (r - 1);
-    bonus += b.constellation >= 4 ? c.c4 * 0.05 : 0;
-    if (b.weaponId === 15508 && c.aqua) bonus += 0.15 + 0.05 * r;
-    if (b.weaponId === 15512 && isCharged) bonus += 0.12 + 0.04 * r;
-    if (b.weaponId === 15502 && (isCharged || isNormal))
-      bonus +=
-        0.09 +
-        0.03 * r +
-        Math.min(5, c.amosStacks + (id === "bloom" ? 3 : 0)) *
-          (0.06 + 0.02 * r);
-    if (has("wanderer", 4) && isCharged) bonus += 0.35;
-    if (
-      has("shimenawa", 4) &&
-      c.shimenawa &&
-      (isNormal || isCharged || isPlunge)
-    )
-      bonus += 0.5;
-    if (group === "元素爆发") {
-      if (has("noblesse", 2)) bonus += 0.2;
-      if (has("emblem", 4)) bonus += Math.min(0.75, er * 0.25);
-    }
+    const hit = {
+      id, c, r, isNormal, isCharged, isPlunge, isBurst: group === "元素爆发", er, em,
+      value: (key: string) => gearValue(b, key, context),
+    };
+    bonus += bow?.arrow?.(hit) ?? 0;
+    bonus += b.constellation >= ganyuEffects.c4.constellation ? c.c4 * ganyuEffects.c4.amount : 0;
+    bonus += bow?.bonus?.(hit) ?? 0;
+    if (hit.isBurst) bonus += twoBurst;
+    bonus += set?.bonus?.(hit) ?? 0;
     const eligible =
       element === "cryo" &&
       selectedReactionHits(e).includes(id as MeltHitId) &&
       (id !== "burst" || selectedBurstReactionHits(e) > 0);
     // Only the explicitly modeled arrow -> bloom sequence advances a target state.
     const arrowFrozeTarget =
-      e.aura === "hydro" &&
+      isFreezeAura(e.aura) &&
       !e.freezeImmune &&
       c.arrowHits &&
       selectedReactionHits(e).includes("arrow");
@@ -602,22 +576,17 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
       (id === "bloom" &&
         c.arrowHits &&
         ["none", "dendro", "quicken", "dendro_core"].includes(e.aura));
-    const hitAura = id === "bloom" && e.bloomAuraSpent ? "none" : e.aura;
-    const reaction =
-      eligible && !(id === "bloom" && arrowFrozeTarget)
-        ? reactionForAura(hitAura, e.freezeImmune)
-        : "none";
+    // The arrow already froze the target. A remaining Electro aura may still
+    // cause Superconduct, but the bloom cannot freeze the same Hydro twice.
+    const hitAura = id === "bloom" && e.bloomAuraSpent ? "none"
+      : id === "bloom" && arrowFrozeTarget ? e.aura === "electro_charged" ? "electro" : "frozen"
+      : e.aura;
+    const reaction = eligible ? reactionForAura(hitAura, e.freezeImmune) : "none";
     const melts = reaction === "melt";
     const superconducts =
       reaction === "superconduct" || reaction === "superconduct_freeze";
     const reactionMultiplier = melts ? meltMultiplier(em, effects.melt) : 1;
-    const blizzardCR = has("blizzard", 4)
-      ? frozenBeforeHit
-        ? 0.4
-        : cryoOnTarget
-          ? 0.2
-          : 0
-      : 0;
+    const blizzardCR = set?.frozenCrit?.(frozenBeforeHit, cryoOnTarget) ?? 0;
     const pyroOnTarget = ["pyro", "burning"].includes(hitAura);
     const electroOnTarget = [
       "electro",
@@ -626,10 +595,8 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     ].includes(hitAura);
     const hydroOnTarget =
       ["hydro", "electro_charged"].includes(e.aura) && !frozenBeforeHit;
-    if (b.weaponId === 15301 && (pyroOnTarget || hydroOnTarget))
-      bonus += 0.12 + 0.03 * (r - 1);
-    if (has("14003", 4) && pyroOnTarget) bonus += 0.35;
-    if (has("14002", 4) && electroOnTarget) bonus += 0.35;
+    bonus += bow?.aura?.(pyroOnTarget, hydroOnTarget, r) ?? 0;
+    bonus += set?.aura?.(pyroOnTarget, electroOnTarget) ?? 0;
     const guaranteed =
       extra?.forceCrit || (isCharged && (id === "bloom" ? c.bloomWeakspot : c.weakspot));
     const uncapped = cr +
@@ -637,19 +604,19 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
       (b.equipmentParty?.resonance?.cryo && (frozenBeforeHit || cryoOnTarget) ? 0.15 : 0) +
       effects.targetCR +
       (element === "cryo" ? effects.cryoCR : 0) +
-      (id === "bloom" && has("15046", 4) && !e.superconductActive && c.arrowHits &&
+      (id === "bloom" && set?.superconductCrit && !e.superconductActive && c.arrowHits &&
        selectedReactionHits(e).includes("arrow") &&
-       ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? 0.16 : 0) +
-      (frost && b.ascension >= 1 && c.a1 ? 0.2 : 0) +
+       ["superconduct","superconduct_freeze"].includes(reactionForAura(e.aura,e.freezeImmune)) ? set.superconductCrit : 0) +
+      (frost && b.ascension >= ganyuEffects.a1.ascension && c.a1 ? ganyuEffects.a1.amount : 0) +
       (isCharged ? effects.chargedCR : 0) +
-      (group === "元素爆发" ? (b.weaponId === 15513 && b.heartGrace && canSelfHeal(b) ? 0.28 * (1 + 0.25 * (r - 1)) : effects.burstCR) : 0);
+      (group === "元素爆发" ? (bow?.burstCR?.(b, canSelfHeal) ?? effects.burstCR) : 0);
     const rate = Math.min(1, Math.max(0, uncapped));
     const effectiveCR = guaranteed ? 1 : rate;
     const shred =
       element === "cryo" &&
-      b.constellation >= 1 &&
+      b.constellation >= ganyuEffects.c1.constellation &&
       (c.c1 || (id === "bloom" && c.arrowHits))
-        ? 0.15
+        ? ganyuEffects.c1.amount
         : 0;
     const resistance =
       element === "cryo" && e.cryoImmune
@@ -657,7 +624,7 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
         : resistanceMultiplier(
             (element === "cryo" ? e.cryoRes : e.physicalRes) / 100 -
               shred -
-              (element === "physical" && e.superconductActive ? 0.4 : 0),
+              (element === "physical" && e.superconductActive ? ganyuEffects.superconduct.amount : 0),
           );
     const atk =
       extra?.scaling === "生命值"
@@ -668,17 +635,13 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     let flatDamage = isEquipment
       ? 0
       : effects.flat + (isNormal ? effects.normalAtkFlat * atk : 0);
-    if (b.weaponId === 15511 && isCharged) {
-      const hunt = gearValue(b, "hunter", context);
-      if (hunt === 2 || (hunt === 1 && id === "bloom" && c.arrowHits))
-        flatDamage += em * (1.6 + 0.4 * (r - 1));
-    }
+    flatDamage += bow?.flat?.(hit) ?? 0;
     const rowDefense = extra?.clam ? 1 : defense;
     if (extra?.clam) bonus = 0;
     const directNonCrit =
       (atk * ratio + flatDamage) * (1 + bonus) * rowDefense * resistance;
     // Superconduct's separate hit resolves after the triggering hit and its C1 debuff.
-    const reactionShred = b.constellation >= 1 && (c.c1 || frost) ? 0.15 : 0;
+    const reactionShred = b.constellation >= ganyuEffects.c1.constellation && (c.c1 || frost) ? ganyuEffects.c1.amount : 0;
     const reactionResistance = e.cryoImmune
       ? 0
       : resistanceMultiplier(e.cryoRes / 100 - reactionShred);
@@ -696,9 +659,9 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
       ...(trial?.trace && {
         trace: {
           build: b, enemy: e, actor: character, bow: weaponStats, weaponStat, stats: rowStats,
-          atHit: context, atkRate: rowStats.atkPct + (has("noblesse", 4) && context.noblesse ? 0.2 : 0),
+          atHit: context, atkRate: rowStats.atkPct + castAtk(context),
           iceBonus: effects.melt, flat: isEquipment ? 0 : effects.flat, uncapped, forced: !!guaranteed,
-          cryoShred: shred, armorBreak: element === "physical" && e.superconductActive ? 0.4 : 0,
+          cryoShred: shred, armorBreak: element === "physical" && e.superconductActive ? ganyuEffects.superconduct.amount : 0,
           reactShred: reactionShred, reactExtra: effects.superconduct,
           substats: trial.substats, weaponParty: trial.weaponParty,
         },
@@ -734,106 +697,31 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
         reactionDamage,
       note:
         note +
-        (melts ? "；预设本段命中火附着并触发融化，无队友增益" : "") +
+        (melts ? "。本次命中火附着并触发融化" : "") +
         (superconducts
-          ? "；合计含一次超导冰伤；超导不暴击、不经过防御乘区，不自动计入多目标重叠伤害"
+          ? "。超导冰伤独立结算，无法暴击且不经过防御乘区"
           : "") +
         (isFreezeAura(e.aura) && eligible
           ? e.freezeImmune
-            ? "；目标免疫冻结，不计冻结状态暴击率"
-            : "；冻结本身无额外伤害，冰套按本段命中前状态判定"
+            ? "。目标免疫冻结，不计冻结状态暴击率"
+            : "。冻结本身无额外伤害，冰套按本段命中前状态判定"
           : "") +
-        (guaranteed ? "；本段按必定暴击计算" : ""),
+        (guaranteed ? "。本段按必定暴击计算" : ""),
     });
   };
-  for (let i = 1; i <= 6; i++)
-    add(
-      `normal${i}`,
-      `第 ${i} 段`,
-      "普通攻击",
-      "physical",
-      normal[`param${i}`]![b.talents.normal - 1]!,
-      c.current,
-    );
-  add(
-    "aimed",
-    "瞄准射击 · 未蓄力",
-    "重击",
-    "physical",
-    normal.param7![b.talents.normal - 1]!,
-    c.current,
-  );
-  add(
-    "charge1",
-    "一段蓄力",
-    "重击",
-    "cryo",
-    normal.param8![b.talents.normal - 1]!,
-    c.current,
-  );
-  add(
-    "arrow",
-    "霜华矢 · 箭矢",
-    "重击",
-    "cryo",
-    normal.param9![b.talents.normal - 1]!,
-    c.current,
-    c.arrowHits
-      ? "箭矢命中目标"
-      : "箭矢未命中；此行仅展示命中时数值，不计入二段蓄力合计",
-  );
-  add(
-    "bloom",
-    "霜华绽发",
-    "重击",
-    "cryo",
-    normal.param10![b.talents.normal - 1]!,
-    c.current,
-    b.constellation >= 1 && c.arrowHits && !c.c1
-      ? "本次箭矢先触发一命减抗"
-      : "",
-  );
-  for (const [id, name, p] of [
-    ["plunge", "下落期间", 11],
-    ["lowPlunge", "低空坠地", 12],
-    ["highPlunge", "高空坠地", 13],
-  ] as const)
-    add(
-      id,
-      name,
-      "下落攻击",
-      "physical",
-      normal[`param${p}`]![b.talents.normal - 1]!,
-      c.current,
-      "各类伤害独立展示，不默认叠加",
-    );
-  add(
-    "skillCast",
-    "山泽麟迹 · 施放",
-    "元素战技",
-    "cryo",
-    skill.param2![skillLevel - 1]!,
-    c.skill,
-    "使用战技施放时的自身属性",
-  );
-  add(
-    "skillBloom",
-    "冰莲 · 绽放",
-    "元素战技",
-    "cryo",
-    skill.param2![skillLevel - 1]!,
-    c.skill,
-    "记录施放时属性；敌人条件按当前选项",
-  );
-  add(
-    "burst",
-    "降众天华 · 单枚冰棱",
-    "元素爆发",
-    "cryo",
-    burst.param1![burstLevel - 1]!,
-    c.burst,
-    "记录爆发施放时属性；当前四命层数与敌人条件固定",
-  );
+  // Preserve the original precision of the Ganyu archive.
+  for (const hit of ganyu.hits) {
+    const { id, group, label, kind, element } = hit;
+    const ratio = curves[group]["param" + hit.terms[0]!.param]![levels[group] - 1]!;
+    let note = hit.note;
+    if (id === "arrow") {
+      note = c.arrowHits ? "箭矢命中目标" : "箭矢未命中，仅计算霜华绽发";
+    }
+    if (id === "bloom" && b.constellation >= ganyuEffects.c1.constellation && c.arrowHits && !c.c1) {
+      note = "本次箭矢先触发一命减抗";
+    }
+    add(id, label, bowKind[kind], element, ratio, group === "normal" ? c.current : c[group], note);
+  }
   const proc = (
     id: string,
     name: string,
@@ -846,135 +734,11 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
     },
   ) => add(id, name, "装备附加伤害", "physical", ratio, c.current, note, extra);
   const scale = 1 + (r - 1) * 0.25;
-  if (b.weaponId === 15501)
-    proc(
-      "weapon-harp",
-      "天空之翼 · 回响",
-      1.25,
-      "一次成功触发的物理追击；不乘触发概率，不自动加入普攻或重击合计",
-    );
-  if (b.weaponId === 15409)
-    proc(
-      "weapon-hunt",
-      "苍翠猎弓 · 风之眼单跳",
-      0.4 * scale,
-      "一次风之眼物理伤害，不自动乘持续跳数",
-    );
-  if (b.weaponId === 15305 && (c.bloomWeakspot === undefined || c.weakspot || c.bloomWeakspot))
-    proc(
-      "weapon-messenger",
-      "信使 · 要害追击",
-      1 * scale,
-      "假设有效要害命中且被动不在冷却；此追击必定暴击",
-      { forceCrit: true },
-    );
-  if (b.weaponId === 15417)
-    proc(
-      "weapon-squire",
-      "王下近侍 · 教诲结束追击",
-      1 + 0.2 * (r - 1),
-      "森林教诲结束时的一次独立物理伤害",
-    );
-  if (b.weaponId === 15418)
-    proc(
-      "weapon-line",
-      "竭泽 · 沿洄追击",
-      0.8 * scale,
-      "沿洄的一次独立物理伤害，不自动乘三次",
-    );
-  if (b.weaponId === 15424)
-    proc(
-      "weapon-sun",
-      "烈阳之嗣 · 阳炎矢",
-      0.6 * scale,
-      "一次独立物理伤害，不受重击增伤影响",
-    );
-  if (b.weaponId === 15432)
-    proc(
-      "weapon-sequence",
-      "冷寂迸音 · 范围追击",
-      0.4 * scale,
-      "按当前生命上限计算的一次独立物理伤害",
-      { scaling: "生命值" },
-    );
-  if (has("15022", 4) && canSelfHeal(b))
-    proc(
-      "set-clam",
-      "海染砗磲 · 泡沫爆炸",
-      0.9,
-      "输入记录治疗量 × 90%，只经过物理抗性，不暴击、不经过防御或普通伤害加成",
-      { scaling: "治疗量", clam: true },
-    );
-  const sum = (id: string, name: string, ids: string[], multiplier = 1) => {
-    const selected = rows.filter((row) => ids.includes(row.id));
-    return {
-      id,
-      name,
-      reactionLabel:
-        [
-          ...new Set(
-            selected
-              .filter((row) => row.reaction !== "none")
-              .map((row) => reactionNames[row.reaction]),
-          ),
-        ].join("＋") || "直伤",
-      ...Object.fromEntries(
-        ["nonCrit", "crit", "expected", "directExpected", "reactionDamage"].map(
-          (key) => [
-            key,
-            selected.reduce((total, row) => total + row[key as "expected"], 0) *
-              multiplier,
-          ],
-        ),
-      ),
-    } as {
-      id: string;
-      name: string;
-      nonCrit: number;
-      crit: number;
-      expected: number;
-      directExpected: number;
-      reactionDamage: number;
-      reactionLabel: string;
-    };
-  };
-  const burstRow = rows.find((row) => row.id === "burst")!;
-  const reactedShards =
-    burstRow.reaction !== "none" ? selectedBurstReactionHits(e) : 0;
-  const burstTotal = sum(
-    "burst",
-    `冰棱 × ${e.burstHits} · 固定条件`,
-    ["burst"],
-    e.burstHits,
-  );
-  if (reactedShards > 0) {
-    burstTotal.name = `冰棱 × ${e.burstHits} · ${reactedShards} 枚${reactionNames[burstRow.reaction]}`;
-    for (const key of ["nonCrit", "crit", "expected"] as const) {
-      const direct =
-        (burstRow[key] - burstRow.reactionDamage) / burstRow.reactionMultiplier;
-      burstTotal[key] =
-        burstRow[key] * reactedShards + direct * (e.burstHits - reactedShards);
-    }
-    burstTotal.reactionDamage = burstRow.reactionDamage * reactedShards;
-  }
-
+  bow?.proc?.({ proc, c, r, scale });
+  if (set?.proc && canSelfHeal(b)) set.proc(proc);
   return {
     errors,
     rows,
-    totals: [
-      sum(
-        "charged",
-        "二段蓄力 · 命中合计",
-        c.arrowHits ? ["arrow", "bloom"] : ["bloom"],
-      ),
-      sum(
-        "normal",
-        "普攻六段 · 全部命中",
-        rows.filter((row) => row.group === "普通攻击").map((row) => row.id),
-      ),
-      sum("skill", "单次战技 · 两次命中", ["skillCast", "skillBloom"]),
-      burstTotal,
-    ],
     panel: {
       baseAtk,
       atk: attackAt(c.current),
@@ -986,9 +750,9 @@ export function calculate(b: Build, e: Enemy, equipmentCrit?: { cr: number; cd: 
       er,
       cryo: cryoAt(c.current),
       physical: panelStats.physical,
-      skillLevel,
-      burstLevel,
-      lotusHp: hpAt(c.current) * skill.param1![skillLevel - 1]!,
+      skillLevel: levels.skill,
+      burstLevel: levels.burst,
+      lotusHp: hpAt(c.current) * curves.skill.param1![levels.skill - 1]!,
     },
     sets: sets.filter((s) => s.id !== "none" && has(s.id, s.one ? 1 : 2)),
   };

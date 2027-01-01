@@ -46,7 +46,8 @@ test('single set opens on damage with one fold and a read-only panel', t => {
     profile:loadoutProfile('10000037','calculator'), readOnly:true, startOnDamage:true,
   });
   assert.equal(text('.fw-nav'), '面板伤害');
-  assert.equal(root.querySelectorAll('[data-charged-total]').length, 1);
+  assert.equal(root.querySelector('[data-charged-total]'), null);
+  for (const id of ['arrow', 'bloom']) assert.ok(root.querySelector('[data-damage-row="' + id + '"]'));
   assert.equal(root.querySelector('#yh-normal').hidden, true);
   act('toggle-other');
   for (const key of ['normal','aimed','plunge']) assert.equal(root.querySelector('#yh-'+key).hidden, false);

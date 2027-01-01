@@ -404,8 +404,6 @@
 #ganyu-calculator .rd-gear-meta {display:flex;flex-wrap:wrap;gap:0 6px;}
 #ganyu-calculator .rd-gear-meta>span:first-child,#ganyu-calculator .rd-nowrap {white-space:nowrap;}
 #ganyu-calculator .rd-damage {display:inline-block;vertical-align:baseline;color:var(--damage-ink);}
-#ganyu-calculator .rd-damage[data-damage-element="physical"] {color:#394149;}
-#ganyu-calculator .rd-damage[data-damage-element="cryo"] {color:#006dd6;color:light-dark(#006dd6,#61b8ff)}
 #ganyu-calculator .rd-results>.df-head h3 {white-space:nowrap;}
 #ganyu-calculator .rd-legend {display:flex;align-items:center;gap:10px;white-space:nowrap;}
 #ganyu-calculator .rd-legend .rd-damage {font-size:11px;font-weight:400;line-height:1.6;}
@@ -415,7 +413,7 @@
 
 #ganyu-calculator .rd-list.df-compare tbody tr[data-damage-row]>th,#ganyu-calculator .rd-list.df-compare tbody tr[data-damage-row]>td {vertical-align:top;}
 #ganyu-calculator .rd-list .rd-value {
- font:400 13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ font:500 13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
  font-variant-numeric:tabular-nums;font-synthesis:none;letter-spacing:normal;
 }
 #ganyu-calculator .rd-list .rd-value {padding:0 3px;}

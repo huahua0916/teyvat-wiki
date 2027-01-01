@@ -1,3 +1,4 @@
+import { ganyuLevels } from '../damage/config/pilots/ganyu.ts';
 import values from '../../domain/artifact-values.json' with { type: 'json' };
 import { ascensionRanges, type Artifact, type Build } from '../engine.ts';
 
@@ -8,14 +9,10 @@ export function levelKey(level: number, ascension: number) {
 // Legacy builds saved base talent levels. Only convert them on entry, so changing
 // a constellation in the trial never edits any of the three user-selected levels.
 export function trialActor(build: Build) {
-  const bonus = (threshold: number) =>
-    build.talentMode !== 'effective' && build.constellation >= threshold ? 3 : 0;
   return {
     rank: levelKey(build.level, build.ascension),
     constellation: build.constellation,
-    normal: build.talents.normal,
-    skill: build.talents.skill + bonus(5),
-    burst: build.talents.burst + bonus(3),
+    ...ganyuLevels(build),
   };
 }
 

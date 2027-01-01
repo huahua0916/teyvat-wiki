@@ -1,9 +1,9 @@
 .damage-work .damage-single .base-dialog.hit-details{
- --tone:light-dark(var(--cryo-color,#28708e),#99d7ee);
+ --tone:var(--damage-ink,var(--ink));
  --rise:light-dark(#137153,#96dfb1);
  --fall:light-dark(#ad4d37,#ffb194);
  --values:minmax(0,1fr) 27%;
- &[data-element="物伤"]{--tone:light-dark(#4f5a66,#d1dae2)}
+ & :is(.trace-number,.trace-previous,.applied) [data-damage-element]{color:var(--damage-ink);font-weight:500}
  &.trace-compare{--values:minmax(0,1fr) 25% 25%}
  width:min(430px,calc(100% - 20px));max-height:min(89dvh,706px);font-variant-numeric:tabular-nums;
  & .base-heading{height:49px;padding:0 4px 0 14px;gap:9px}
@@ -13,6 +13,7 @@
  & .detail-select svg{flex:none}
  & .base-body{padding:0 13px 12px;scrollbar-width:thin;overscroll-behavior:contain}
  & .damage-context{padding:10px 2px;flex-wrap:wrap;row-gap:3px;color:var(--quiet)}
+ & .applied .damage-reaction-tag{margin-left:5px}
  & .damage-context span:first-child{color:var(--tone);display:inline-flex;align-items:center;gap:4px}
  & .damage-context span:first-child:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
  & .trace-result{display:grid;grid-template-columns:1fr 1fr;padding:9px 0;border-radius:9px;background:color-mix(in srgb,var(--tone) 7%,var(--card-bg));color:var(--ink)}
@@ -74,18 +75,18 @@
  & .trace-steps.single{--ncol: ;}
  & .trace-words{padding:8px var(--pad);display:grid;gap:6px}
  & .trace-line{display:grid;grid-template-columns:var(--ncol) minmax(0,1fr);align-items:center;gap:1px var(--sep)}
- & .trace-idx{font-size:11px;font-weight:600;display:grid;place-items:center;line-height:1;align-self:center;width:var(--idx);height:var(--idx);color:var(--accent-ink);border-radius:50%;background:var(--light);font-variant-numeric:tabular-nums}
+ & .trace-idx{font-size:11px;font-weight:500;display:grid;place-items:center;line-height:1;align-self:center;width:var(--idx);height:var(--idx);color:var(--accent-ink);border-radius:50%;background:var(--light);font-variant-numeric:tabular-nums}
  & .trace-lhs{font-size:13px;color:var(--ink);font-weight:600;line-height:18px}
  & .trace-rhs{grid-column:-2/-1;font-size:12px}
  & .trace-rhs,& .trace-equation{min-width:0;overflow-wrap:anywhere;word-break:keep-all;line-height:17px;text-wrap:balance}
  & .trace-term{display:inline-block;max-width:100%;vertical-align:top}
  & .trace-term+.trace-term{margin-left:3px}
- & .trace-numbers{background:color-mix(in srgb,var(--stripe) 60%,var(--card-bg));border-top:1px solid var(--rule);padding:2px var(--pad);display:grid;grid-template-columns:var(--ncol) minmax(0,1fr) auto max-content;column-gap:var(--sep)}
+ & .trace-numbers{font-weight:500;background:color-mix(in srgb,var(--stripe) 60%,var(--card-bg));border-top:1px solid var(--rule);padding:2px var(--pad);display:grid;grid-template-columns:var(--ncol) minmax(0,1fr) auto max-content;column-gap:var(--sep)}
  & .trace-step{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;padding:5px 0}
  & .trace-step+.trace-step{border-top:1px solid color-mix(in srgb,var(--rule) 75%,transparent)}
  & .trace-equation{color:var(--ink);font-size:12.25px;word-spacing:-.4px}
  & .trace-approx{font-size:13px;color:var(--quiet)}
- & .trace-total{color:var(--tone);font-size:13.5px;line-height:19px;font-weight:500;text-align:right;white-space:nowrap}
+ & .trace-total{color:var(--damage-ink);font-size:13.5px;line-height:19px;font-weight:500;text-align:right;white-space:nowrap}
  @container (max-width:350px){
   & .base-body{padding-inline:9px}
   & .trace-toggle{font-size:12.5px}

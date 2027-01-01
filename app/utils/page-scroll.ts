@@ -18,7 +18,7 @@ export function pageScrollTarget(
   // A history entry's actual position wins over its old chapter hash.
   if (saved) return saved;
   // UID, character, set and comparison are separate screens on the same path.
-  if ((to.path === '/calculator' || to.path === '/calculator/ganyu') &&
+  if ((to.path === '/calculator' || to.path === '/calculator/ganyu' || to.path === '/calculator/detail') &&
       to.path === from.path && to.fullPath !== from.fullPath && !to.hash)
     return { left: 0, top: 0 };
   if (

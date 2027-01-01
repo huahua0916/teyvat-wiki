@@ -1,7 +1,8 @@
+import { ganyuEffects } from '../damage/config/pilots/ganyu.ts';
 import { calculate, slots as traceSlot } from '../engine.ts';
 import levelMultipliers from '../reaction-levels.json' with { type: 'json' };
 import { weaponById, setById, auras } from './combat.js';
-import { formatDamage } from './damage-report.ts';
+import { damageMetrics, formatDamage } from './damage-report.ts';
 import { inactive, noCrit, chargeSource } from './single-report.js';
 
 const dp = (x, d = 2) => Number(x.toFixed(d)).toLocaleString('en-US', { maximumFractionDigits: d });
@@ -42,9 +43,10 @@ function traceContributions(r) {
     for (const sub of item.subs) attr(sub.stat, traceSlot[idx] + ' · 副词条', sub.value);
   });
   for (const [type, value] of Object.entries(substats || {})) attr(type, '模拟词条', value);
-  if (chargeSource(r) && f.a1 && e.ascension >= 1) add('cr', '唯此一心', 0.2);
-  if (r.element === 'cryo' && atHit.a4 && e.ascension >= 4) add('bonus', '天地交泰 · 冰伤', 0.2);
-  if (e.constellation >= 4 && f.c4) add('bonus', '西狩 · 四命 ' + f.c4 + ' 层', f.c4 * 0.05);
+  const { a1, a4, c4 } = ganyuEffects;
+  if (chargeSource(r) && f.a1 && e.ascension >= a1.ascension) add('cr', a1.name, a1.amount);
+  if (r.element === 'cryo' && atHit.a4 && e.ascension >= a4.ascension) add('bonus', a4.name + ' · 冰伤', a4.amount);
+  if (e.constellation >= c4.constellation && f.c4) add('bonus', c4.name + ' ' + f.c4 + ' 层', f.c4 * c4.amount);
   if (r.id === 'set-clam') return parts;
   // Replay the same hit in stages. Keep base attributes and all artifact rolls intact.
   const party = e.equipmentParty || {},
@@ -289,7 +291,7 @@ function traceSide(hit, proc) {
   const push = (title, expression, value, words) => formula.push([title, expression, formatDamage(value), words]);
   if (proc)
     push(
-      '单次伤害',
+      damageMetrics.expected,
       [
         fmt(levelMultipliers[e.level]),
         1.5,
@@ -304,7 +306,7 @@ function traceSide(hit, proc) {
     );
   else if (clam)
     push(
-      '单次伤害',
+      damageMetrics.expected,
       fmt(r.atk) + ' × 90% × ' + mult(resist),
       hit.expected,
       '记录治疗量 × 泡沫爆炸倍率 × 物抗系数'
@@ -312,23 +314,19 @@ function traceSide(hit, proc) {
   else {
     const product = [fmt(base), mult(1 + r.bonus), mult(r.defense), mult(resist)];
     if (melt) product.push(mult(r.reactionMultiplier));
+    const expression = product.join(' × ');
+    const words = '基础伤害 × (1 + 伤害加成) × 防御系数 × 抗性系数' + (melt ? ' × 融化倍率' : '');
     push(
-      '非暴击伤害',
-      product.join(' × '),
-      hit.nonCrit,
-      '基础伤害 × (1 + 伤害加成) × 防御系数 × 抗性系数' + (melt ? ' × 融化倍率' : '')
-    );
-    push(
-      '期望伤害',
-      fmt(hit.nonCrit) + ' × (1 + ' + pctExact(r.cr) + ' × ' + pctExact(r.cd) + ')',
+      damageMetrics.expected,
+      expression + ' × (1 + ' + pctExact(r.cr) + ' × ' + pctExact(r.cd) + ')',
       hit.expected,
-      '非暴击伤害 × (1 + 实际暴击率 × 暴伤加成)'
+      words + ' × (1 + 实际暴击率 × 暴伤加成)'
     );
     push(
-      '暴击伤害',
-      fmt(hit.nonCrit) + ' × (1 + ' + pctExact(r.cd) + ')',
+      damageMetrics.crit,
+      expression + ' × (1 + ' + pctExact(r.cd) + ')',
       hit.crit,
-      '非暴击伤害 × (1 + 暴伤加成)'
+      words + ' × (1 + 暴伤加成)'
     );
   }
   return side;
@@ -395,12 +393,12 @@ function traceReason(data) {
 export function traceAura(row, enemy) {
   const raw = row.raw || row.previous?.raw;
   const t = raw?.trace.enemy || enemy;
+  if (row.id === 'bloom' && t.aura === 'electro_charged' && raw?.trace.build.conditions.arrowHits && !t.freezeImmune)
+    return t.bloomAuraSpent ? '已冻结' : '已冻结 · 仍有雷附着';
   if (row.id === 'bloom' && t.bloomAuraSpent) return '绽发前无附着';
   if (row.id === 'bloom' && raw?.reactionLabel === '冻结目标') return '已冻结';
   if (row.id === 'bloom' && raw?.trace.build.conditions.arrowHits && t.aura === 'none') return '冰附着';
-  const title = auras[t.aura]?.split(' · ')[0] || '无附着';
-  if (row.independent || row.missed || !raw) return title;
-  return title + ({ melt: ' · 融化', freeze: ' · 冻结', superconduct: ' · 超导' }[raw.reaction] || '');
+  return auras[t.aura]?.split(' · ')[0] || '无附着';
 }
 export function explainTrace(data, sim, rolls) {
   if (!data.compare) return '';

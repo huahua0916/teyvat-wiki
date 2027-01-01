@@ -1,25 +1,28 @@
-import { calculate, ascensionRanges } from '../engine.ts';
+import { supportDelta, supportHits } from '../damage/support/view.ts';
+import { ganyuSupport } from '../damage/support/ganyu.ts';
+import { ganyu } from '../damage/config/pilots/ganyu.ts';
+import { weaponFieldVisible } from '../damage/config/weapons/groups.ts';
+import { ascensionRanges } from '../engine.ts';
 import { damageGroups, formatDamage } from './damage-report.ts';
 import { trialActor, levelKey } from './damage-trial.ts';
 import { readStacks, weaponCounts, layerDefs } from './damage-weapon.js';
 import { mainRank, pieceLevel } from './precision.js';
 import {
-  restoreEnemy,
   fullBuffDamage,
   equipmentParty,
   sharedBuffControls,
   equipmentBuffControls,
+  equipmentKeys,
   buffValues,
   weaponById,
 } from './combat.js';
 import { passiveBreakdown } from './passive-tables.js';
 
-export const attackKeys = ['arrowHits', 'weakspot', 'bloomWeakspot'];
-export const reactionKeys = ['bloomElectro', 'bloomPyro', 'superconduct'];
-export const actorKeys = ['a1', 'a4', 'c1', 'c4'];
+const keysFor = group => ganyu.controls.filter(c => c.group === group).map(c => c.key);
+export const attackKeys = keysFor(undefined);
+export const reactionKeys = keysFor('reaction');
+export const actorKeys = keysFor('actor');
 export const enemyKeys = ['level', 'cryoRes', 'physicalRes'];
-export const metrics = { expected: '期望伤害', crit: '暴击伤害' };
-export const moonOptions = ['无月兆', '初辉', '满辉'];
 export const resetTitles = {
   actor: '还原角色',
   weapon: '还原武器',
@@ -78,18 +81,13 @@ export function withEnvironment(base, current) {
 }
 export function updateConfig(config, scope, key, value) {
   if (scope === 'relics') return { ...config, relics: value };
+  if (scope === 'stacks') return { ...config, stacks: readStacks({ ...config.stacks, [key]: value }) };
   const field = Array.isArray(config[scope]) ? [...config[scope]] : { ...config[scope] };
   field[key] = value;
-  const next = { ...config, [scope]: field };
-  if (scope === 'partyElements')
-    next.partyTraits = {
-      ...config.partyTraits,
-      moon: Math.min(config.partyTraits.moon || 0, field.filter(Boolean).length),
-    };
-  return next;
+  return { ...config, [scope]: field };
 }
 export function restoreSection(tab, now, reference, initial, current, previous) {
-  const equipment = (blocks) => copyKeys(now.equipment, reference.equipment, controlsOf(blocks));
+  const equipment = (blocks) => copyKeys(now.equipment, reference.equipment, equipmentKeys(blocks.flatMap(g => g.items)));
   switch (tab) {
     case 'actor':
       return { ...now, actor: reference.actor, shared: copyKeys(now.shared, reference.shared, actorKeys) };
@@ -119,15 +117,16 @@ export function restoreSection(tab, now, reference, initial, current, previous) 
 }
 
 export function changes(now, base, initial, current, previous) {
-  const diffGear = (blocks) => different(controlsOf(blocks), current.ev, previous.ev);
+  // Children retain their choices while hidden. Only compare active inputs.
+  const visible = key => weaponFieldVisible(key, k => current.ev[k] ?? now.stacks[k] ?? 0);
   const manual = layerDefs[now.bow.id] || [];
   const pieces = changedPieces(now.relics, base.relics);
   const actor = !same(now.actor, base.actor) || different(actorKeys, current.sv, previous.sv);
   const weapon =
     !same(now.bow, base.bow) ||
-    manual.some((c) => now.stacks[c.key] !== base.stacks[c.key]) ||
-    diffGear([current.gear, previous.gear]);
-  const artifact = pieces.some(Boolean) || diffGear([...current.suits, ...previous.suits]);
+    manual.some((c) => visible(c.key) && now.stacks[c.key] !== base.stacks[c.key]) ||
+    different(controlsOf([current.gear, previous.gear]).filter(visible), current.ev, previous.ev);
+  const artifact = pieces.some(Boolean) || different(controlsOf([...current.suits, ...previous.suits]), current.ev, previous.ev);
   const defaultValue = {
     arrowHits: 1,
     weakspot: +!!current.build.conditions.weakspot,
@@ -179,9 +178,6 @@ export function buildFor(initial, config) {
     refinement: Math.min(bow.refinement, weapon.maxRefinement),
   };
 }
-export function panelFor(build, substats) {
-  return calculate(build, restoreEnemy(), undefined, { substats }).panel;
-}
 export const panelFields = [
   ['hp', '生命值'],
   ['atk', '攻击力'],
@@ -192,9 +188,9 @@ export const panelFields = [
   ['er', '元素充能效率', true],
   ['cryo', '冰元素伤害', true],
 ];
-export function panelRows(before, after) {
+export function panelRows(before, after, fields = panelFields) {
   if (!before || !after) return [];
-  return panelFields.map(([key, label, percent]) => {
+  return fields.map(([key, label, percent]) => {
     const fmt = (n) => (percent ? (n * 100).toFixed(1) + '%' : formatDamage(n));
     const units = (n) => (percent ? Math.round(Number((n * 100).toFixed(1)) * 10) : Math.round(n));
     const delta = units(after[key]) - units(before[key]);
@@ -216,19 +212,17 @@ export function evaluate(config, build, substats, trace = true) {
   const counts = weaponCounts(b.weaponId, stacks);
   const p = equipmentParty(config);
   const controls = sharedBuffControls(b, enemy);
-  const gear = equipmentBuffControls(b, p);
+  const gear = equipmentBuffControls(b, p, counts);
   const sv = buffValues(controls, shared),
     ev = buffValues(gear, equipment);
   const r = fullBuffDamage(b, enemy, b, p, undefined, { weaponParty: counts, substats, trace });
   const hits = new Map(r.rows.map((row) => [row.id, row]));
   const groups = damageGroups(r, !!sv.arrowHits).map((g) => ({
     ...g,
-    rows: g.rows
-      .filter((x) => !x.total)
-      .map((row) => {
-        const raw = hits.get(row.id);
-        return { ...row, raw, proc: raw.reaction };
-      }),
+    rows: g.rows.map((row) => {
+      const raw = hits.get(row.id);
+      return { ...row, raw, proc: raw.reaction };
+    }),
   }));
   return {
     build,
@@ -237,6 +231,7 @@ export function evaluate(config, build, substats, trace = true) {
     ev,
     r,
     groups,
+    support: r.panel ? ganyuSupport(b, config, { ...sv, ...ev, ...stacks }, r.panel) : [],
     controls: controls.flatMap((g) => g.items),
     suits: gear.filter((g) => !g.weapon).sort((a, b) => b.count - a.count),
     gear: gear.find((g) => g.weapon),
@@ -257,25 +252,23 @@ const gearNames = {
   'weapon-sequence': '范围追击',
   'set-clam': '泡沫爆炸',
 };
-export const noCrit = (row) => row?.independent || row?.id === 'set-clam';
+export const noCrit = (row) => row?.noCrit || row?.independent || row?.id === 'set-clam';
 export const inactive = (row) => row?.id === 'set-clam' && row.raw?.atk === 0;
 export const scoreValue = (row, metric = 'expected') =>
-  !row || row.missed || inactive(row) ? null : row[noCrit(row) ? 'expected' : metric] ?? null;
+  !row || row.missed || row.vanished || inactive(row) ? null : row.support?.value ?? row[noCrit(row) ? 'expected' : metric] ?? null;
 export const hitLabel = (row) =>
   row.id === 'arrow' && row.missed ? '霜华矢未中' : /^normal\d+$/.test(row.id) ? '普攻' + row.label : row.label;
-export const fullLabel = (row) => (row.independent ? row.short : hitLabel(row));
+export const fullLabel = (row) => (row.formTag ? row.formTag + ' · ' : '') + (row.independent ? row.short : hitLabel(row));
 export const chargeSource = (row) => row.id === 'arrow' || row.id === 'bloom';
 const modes = {
   main: ['charged', 'skill', 'burst'],
-  normal: ['normal'],
-  aimed: ['aimed', 'charged'],
-  plunge: ['plunge'],
+  normal: ['normal', 'aimed', 'charged', 'plunge'],
   skill: ['skill'],
   burst: ['burst'],
 };
 export function reportHits(current, baseline, view) {
   const take = (result, key) => result.groups.find((g) => g.key === key)?.rows || [];
-  const visible = modes[view].flatMap((key) => {
+  const visible = (modes[view] ?? []).flatMap((key) => {
     const previous = take(baseline, key);
     return take(current, key).map((row) => ({ ...row, previous: previous.find((h) => h.id === row.id) }));
   });
@@ -290,6 +283,7 @@ export function reportHits(current, baseline, view) {
       hits.push({
         id,
         kind: previous?.kind,
+        element: previous?.element,
         ...hit,
         previous,
         separate: true,
@@ -314,7 +308,7 @@ export function reportHits(current, baseline, view) {
       ? category
       : category === '蓄力'
       ? '二段蓄力'
-      : view === 'aimed'
+      : view === 'normal'
       ? '一段蓄力'
       : '战技/爆发';
     hits.push({
@@ -322,15 +316,18 @@ export function reportHits(current, baseline, view) {
       label: '超导',
       short: '超导·' + unit,
       unit,
+      reactionTitle: unit + '额外伤害',
+      reactionTag: now ? '超导' : '',
       raw: now?.raw,
       sourceId: now?.id,
       independent: true,
       kind: '冰伤',
+      element: 'cryo',
       expected: now?.reaction,
-      previous: old && { raw: old.raw, kind: '冰伤', independent: true, expected: old.reaction },
+      previous: old && { raw: old.raw, element: 'cryo', kind: '冰伤', reactionTag: '超导', independent: true, expected: old.reaction },
     });
   }
-  return hits;
+  return [...hits, ...supportHits(current, baseline, view, 'cryo')];
 }
 export function signed(value, percent = false) {
   if (!value) return percent ? '0.00%' : '0';
@@ -344,6 +341,7 @@ export function difference(row, metric, absolute) {
   if ((before == null) !== (after == null)) return after == null ? '移除' : '新增';
   if (before == null) return '—';
   if (Math.abs(after - before) < 1e-7) return '不变';
+  if (row.support && (absolute || !before)) return supportDelta(row.support, after - before);
   return absolute || !before
     ? signed(Math.round(after) - Math.round(before))
     : signed(((after - before) * 100) / before, true);
@@ -351,7 +349,7 @@ export function difference(row, metric, absolute) {
 export function rollGain(config, build, substats, row, metric, roll) {
   const value = scoreValue(row, metric);
   if (value == null || value <= 0) return '—';
-  if (roll.k === 'cr' || roll.k === 'cd') {
+  if (!row.support && (roll.k === 'cr' || roll.k === 'cd')) {
     if (noCrit(row)) return '不适用';
     if (roll.k === 'cr') {
       if (row.raw.trace.forced) return '必定暴击';
@@ -360,10 +358,11 @@ export function rollGain(config, build, substats, row, metric, roll) {
     }
   }
   const mods = { ...substats, [roll.k]: (substats?.[roll.k] || 0) + roll.avg };
-  const next = evaluate(config, build, mods, false)
-    .groups.flatMap((g) => g.rows)
+  const trial = evaluate(config, build, mods, false);
+  const next = trial.groups.flatMap((g) => g.rows)
     .find((x) => x.id === (row.sourceId ?? row.id));
-  const after = row.independent ? next?.reaction : scoreValue(next, metric);
+  const after = row.support ? trial.support.find(r => r.id === row.id)?.value
+    : row.independent ? next?.reaction : scoreValue(next, metric);
   if (after == null) return '—';
   const delta = ((after - value) * 100) / value;
   return Math.abs(delta) < 1e-8 ? '无收益' : { delta, after };

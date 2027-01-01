@@ -47,7 +47,7 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "在月海亭查阅原神图鉴、规划养成，比较甘雨配装伤害。",
+            "在月海亭查阅原神图鉴、规划养成，比较角色配装伤害。",
         },
       ],
     },
@@ -77,6 +77,7 @@ export default defineNuxtConfig({
         "/",
         "/calculator",
         "/calculator/ganyu",
+        "/calculator/detail",
         "/my-artifacts",
         "/my-characters",
         "/loadouts",

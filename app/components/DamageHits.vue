@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref, nextTick, watch } from 'vue';
-import { formatDamage as fmt } from '~/calculator/ganyu/damage-report';
+import { formatSupport } from '~/calculator/damage/support/view';
+import { damageTone } from '~/calculator/damage/reaction-view';
+import { formatDamage as fmt, damageMetrics } from '~/calculator/ganyu/damage-report';
+import { useHitScroll } from '~/calculator/ganyu/use-damage-scroll.js';
 import {
-  metrics,
   noCrit,
   scoreValue,
   hitLabel,
@@ -16,11 +18,12 @@ const emit = defineEmits(['detail', 'choose']);
 const metric = defineModel('metric');
 const absolute = defineModel('absolute');
 const windowEl = ref();
-const columns = computed(() =>
-  !props.comparing ? [40, 30, 30] : props.sim ? [35, 20.5, 23, 21.5] : [32.5, 21.5, 24, 22]
-);
+const { thumb, scrollable, onScroll, startDrag, moveDrag, stopDrag } = useHitScroll(windowEl);
+const hasSupport = computed(() => props.rows.some(r => r.support));
+const onlySupport = computed(() => hasSupport.value && props.rows.every(r => r.support));
+const columns = computed(() => props.comparing ? [36, 21, 22, 21] : [42, 29, 29]);
 function choose(row, by) {
-  if (props.sim) emit('choose', row, noCrit(row) ? undefined : by);
+  if (props.sim) emit('choose', row, row.support || noCrit(row) ? undefined : by);
   else emit('detail', row);
 }
 function cell(row, hit, by) {
@@ -36,24 +39,57 @@ function cell(row, hit, by) {
     : '';
   return {
     by,
-    kind: hit?.kind,
+    element: hit?.element,
+    tone: state ? undefined : damageTone(hit),
+    reactionFamily: hit?.reactionFamily,
     state,
-    text: state || fmt(value),
+    text: state || (hit.support ? formatSupport(hit.support) : fmt(value)),
     size: value >= 999999.5 ? 'seven' : value >= 99999.5 ? 'six' : '',
   };
+}
+function formLabel(row) {
+  const before = row.previous?.raw?.formQuantity, after = row.raw?.formQuantity;
+  if (props.comparing && before && after && before.value !== after.value) {
+    return after.tag + ' · ' + before.value + ' → ' + after.value + ' ' + after.unit;
+  }
+  return row.formTag;
+}
+function tags(row) {
+  const current = row.vanished || row.missed ? '' : row.reactionTag;
+  const previous = props.comparing && !row.previous?.missed && row.previous?.reactionTag;
+  if (current && previous && (current !== previous ||
+      (row.reactionFamily === 'stellar' && row.element !== row.previous.element))) {
+    const labels = props.sim ? ['模拟前', '模拟后'] : ['基准', '当前'];
+    return [
+      { name: previous, prefix: labels[0], family: row.previous.reactionFamily, element: row.previous.element },
+      { name: current, prefix: labels[1], family: row.reactionFamily, element: row.element },
+    ];
+  }
+  if (current) return [{
+    name: current,
+    prefix: props.comparing && row.previous && !previous ? (props.sim ? '模拟后' : '当前') : '',
+    family: row.reactionFamily,
+    element: row.element,
+  }];
+  if (previous) return [{
+    name: previous,
+    prefix: row.vanished ? '' : props.sim ? '模拟前' : '基准',
+    family: row.previous.reactionFamily,
+    element: row.previous.element,
+  }];
+  return [];
 }
 const entries = computed(() =>
   props.rows.map((row) => {
     const by = noCrit(row) ? 'expected' : metric.value;
     const cells = props.comparing
       ? [cell(row, row.previous, by), cell(row, row, by)]
-      : [cell(row, row, 'expected'), cell(row, row, 'crit')];
+      : row.support ? [cell(row, row, 'expected')] : [cell(row, row, 'expected'), cell(row, row, 'crit')];
     const diff = difference(row, by, absolute.value);
     const tone =
       diff === '新增' || diff.includes('+') ? 'plus' : diff === '移除' || diff.includes('−') ? 'minus' : 'equal';
-    const proc = row.missed ? '' : row.tag === '融化' ? '融化' : row.proc?.includes('freeze') ? '冻结' : '';
     const selectable = props.sim && scoreValue(row) != null;
-    return { row, cells, diff, tone, proc, selectable, active: selectable && props.selected?.id === row.id };
+    return { row, cells, diff, tone, form: formLabel(row), reactions: tags(row), selectable, active: selectable && props.selected?.id === row.id };
   })
 );
 watch(
@@ -77,14 +113,32 @@ watch(
 );
 </script>
 <template>
-  <div class="hit-window" ref="windowEl" role="region" aria-label="伤害数据">
-    <table aria-live="polite" :aria-label="comparing ? metrics[metric] + '对比' : '期望伤害与暴击伤害'">
+  <div
+    ref="windowEl"
+    class="hit-window"
+    :class="{ 'hit-comparison': comparing }"
+    role="region"
+    :aria-label="hasSupport ? '计算数据' : '伤害数据'"
+    :tabindex="scrollable ? 0 : undefined"
+    @scroll.passive="onScroll"
+  >
+    <div class="hit-rail" aria-hidden="true">
+      <span
+        ref="thumb"
+        class="hit-thumb"
+        :hidden="!scrollable"
+        @pointerdown="startDrag"
+        @pointermove="moveDrag"
+        @lostpointercapture="stopDrag"
+      ></span>
+    </div>
+    <table aria-live="polite" :aria-label="onlySupport ? '技能效果' : comparing ? damageMetrics[metric] + '对比' : '期望伤害与暴击伤害'">
       <colgroup>
         <col v-for="(width, i) of columns" :key="i" :style="{ width: width + '%' }" />
       </colgroup>
       <thead>
         <tr>
-          <th scope="col">伤害项</th>
+          <th scope="col">{{ hasSupport ? '计算项' : '伤害项' }}</th>
           <template v-if="comparing">
             <th scope="col">{{ sim ? '模拟前' : '基准' }}</th>
             <th scope="col">{{ sim ? '模拟后' : '当前' }}</th>
@@ -95,8 +149,9 @@ watch(
               </button>
             </th>
           </template>
+          <th v-else-if="onlySupport" colspan="2" class="support-column" scope="col">数值</th>
           <template v-else>
-            <th scope="col" v-for="(label, key) of metrics" :key="key">
+            <th scope="col" v-for="(label, key) of damageMetrics" :key="key">
               <button v-if="sim" class="gain-metric" :aria-pressed="metric === key" @click="metric = key">
                 {{ label }}</button
               ><template v-else>{{ label }}</template>
@@ -106,13 +161,14 @@ watch(
       </thead>
       <tbody>
         <tr
-          v-for="{ row, cells, diff, tone, proc, selectable, active } of entries"
+          v-for="{ row, cells, diff, tone, form, reactions, selectable, active } of entries"
           :key="row.id"
           :data-hit="row.id"
+          :data-support="row.support?.kind"
           :class="{ 'gain-focus': active, 'pick-hit': selectable }"
           @click="choose(row)"
         >
-          <th scope="row">
+          <th scope="row" :class="{ 'wrap-hit': row.support || row.raw?.group }">
             <span :class="{ 'pick-hit-name': selectable }">
               <input
                 v-if="selectable"
@@ -123,28 +179,33 @@ watch(
                 @click.stop
                 @change="choose(row)"
               />
-              <span v-if="row.independent || row.separate" class="reaction-line"
+              <span v-if="reactions.length || form" class="hit-with-reaction">
+                <span>{{ row.id === 'arrow' ? '霜华矢' : row.reactionTitle ?? hitLabel(row) }}</span>
+                <small v-if="form" class="damage-form-tag">{{ form }}</small>
+                <small v-for="tag in reactions" :key="tag.prefix + tag.name" class="damage-reaction-tag"
+                  :data-reaction="tag.name" :data-damage-reaction="tag.family" :data-damage-element="tag.element"
+                  >{{ tag.prefix ? tag.prefix + ' ' : '' }}{{ tag.name }}</small>
+              </span>
+              <span v-else-if="!row.support && (row.independent || row.separate)" class="reaction-line"
                 >{{ row.label
                 }}<small>{{
                   noCrit(row) && comparing && metric === 'crit'
-                    ? (row.unit === '单次' ? '' : row.unit + ' · ') + '不可暴击'
+                    ? (!row.unit || row.unit === '单次' ? '' : row.unit + ' · ') + '不可暴击'
                     : row.unit
                 }}</small></span
               >
-              <span v-else-if="proc" class="hit-with-reaction"
-                ><span>{{ row.id === 'arrow' ? '霜华矢' : hitLabel(row) }}</span
-                ><small :data-reaction="proc">{{ proc }}</small></span
-              >
-              <template v-else>{{ row.missed ? '霜华矢' : hitLabel(row) }}</template>
+              <template v-else>{{ row.missed && row.id === 'arrow' ? '霜华矢' : hitLabel(row) }}</template>
             </span>
           </th>
           <td
             v-for="(c, i) of cells"
             :key="i"
-            :data-kind="c.kind"
+            :colspan="row.support && !comparing ? 2 : undefined"
+            :data-damage-element="c.state ? undefined : c.element"
+            :data-damage-reaction="c.state ? undefined : c.reactionFamily"
             :class="[
               c.size,
-              { 'state-text': c.state, 'picked-value': active && !comparing && c.by === metric && !noCrit(row) },
+              { 'support-column': row.support && !comparing, 'state-text': c.state, 'picked-value': active && !row.support && !comparing && c.by === metric && !noCrit(row) },
             ]"
           >
             <button
@@ -154,13 +215,16 @@ watch(
                 (sim ? '选择' : '查看') +
                 fullLabel(row) +
                 (comparing ? (i ? (sim ? '模拟后' : '当前') : sim ? '模拟前' : '基准') : '') +
-                metrics[c.by] +
+                (row.support ? '' : damageMetrics[c.by]) +
                 c.text
               "
               @click.stop="choose(row, c.by)"
             >
-              {{ c.text }}
+              <span v-if="row.support && c.tone" class="damage-value" :data-damage-element="row.element">{{ c.text }}</span>
+              <span v-else-if="c.tone" class="damage-value" :data-damage-tone="c.tone">{{ c.text }}</span>
+              <template v-else>{{ c.text }}</template>
             </button>
+            <span v-else-if="c.tone" class="damage-value" :data-damage-tone="row.support ? undefined : c.tone" :data-damage-element="row.support ? row.element : undefined">{{ c.text }}</span>
             <template v-else>{{ c.text }}</template>
           </td>
           <td v-if="comparing" class="diff" :class="[tone, { 'long-difference': diff.length >= 8 }]">

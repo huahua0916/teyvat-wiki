@@ -1,14 +1,18 @@
 <script setup>
 import { computed } from 'vue';
 import { slots, statLabels } from '~/calculator/engine';
+import { elementNames, auraNames } from '~/calculator/damage/scene';
 import { levelKey } from '~/calculator/ganyu/damage-trial';
 import { weaponById, setById, auras } from '~/calculator/ganyu/combat.js';
 import { passiveLayout } from '~/calculator/ganyu/damage-weapon.js';
-import { actorKeys, moonOptions } from '~/calculator/ganyu/single-report.js';
+import { actorKeys } from '~/calculator/ganyu/single-report.js';
 import { equipped } from '~/calculator/ganyu/artifact-display.js';
 import { displayAffix, mainRank, pieceLevel } from '~/calculator/ganyu/precision.js';
 const props = defineProps({ current: Object, base: Object, now: Object, reference: Object, partyText: String });
 const imageUrl = usePublicImageUrl();
+const character = computed(() => props.base.profile?.character ?? {
+  name: '甘雨', image: '/images/entries/characters-10000037.png',
+});
 function describe(control, value) {
   if (control.locked) return '未生效';
   return (
@@ -23,17 +27,52 @@ function describe(control, value) {
   );
 }
 const affix = (x) => statLabels[x.stat] + ' ' + displayAffix(x);
+
+function controls(report, ...groups) {
+  return report.controls
+    .filter((c) => groups.includes(c.group ?? 'actor'))
+    .map((c) => {
+      const v = c.value;
+      const text = c.choices?.[v] ?? (c.max === 1 && !c.min ? (v ? '开启' : '关闭')
+        : v === -1 || (!v && c.hint?.includes('使用当前面板')) ? '当前面板' : String(v) + (c.unit || ''));
+      return [c.label, text];
+    });
+}
+function environment(report) {
+  const { scene, resonance, rows } = report;
+  const party = scene.teamEnabled === false ? [] : scene.partyElements;
+  const resistance = Object.entries(elementNames).map(([id, label]) => [
+    label + '抗性', scene.immune[id] ? '免疫' : scene.resistance[id] + '%',
+  ]);
+  const overrides = rows.filter((r) => r.details && !r.split &&
+    scene.auras?.[r.id] != null);
+  return [
+    ['队友元素', party?.map((x) => x || '空位').join(' · ') || '单人'],
+    ['元素共鸣', resonance.effects.map((x) => x.name).join(' · ') || '未触发'],
+    ...controls(report, 'party'),
+    ['敌人等级', 'Lv.' + scene.level],
+    ...resistance,
+    ['元素附着', auraNames[scene.aura]],
+    ...controls(report, 'reaction'),
+    ...overrides.map((r) => [
+      r.label, [auraNames[r.details.aura],
+        r.details.reacted ? r.details.reactionName : ''].filter(Boolean).join(' · '),
+    ]),
+  ];
+}
+
 function overview(config, result) {
   const b = result.build,
-    weapon = weaponById.get(b.weaponId);
-  const actor = result.controls
+    roster = !!result.profile,
+    weapon = (result.profile?.weaponById ?? weaponById).get(b.weaponId);
+  const actor = roster ? controls(result, 'actor') : result.controls
     .filter((c) => actorKeys.includes(c.key))
     .map((c) => [c.label, describe(c, result.sv[c.key])]);
-  const passive = passiveLayout(weapon, b.refinement, config.stacks, result).fields.map((f) => [
+  const passive = roster ? controls(result, 'weapon') : passiveLayout(weapon, b.refinement, config.stacks, result).fields.map((f) => [
     f.label,
     f.locked ? '未生效' : f.options.find((x) => x.n === f.value)?.text ?? String(f.value),
   ]);
-  const effects = result.suits.flatMap((g) =>
+  const effects = roster ? controls(result, 'artifact') : result.suits.flatMap((g) =>
     g.items.map((c) => [g.title + ' · ' + c.label, describe(c, result.ev[c.key])])
   );
   const sets =
@@ -55,7 +94,7 @@ function overview(config, result) {
       : [[name, '未装备']];
   });
   const fields = Object.fromEntries([
-    ['角色等级', config.actor.rank],
+    ['角色等级', roster ? levelKey(b.level, b.ascension) : config.actor.rank],
     ['命座', b.constellation + ' 命'],
     ['普攻天赋', b.talents.normal],
     ['战技天赋', b.talents.skill],
@@ -90,7 +129,11 @@ const changes = computed(() => {
     .map((k) => [k, a[k] ?? '无', b[k] ?? '无']);
 });
 const sections = computed(() => {
-  const { enemy, partyElements, partyTraits } = props.now;
+  if (props.current.profile) {
+    return [...snapshot.value.sections, ['基准与当前配装共用的战斗环境', environment(props.current)]]
+      .filter(([, rows]) => rows.length);
+  }
+  const { enemy, partyElements } = props.now;
   return [
     ...snapshot.value.sections,
     [
@@ -98,7 +141,6 @@ const sections = computed(() => {
       [
         ['队友元素', partyElements.map((x) => x || '空位').join(' · ')],
         ['元素共鸣', props.partyText || '未触发'],
-        ...(partyTraits.moon ? [['队伍月兆', moonOptions[partyTraits.moon]]] : []),
         ['敌人等级', 'Lv.' + enemy.level],
         ['敌人抗性', '冰抗 ' + enemy.cryoRes + '% · 物抗 ' + enemy.physicalRes + '%'],
         ['元素附着', auras[enemy.aura]],
@@ -132,9 +174,9 @@ const sections = computed(() => {
     </table>
   </section>
   <div class="base-person">
-    <img alt="" :src="imageUrl('/images/entries/characters-10000037.png', 'webp')" />
+    <img alt="" :src="imageUrl(character.image, 'webp')" />
     <div>
-      <b>甘雨　Lv.{{ base.build.level }} · {{ base.build.constellation }} 命</b>
+      <b>{{ character.name }}　Lv.{{ base.build.level }} · {{ base.build.constellation }} 命</b>
       <p>
         普攻 {{ base.build.talents.normal }}　战技 {{ base.build.talents.skill }}　爆发
         {{ base.build.talents.burst }}
@@ -157,7 +199,7 @@ const sections = computed(() => {
       </div>
     </dl>
   </details>
-  <section v-for="[title, items] of sections" :key="title" class="base-group">
+  <section v-for="[title, items] of sections" :key="title" class="base-group" :class="{ 'roster-options': base.profile }">
     <h4>{{ title }}</h4>
     <dl>
       <div v-for="[key, val] of items" :key="key">
@@ -167,3 +209,7 @@ const sections = computed(() => {
     </dl>
   </section>
 </template>
+<style scoped>
+.base-group.roster-options dt { max-width: 65%; overflow-wrap: anywhere }
+.base-group.roster-options dd { overflow-wrap: anywhere }
+</style>

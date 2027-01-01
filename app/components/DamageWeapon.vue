@@ -1,11 +1,16 @@
 <script setup>
+import DamageConditionList from './DamageConditionList.vue';
+import { weaponGroups as passiveGroups } from '~/calculator/damage/config/weapons/groups';
 import { ref, computed, nextTick, watch } from 'vue';
 import { weaponById } from '~/calculator/ganyu/combat.js';
 import { formatDamage as fmt } from '~/calculator/ganyu/damage-report';
 import { passiveLayout } from '~/calculator/ganyu/damage-weapon.js';
+import { previewWeapon, weaponLayout as characterLayout } from '~/calculator/damage/weapon-view';
 
 const props = defineProps({
   active: Boolean,
+  profile: Object,
+  build: Object,
   weapon: Object,
   bowRank: Object,
   bowOptions: Array,
@@ -17,11 +22,13 @@ const props = defineProps({
 });
 const emit = defineEmits(['change']);
 const imageUrl = usePublicImageUrl();
-const expanded = ref(false);
 const pct = (n) => (n * 100).toFixed(1) + '%';
-const weaponGroups = [5, 4, 3, 2, 1]
-  .map((rarity) => ({ rarity, items: [...weaponById.values()].filter((w) => w.rarity === rarity) }))
-  .filter((g) => g.items.length);
+const weaponGroups = computed(() => {
+  const compatible = props.profile?.weapons ?? [...weaponById.values()];
+  return [5, 4, 3, 2, 1]
+    .map((rarity) => ({ rarity, items: compatible.filter((w) => w.rarity === rarity) }))
+    .filter((g) => g.items.length);
+});
 const statLabels = {
   CRITICAL: '暴击率',
   ATTACK_PERCENT: '攻击力',
@@ -33,6 +40,7 @@ const statLabels = {
   DEFENSE_PERCENT: '防御力',
 };
 function statsAtRank(w, rank) {
+  if (props.profile) return previewWeapon(w, rank);
   const state = w.states.find((x) => x.level === rank.level && x.ascension === rank.ascension) ?? w.states.at(-1);
   const stat = w.stat.replace('FIGHT_PROP_', '');
   return {
@@ -50,16 +58,19 @@ const weaponStats = computed(() => {
 });
 const previewGroups = computed(() => {
   const desired = props.bowRank;
-  return weaponGroups.map((g) => ({
+  return weaponGroups.value.map((g) => ({
     ...g,
     items: g.items.map((w) => {
       const st = statsAtRank(w, desired);
       const label = { 元素充能效率: '充能效率', 物理伤害加成: '物伤加成' }[st.label] || st.label;
+      const info = label ? label + ' +' + st.bonus : '基础攻击力 ' + st.atk;
+      const sameName = g.items.some(other => other.id !== w.id && other.name === w.name);
       return {
         id: w.id,
         name: w.name,
         image: w.image,
-        info: label ? label + ' +' + st.bonus : '基础攻击力 ' + st.atk,
+        info,
+        accessibleName: sameName ? w.name + '，' + info : w.name,
       };
     }),
   }));
@@ -67,13 +78,16 @@ const previewGroups = computed(() => {
 const editingEnergy = ref(false),
   energyDraft = ref(''),
   energyInput = ref(null);
-const energyInvalid = computed(
-  () => !/^\d+$/.test(energyDraft.value) || Number(energyDraft.value) < 60 || Number(energyDraft.value) > 360
-);
+const energyRow = computed(() => weaponLayout.value.fields.find(row => row.energy));
+const energyInvalid = computed(() => {
+  const row = energyRow.value;
+  const n = Number(energyDraft.value);
+  return !row || !/^\d+$/.test(energyDraft.value) || n < row.min || n > row.max;
+});
 function editControl(row, raw) {
   if (raw === 'custom') {
     editingEnergy.value = true;
-    energyDraft.value = String(props.stacks.totalEnergy);
+    energyDraft.value = String(row.value);
     nextTick(() => {
       energyInput.value?.focus();
       energyInput.value?.select();
@@ -88,32 +102,36 @@ function editControl(row, raw) {
 function commitEnergy() {
   if (!editingEnergy.value || energyInvalid.value) return;
   editingEnergy.value = false;
-  emit('change', 'stacks', 'totalEnergy', Number(energyDraft.value));
+  const { source, key } = energyRow.value;
+  emit('change', source, key, Number(energyDraft.value));
 }
-const weaponLayout = computed(() => passiveLayout(props.weapon, props.refinement, props.stacks, props.result));
+function editAmount(row, event) {
+  const field = event.target;
+  const n = Number.isFinite(field.valueAsNumber) ? Math.trunc(field.valueAsNumber) : row.value;
+  const value = Math.min(row.max, Math.max(row.min, n));
+  field.value = String(value);
+  if (value !== row.value) emit('change', 'equipment', row.key, value);
+}
+const weaponLayout = computed(() => props.profile
+  ? characterLayout(props.weapon, props.result)
+  : passiveLayout(props.weapon, props.refinement, props.stacks, props.result));
 watch(
   () => [props.active, props.weapon.id],
   () => {
-    expanded.value = false;
     editingEnergy.value = false;
   }
 );
 const passiveFootnote = computed(
-  () =>
-    ({
+  () => weaponLayout.value.fields.some(f => f.limit != null)
+    ? '两类队友合计最多 3 人'
+    : !props.profile && ({
       15435: '两种增益合计最多 3 层',
       15437: '甘雨当前的攻击不含星烁反应伤害',
       15516: '甘雨当前的攻击不含岩伤或月结晶伤害',
     }[props.weapon.id])
 );
 
-const passiveTitle = computed(() =>
-  props.weapon.passiveName ? '精炼 ' + props.refinement + ' 阶 · ' + props.weapon.passiveName : '基础武器'
-);
 const passiveText = computed(() => props.weapon.refinements[props.refinement - 1] || '该武器没有精炼特效。');
-const hasDetails = computed(
-  () => !!(weaponLayout.value.fields.length || weaponLayout.value.note || weaponLayout.value.totals.length)
-);
 const choosing = ref(false);
 const bowScroll = ref();
 async function openChooser() {
@@ -165,32 +183,62 @@ function equip(id) {
       </dl>
     </div>
     <div class="bow-effects" :key="weapon.id">
-      <template v-for="row of weaponLayout.fields" :key="row.key">
-        <label class="buff-field" :data-edited="row.value!==(row.source==='stacks'?base.stacks:previous)[row.key]" :class="{ 'simple-tier': row.benefits.length }" :data-key="row.key">
-          <span class="buff-copy">
-            <b>{{ row.label }}</b>
-            <span class="buff-values" v-if="row.benefits.length" aria-live="polite" aria-atomic="true">
-              <span v-for="[name, value] of row.benefits" :key="name"
-                >{{ name }} <strong>{{ value }}</strong></span
-              >
+      <div v-if="weaponLayout.fixed.length || weaponLayout.fixedBasis.length" class="fixed-benefits effect-pair buff-values" role="group"
+        aria-label="常驻被动" aria-live="polite">
+        <small class="passive-kind">常驻</small>
+        <span v-for="([label, value], index) of weaponLayout.fixed" :key="label + index"
+          >{{ label }} <strong>{{ value }}</strong></span
+        >
+        <small v-for="line in weaponLayout.fixedBasis" :key="line" class="weapon-basis">{{ line }}</small>
+      </div>
+      <DamageConditionList :rows="weaponLayout.fields" :links="passiveGroups">
+        <template #default="{ row, sub, expanded }">
+          <label class="buff-field" :data-edited="row.value!==((row.source==='stacks'?base.stacks:previous)[row.key] ?? row.min)" :class="{ 'simple-tier': !expanded && row.benefits.length }" :data-key="row.key">
+            <span class="buff-copy">
+              <b>{{ sub?.label ?? row.label }}</b>
+              <span class="buff-values" v-if="!expanded && row.benefits.length" role="group" :aria-label="row.label + '的增益'"
+                aria-live="polite" aria-atomic="true">
+                <span v-for="[name, value] of row.benefits" :key="name"
+                  >{{ name }} <strong>{{ value }}</strong></span
+                >
+              </span>
+              <small v-if="(sub?.hint ?? row.hint) || row.basis.length">
+                {{ sub?.hint ?? row.hint }}
+                <span v-for="line in row.basis" :key="line" class="weapon-basis">{{ line }}</span>
+              </small>
             </span>
-            <small v-if="row.hint">{{ row.hint }}</small>
-          </span>
-          <AppSelect class="buff-pick" compact fit-options search-mode="off" :label="row.label"
-            :model-value="row.key === 'totalEnergy' && editingEnergy ? 'custom' : row.value"
-            :disabled="row.locked" :options="row.options.map(o => ({ value: o.n, label: o.text, disabled: o.disabled }))"
-            @change="editControl(row, $event)" />
-        </label>
-      </template>
-      <div v-if="weapon.id === 15416 && editingEnergy" class="energy-edit">
+            <input v-if="profile && result.scene.fullBuffs && row.max === 1 && !row.choices && !row.min"
+              type="checkbox" class="buff-pick" role="switch" :aria-label="row.label" :checked="!!row.value" :disabled="row.locked"
+              @change="editControl(row, +$event.target.checked)" />
+            <span v-else-if="row.numeric" class="buff-pick energy-edit">
+              <input type="number" inputmode="numeric" :aria-label="row.label" :value="row.value"
+                :min="row.min" :max="row.max" step="1" @change="editAmount(row, $event)" />
+            </span>
+            <AppSelect v-else class="buff-pick" compact fit-options search-mode="off" :label="row.label"
+              :model-value="row.energy && editingEnergy ? 'custom' : row.value"
+              :disabled="row.locked" :options="row.options.map(o => ({ value: o.n, label: o.text, disabled: o.disabled }))"
+              @change="editControl(row, $event)" />
+          </label>
+        </template>
+        <template #benefits="{ rows }">
+          <div v-if="rows.some(row => row.benefits.length)" class="group-buffs buff-values" aria-live="polite">
+            <template v-for="row in rows" :key="row.key">
+              <span v-for="[name, value] of row.benefits" :key="name" :data-benefit="row.key">
+                {{ name }} <strong>{{ value }}</strong>
+              </span>
+            </template>
+          </div>
+        </template>
+      </DamageConditionList>
+      <div v-if="energyRow && editingEnergy" class="energy-edit">
         <label
           >自定义总能量
           <input
             ref="energyInput"
             type="number"
             inputmode="numeric"
-            min="60"
-            max="360"
+            :min="energyRow.min"
+            :max="energyRow.max"
             step="1"
             :value="energyDraft"
             @input="energyDraft = $event.target.value"
@@ -199,42 +247,24 @@ function equip(id) {
             @keydown.esc.prevent="editingEnergy = false"
             :aria-invalid="energyInvalid"
         /></label>
-        <small v-if="energyInvalid" role="alert">请输入 60 至 360 之间的整数</small>
+        <small v-if="energyInvalid" role="alert">请输入 {{ energyRow.min }} 至 {{ energyRow.max }} 之间的整数</small>
       </div>
       <div
-        v-if="weaponLayout.totals.length"
-        class="effect-pair buff-values"
+        v-if="weaponLayout.totals.length || weaponLayout.totalBasis.length"
+        class="effect-pair buff-values" role="group" aria-label="条件被动"
         :class="{ three: weaponLayout.totals.length === 3 }"
         aria-live="polite"
       >
-        <span v-for="[label, value] of weaponLayout.totals" :key="label"
+        <span v-for="([label, value], index) of weaponLayout.totals" :key="label + index"
           >{{ label }} <strong>{{ value }}</strong></span
         >
+        <small v-for="line in weaponLayout.totalBasis" :key="line" class="weapon-basis">{{ line }}</small>
       </div>
       <p v-if="weaponLayout.note" class="gear-note" aria-live="polite">{{ weaponLayout.note }}</p>
       <small v-if="passiveFootnote" class="buff-note">{{ passiveFootnote }}</small>
-      <small v-if="weaponLayout.fields.some(f=>f.source==='stacks')" class="passive-note">被动按此处设置计算，与队伍和共鸣独立</small>
-      <button
-        v-if="passiveTitle && hasDetails"
-        type="button"
-        class="passive"
-        :aria-controls="expanded ? 'bow-description-' + weapon.id : undefined"
-        @click="expanded = !expanded"
-        :aria-expanded="expanded"
-        :aria-label="passiveTitle + ' · 武器被动详情'"
-      >
-        <b>{{ weapon.passiveName || passiveTitle }}</b
-        ><span
-          >{{ expanded ? '收起详情' : '被动详情'
-          }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
-        ></span>
-      </button>
-      <h3 v-else-if="passiveTitle" class="passive-label">{{ weapon.passiveName || passiveTitle }}</h3>
-      <p
-        v-if="passiveText && (!hasDetails || expanded)"
-        class="bow-desc skill-description"
-        :id="'bow-description-' + weapon.id"
-      >
+      <small v-if="weaponLayout.fields.some(f=>f.manual || f.source==='stacks')" class="passive-note">被动按此处设置计算，与队伍和共鸣独立</small>
+      <h3 class="passive-label">{{ weapon.passiveName || '基础武器' }}</h3>
+      <p class="bow-desc skill-description">
         <ScalingText
           kind="refinement"
           :value="passiveText"
@@ -260,7 +290,7 @@ function equip(id) {
           v-for="group of previewGroups"
           :key="group.rarity"
           :data-rarity="group.rarity"
-          :aria-label="group.rarity + ' 星弓'"
+          :aria-label="group.rarity + ' 星' + (profile?.character.weaponType || '弓')"
           class="bow-tier"
         >
           <div class="tier-head">
@@ -273,7 +303,7 @@ function equip(id) {
               v-for="w of group.items"
               :key="w.id"
               type="button"
-              :aria-label="w.name"
+              :aria-label="w.accessibleName"
               :aria-pressed="weapon.id === w.id"
               @click="equip(w.id)"
             >
@@ -291,3 +321,21 @@ function equip(id) {
       </div></section
   ></DamageDialog>
 </template>
+
+<style scoped>
+.weapon-sheet .bow-effects .effect-pair:has(.weapon-basis) {
+  flex-wrap: wrap;
+}
+.bow-effects .weapon-basis {
+  display: block;
+  flex-basis: 100%;
+  min-width: 0;
+  color: var(--body);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: normal;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+</style>

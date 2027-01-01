@@ -2062,7 +2062,7 @@ select {
   }
 }
 
-/* Shared, restrained damage tones for talent ratios and calculated numbers. */
+/* Archive talent ratios keep their own element palette. */
 [data-damage-element="physical"] {
   --damage-bg: #fff;
   --damage-ink: #59616a;
@@ -2102,6 +2102,124 @@ select {
   --damage-bg: #eaf3d8;
   --damage-ink: #56772d;
   --damage-border: #d0e1b0;
+}
+/* Direct reaction hits retain their element for resistance calculations. */
+[data-damage-reaction="lunar"] {
+  --damage-ink: #5555a8;
+  --damage-bg: #f0effb;
+  --damage-border: #d7d6ef;
+}
+[data-damage-reaction="stellar"] {
+  --damage-ink: #126d79;
+  --damage-bg: #e8f6f7;
+  --damage-border: #bddde1;
+}
+/* Calculator tones are independent of resistance and archive highlighting.
+   Only a numeric value or a legend entry carries data-damage-tone. */
+[data-damage-tone="physical"] { --damage-ink: #525f74; }
+[data-damage-tone="pyro"] { --damage-ink: #c45109; }
+[data-damage-tone="hydro"] { --damage-ink: #006bb6; }
+[data-damage-tone="anemo"] { --damage-ink: #008163; }
+[data-damage-tone="electro"] { --damage-ink: #8645c1; }
+[data-damage-tone="dendro"] { --damage-ink: #5c7b0b; }
+[data-damage-tone="cryo"] { --damage-ink: #007a99; }
+[data-damage-tone="geo"] { --damage-ink: #996405; }
+[data-damage-tone="overload"],
+.damage-reaction-tag[data-reaction^="超载"] { --damage-ink: #c83458; }
+[data-damage-tone="bloom"],
+[data-damage-tone="hyperbloom"],
+[data-damage-tone="burgeon"],
+.damage-reaction-tag[data-reaction^="绽放"] { --damage-ink: #07804a; }
+
+[data-damage-tone="lunarCharged"],
+.damage-reaction-tag[data-reaction^="月感电"] { --damage-ink: #6020a9; --damage-light: #a749bd; }
+[data-damage-tone="lunarBloom"],
+.damage-reaction-tag[data-reaction^="月绽放"] { --damage-ink: #005531; --damage-light: #138457; }
+[data-damage-tone="lunarCrystallize"],
+.damage-reaction-tag[data-reaction^="月结晶"] { --damage-ink: #863100; --damage-light: #ae5e00; }
+[data-damage-tone="starSuperconduct"] { --damage-ink: #45269d; --damage-light: #9052d6; }
+.damage-reaction-tag[data-reaction^="星超导"] { --damage-ink: #33218f; --damage-light: #7363d8; }
+[data-damage-tone="starSuperconductCryo"],
+.damage-reaction-tag[data-reaction^="星超导"][data-damage-element="cryo"] {
+  --damage-ink: #003dbb;
+  --damage-light: #0071d5;
+}
+[data-damage-tone="starSwirl"] { --damage-ink: #005249; --damage-light: #13816c; }
+[data-damage-tone="starSwirlCryo"] { --damage-ink: #004a55; --damage-light: #007ca9; }
+.damage-reaction-tag[data-reaction^="星扩散"] { --damage-ink: #004a55; --damage-light: #00817d; }
+
+.damage-value[data-damage-element],
+.damage-value[data-damage-tone] {
+  color: var(--damage-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+small.damage-form-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 4px;
+  color: light-dark(#456954, #abd2b8);
+  background: light-dark(#eff5ef, #22392e);
+  border: 1px solid light-dark(#c7d9ca, #486554);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  white-space: normal;
+  vertical-align: baseline;
+}
+.damage-work :is(.ca-label, .ca-title) .damage-form-tag { margin-left: 4px; }
+.damage-work .ca-label:has(.damage-form-tag) { white-space: normal; overflow-wrap: anywhere; }
+.damage-reaction-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 4px;
+  color: var(--damage-ink, #526878);
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: normal;
+  vertical-align: baseline;
+}
+.damage-reaction-tag:is([data-reaction^="融化"], [data-reaction^="蒸发"]) { --damage-ink: #885922; }
+.damage-reaction-tag[data-reaction^="冻结"] { --damage-ink: #28708e; }
+.damage-reaction-tag[data-reaction^="超导"] { --damage-ink: #5c50a1; }
+.damage-reaction-tag:is([data-reaction^="感电"], [data-reaction^="超激化"]) { --damage-ink: #744a9f; }
+.damage-reaction-tag:is([data-reaction^="燃烧"], [data-reaction^="烈绽放"]) { --damage-ink: #a6482c; }
+.damage-reaction-tag[data-reaction^="超绽放"] { --damage-ink: #80489a; }
+.damage-reaction-tag[data-reaction^="碎冰"] { --damage-ink: #59616a; }
+.damage-reaction-tag[data-reaction*="扩散"]:not([data-reaction^="星"]) { --damage-ink: #267d68; }
+.damage-reaction-tag:is([data-reaction^="原激化"], [data-reaction^="蔓激化"]) { --damage-ink: #56772d; }
+.damage-reaction-tag[data-reaction^="结晶"] { --damage-ink: #926a20; }
+.damage-reaction-tag::before {
+  content: "✦\00a0";
+}
+/* Apply the gradient to glyphs only. Keep the badge border upright and
+   use the solid ink for printing, forced colors and unsupported browsers. */
+.damage-value:is([data-damage-tone^="lunar"], [data-damage-tone^="star"]) {
+  display: inline-block;
+  transform: skewX(-10deg);
+  line-height: 1.22;
+}
+.damage-reaction-tag:is([data-reaction^="月"], [data-reaction^="星"]) {
+  font-style: oblique 10deg;
+  font-synthesis: style;
+}
+@supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
+  @media screen and (forced-colors: none) {
+    .damage-value:is([data-damage-tone^="lunar"], [data-damage-tone^="star"]),
+    .damage-reaction-tag:is([data-reaction^="月"], [data-reaction^="星"]) {
+      background-image: linear-gradient(var(--damage-direction, to bottom), var(--damage-ink) 29%, var(--damage-light) 70%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .damage-value[data-damage-tone^="star"], .damage-reaction-tag[data-reaction^="星"] {
+      --damage-direction: to top;
+    }
+  }
 }
 .damage-number {
   display: inline-block;

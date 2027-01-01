@@ -65,7 +65,7 @@ test('character plans validate identity, all five slots, names and limits',()=>{
   const clean=validatePlan(p);clean.artifacts[0]!.subs[0]!.value=100;
   assert.equal(p.artifacts[0]!.subs[0]!.value,5);
 });
-test('calculator supports Ganyu only, detached snapshots, four/five star round trips and rejects incomplete drafts',()=>{
+test('calculator accepts known characters, detached snapshots, four/five star round trips and rejects incomplete drafts',()=>{
   for(const rarity of [4,5]){
     const p=plan('配装',rarity);const a=planToCalculator(GANYU_ID,p);
     const b=defaultBuild();b.artifacts=a;
@@ -75,7 +75,9 @@ test('calculator supports Ganyu only, detached snapshots, four/five star round t
     a[0]!.main.value=1;assert.equal(p.artifacts[0]!.main.value,rarity===5?4780:3571);
     assert.throws(()=>calculatorToPlan('无效',a,randomUUID()),/主词条/);
   }
-  assert.throws(()=>planToCalculator('10000089',plan()),/暂未接入/);
+  const other = plan();
+  assert.deepEqual(planToCalculator('10000089',other),planToCalculator(GANYU_ID,other));
+  assert.throws(()=>planToCalculator('missing',other),/无法识别/);
   assert.throws(()=>calculatorToPlan('空白',defaultBuild().artifacts,randomUUID()),/具体套装/);
 });
 test('backup keeps all character plans and rejects duplicates/malformed data',()=>{

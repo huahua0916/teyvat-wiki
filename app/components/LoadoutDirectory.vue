@@ -90,7 +90,7 @@ function backToAccounts() {
           </CharacterUidImport>
           <header class="summary">
             <h2>我的角色 <small v-if="!loading">{{ roster.length }} 位</small></h2>
-            <small v-if="damage">目前仅支持甘雨伤害计算</small>
+            <small v-if="damage">全角色单人计算 · 角色专属条件</small>
             <button v-else class="add" type="button" aria-haspopup="dialog" @click="picker=true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>添加角色
             </button>

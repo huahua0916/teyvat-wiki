@@ -2,7 +2,8 @@ import { allowedRanks, changePieceGrade, subNames, alignSubRows, applyBundle } f
 import { hasActiveFirstChoice, loadoutArtifactSets, loadoutLayers, loadoutWeaponStats, newLoadout, pruneLoadoutConditions } from '../loadout.ts';
 import { scalingNumbers } from '../../utils/scaling-numbers.ts';
 import { damageTalents, partyRequirementsFor } from './talent-groups.js';
-import { auras, migrateBowConditions, enemyLevels, enemyResistanceFields, restoreEnemy, weaponById as bowById, setById, activeArtifactSets, partyElementTypes, elementSlots, equipmentParty, fullBuffDamage, buffValues, sharedBuffControls, equipmentBuffControls } from './combat.js';
+import { auras, migrateBowConditions, enemyLevels, enemyResistanceFields, restoreEnemy, weaponById as bowById, setById, activeArtifactSets, partyElementTypes, elementSlots, equipmentParty, fullBuffDamage, buffValues, sharedBuffControls, comparisonBuffControls } from './combat.js';
+import { weaponPartyFor } from './damage-weapon.js';
 import { mainRank, rankCap, pieceLevel, fieldNumber, displayAffix, manualRow, prepareBuild, fillMaxMain } from './precision.js';
 import { passiveBreakdown, artifactPassiveTables } from './passive-tables.js';
 import { createApp, h, ref } from 'vue';
@@ -472,7 +473,7 @@ export function mountGanyuCalculator(root, imageUrl, { profile, initial, readOnl
   }
   function characterPanel(b) {
     if (!damage) return loadoutSummary(b, loadoutLayers(profile, b, s));
-    const result = calculate({ ...b, equipmentParty: equipmentParty(s) }, s.enemy);
+    const result = calculate({ ...b, equipmentParty: equipmentParty(s) }, s.enemy, undefined, { weaponParty: weaponPartyFor(b) });
     const p = result.panel;
     if (!p) return '<section class="pf-settings pf-panel" aria-label="角色总面板">' + heading('角色总面板') + '<p class="df-note">' + esc(result.errors[0]) + '</p></section>';
     const stats = characterBase(b);
@@ -753,7 +754,7 @@ export function mountGanyuCalculator(root, imageUrl, { profile, initial, readOnl
     const heading = '<div class="wp-heading"><strong>' + esc(title) + '</strong>' + (hasPassive ? '<small>精炼 ' + rank + ' 阶</small>' : '') + '</div>';
     const text = '<p class="wp-description">' + esc(weapon.refinements[rank - 1]) + '</p>';
     const shared = buffValues(sharedBuffControls(s.a, s.enemy), s.a.sharedBuffs);
-    const tables = passiveBreakdown(weapon, rank, values, equipmentParty(s), result?.panel?.em, Boolean(shared.arrowHits));
+    const tables = passiveBreakdown(weapon, rank, values, weaponPartyFor(build), result?.panel?.em, Boolean(shared.arrowHits));
     const note = gearNote ? '<p class="bf-equipment-note" aria-live="polite">' + esc(gearNote) + '</p>' : '';
     const grace = weapon.id === 15513 ? '满层时获得的暴击率在掉层后保留 4 秒。' : '';
     const breakdown = renderPassiveTiers(tables, key, '各档效果', grace);
@@ -787,7 +788,7 @@ export function mountGanyuCalculator(root, imageUrl, { profile, initial, readOnl
   }
   function makeBuffSets(build, side) {
     const shared = sharedBuffControls(s.a, s.enemy),
-      equipment = equipmentBuffControls(build, equipmentParty(s));
+      equipment = comparisonBuffControls(build, equipmentParty(s));
     const group = (blocks, owner, scope, picks) => ({
       blocks,
       owner,
@@ -832,14 +833,16 @@ export function mountGanyuCalculator(root, imageUrl, { profile, initial, readOnl
         block
       });
     }
-    const needs = partyRequirementsFor(dual ? [s.a, s.b] : [s.a], s);
+    const needs = partyRequirementsFor(dual ? [s.a, s.b] : [s.a]);
     function row(c, group) {
       const key = 'buff-' + group.scope + '-' + c.key,
-        value = group.values[c.key];
+        value = group.values[c.key], min = c.min ?? 0;
       let field;
-      if (c.max === 1 && !c.choices) field = '<input data-key="' + key + '" class="bf-toggle" type="checkbox" aria-label="' + esc(c.label) + '"' + (value ? ' checked' : '') + '>';else if (c.max > 100) field = number(key, esc(c.label), value, 0, c.max, 'any');else field = select(key, esc(c.label), options(Array.from({
-        length: c.max + 1
-      }, (_, i) => i), value, i => c.choices?.[i] ?? i + ' 层'));
+      if (c.max === 1 && !c.choices) field = '<input data-key="' + key + '" class="bf-toggle" type="checkbox" aria-label="' + esc(c.label) + '"' + (value ? ' checked' : '') + '>';
+      else if (c.max > 100) field = number(key, esc(c.label), value, min, c.max, c.manual ? '1' : 'any');
+      else field = select(key, esc(c.label), options(Array.from({
+        length: (c.limit ?? c.max) - min + 1
+      }, (_, i) => i + min), value, i => c.choices?.[i] ?? i + ' 层'));
       if (c.locked) field = field.replace('<input ', '<input disabled ');
       return '<label class="bf-row"><span class="bf-caption">' + esc(c.label) + (c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + '</span>' + field + '</label>';
     }
@@ -873,7 +876,7 @@ export function mountGanyuCalculator(root, imageUrl, { profile, initial, readOnl
     const control = group?.blocks.flatMap(b => b.items).find(c => c.key === key);
     if (!control) return;
     const value = input.type === 'checkbox' ? Number(input.checked) : Number(input.value);
-    if (input.value === '' || !Number.isFinite(value) || value < 0 || value > control.max || !input.validity.valid) {
+    if (input.value === '' || !Number.isFinite(value) || value < (control.min ?? 0) || value > (control.limit ?? control.max) || !input.validity.valid) {
       input.value = group.values[key];
       return;
     }

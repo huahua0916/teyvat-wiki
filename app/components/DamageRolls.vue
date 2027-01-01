@@ -1,16 +1,19 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { formatDamage as fmt } from '~/calculator/ganyu/damage-report';
-import { hitLabel, noCrit, metrics, signed, scoreValue } from '~/calculator/ganyu/single-report.js';
+import { formatSupport } from '~/calculator/damage/support/view';
+import { damageTone } from '~/calculator/damage/reaction-view';
+import { damageMetrics as metrics, formatDamage as fmt } from '~/calculator/ganyu/damage-report';
+import { fullLabel, noCrit, signed, scoreValue } from '~/calculator/ganyu/single-report.js';
 const props = defineProps({
   rows: Array,
+  net: Number,
   stats: Array,
   gains: Array,
   selected: Object,
   metric: String,
-  ledger: Boolean,
 });
-const emit = defineEmits(['edit', 'clear', 'detail', 'close']);
+defineEmits(['edit', 'clear', 'detail']);
+const ledger = ref(false);
 const help = ref(false);
 const changed = computed(() => props.rows.filter((r) => r.n));
 const added = computed(() => changed.value.reduce((s, r) => s + Math.max(0, r.n), 0));
@@ -19,20 +22,15 @@ const sample = computed(() => props.gains.findIndex((g) => g?.delta > 0));
 const number = (k) => props.stats.find((x) => x.key === k.replace('Pct', ''))?.value;
 const average = (r) => Number(r.avg.toFixed(4)) + (r.percent ? '%' : '');
 const amount = (r) => (r.n > 0 ? '+' : '−') + Number(Math.abs(r.value).toFixed(4)) + (r.percent ? '%' : '');
+const displayValue = n => props.selected?.support ? formatSupport(props.selected.support, n) : fmt(n);
 const definitions = [
-  ['无收益', '再加一条不会提高选中的这项伤害，其他伤害仍可能受益。'],
+  ['无收益', '再加一条不会提高选中的这项数值，其他项目仍可能受益。'],
   ['仅影响期望', '暴击率会影响期望伤害，单次暴击的数值不受影响。'],
   ['必定暴击', '这次命中已保证暴击，不需要额外的暴击率。'],
   ['已满暴', '该伤害的实际暴击率已达 100%，包括本次攻击生效的加成。'],
   ['不适用', '该伤害不能暴击，暴击率和暴击伤害都不参与计算。'],
-  ['—', '当前伤害未触发或无法计算提升幅度。'],
+  ['—', '当前效果未触发或无法计算提升幅度。'],
 ];
-function input(row, el, finish = false) {
-  if (!finish && el.value === '') return;
-  const val = Number(el.value);
-  if (Number.isSafeInteger(val)) emit('edit', row, val);
-  if (finish) el.value = String(Number.isSafeInteger(val) ? Math.max(row.min, val) : row.n);
-}
 </script>
 <template>
   <section class="simulation" aria-label="模拟词条">
@@ -42,21 +40,18 @@ function input(row, el, finish = false) {
           class="gain-target"
           :disabled="!selected"
           @click="$emit('detail', selected)"
-          aria-label="查看所选伤害的计算详情"
+          aria-label="查看所选项目的计算详情"
         >
-          <template v-if="selected"
-            >{{ hitLabel(selected) }} · {{ noCrit(selected) ? selected.unit : metrics[metric].slice(0, 2)
-            }}<span class="target-link">详情 ›</span></template
-          >
-          <template v-else>无有效伤害项</template>
+          <template v-if="selected">
+            <span class="target-name" :title="fullLabel(selected)">{{ fullLabel(selected) }}</span>
+            <span v-if="!selected.support" class="target-metric">· {{ noCrit(selected) ? selected.unit : metrics[metric].replace('伤害', '') }}</span>
+            <span class="target-link">详情 ›</span>
+          </template>
+          <template v-else>无有效计算项</template>
         </button>
-        <span class="gain-tip"
-          ><svg viewBox="0 0 24 24">
-            <path
-              d="M9 11V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v4c0 4-2 7-7 7h-1c-3 0-4-1-6-4l-3-4c-1-2 1-4 3-2l2 2v-3M5 7A6 6 0 0 1 7 2"
-            /></svg
-          >点上方伤害项切换</span
-        >
+        <button class="roll-tally" aria-label="查看模拟词条明细" @click="ledger = true">
+          净变化 {{ signed(net) }} <span>›</span>
+        </button>
       </div>
       <div class="sim-line roll-grid-heading">
         <span>属性</span><span>模拟面板</span>
@@ -86,34 +81,20 @@ function input(row, el, finish = false) {
         :class="gains[i]?.delta > 0 ? 'raised-stat' : gains[i]?.delta < 0 ? 'reduced-stat' : 'gain-message'"
         >{{ gains[i]?.delta ? signed(gains[i].delta, true) : gains[i] }}</span
       >
-      <div class="counter">
-        <button :aria-label="'减少' + r.label" :disabled="r.n <= r.min" @click="$emit('edit', r, r.n - 1)">
-          −
-        </button>
-        <label
-          ><span v-if="r.n > 0" aria-hidden="true">+{{ r.n }}</span>
-          <input
-            type="number"
-            inputmode="numeric"
-            step="1"
-            :min="r.min"
-            :aria-label="r.label + '模拟条数'"
-            :value="r.n"
-            @focus="$event.target.select()"
-            @input="input(r, $event.target)"
-            @blur="input(r, $event.target, true)"
-            @keydown.enter.prevent="$event.target.blur()"
-          />
-        </label>
-        <button :aria-label="'增加' + r.label" @click="$emit('edit', r, r.n + 1)">+</button>
+      <div class="counter-cell">
+        <div class="counter">
+          <button :aria-label="'减少' + r.label" :disabled="r.n <= r.min" @click="$emit('edit', r, r.n - 1)">−</button>
+          <output :aria-label="r.label + '模拟条数'">{{ signed(r.n) }}</output>
+          <button :aria-label="'增加' + r.label" @click="$emit('edit', r, r.n + 1)">+</button>
+        </div>
       </div>
       <button class="reset-one" :disabled="!r.n" :aria-label="'重置' + r.label" @click="$emit('edit', r, 0)">
         <svg viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.25 8.25 0 1 1 .8 6.2" /></svg>
       </button>
     </div>
-    <DamageModal v-if="ledger" title="模拟词条明细" class="ledger" @close="$emit('close')">
+    <DamageModal v-if="ledger" title="模拟词条明细" class="ledger" @close="ledger = false">
       <template v-if="changed.length">
-        <p>增加 {{ added }} 条　减少 {{ removed }} 条　净变化 {{ signed(added - removed) }} 条</p>
+        <p>增加 {{ added }} 条　减少 {{ removed }} 条　净变化 {{ signed(net) }} 条</p>
         <table>
           <thead>
             <tr>
@@ -158,12 +139,14 @@ function input(row, el, finish = false) {
       <p>按五星圣遗物各档数值的平均值计算。可减少的条数取决于当前装备。模拟不会更改配置。</p>
     </DamageModal>
     <DamageModal v-if="help" title="单条收益说明" class="ledger" @close="help = false">
-      <p>在当前模拟面板上，再加一条五星圣遗物的平均副词条，计算选中伤害项的提升幅度。</p>
+      <p>在当前模拟面板上，再加一条五星圣遗物的平均副词条，计算选中项目的提升幅度。</p>
       <div v-if="sample >= 0" class="gain-demo">
-        {{ hitLabel(selected) }} · {{ noCrit(selected) ? selected.unit : metrics[metric] }}<br />再加 1 条{{
+        {{ fullLabel(selected) }}<template v-if="!selected.support"> · {{ noCrit(selected) ? selected.unit : metrics[metric] }}</template><br />再加 1 条{{
           rows[sample].label
-        }}（+{{ average(rows[sample]) }}）<br />{{ fmt(scoreValue(selected, metric)) }} →
-        {{ fmt(gains[sample].after) }}　<b>{{ signed(gains[sample].delta, true) }}</b>
+        }}（+{{ average(rows[sample]) }}）<br /><span :data-damage-element="selected.element" :data-damage-reaction="selected.reactionFamily">
+          <span class="damage-value" :data-damage-tone="selected.support ? undefined : damageTone(selected)" :data-damage-element="selected.support ? selected.element : undefined">{{ displayValue(scoreValue(selected, metric)) }}</span> →
+          <span class="damage-value" :data-damage-tone="selected.support ? undefined : damageTone(selected)" :data-damage-element="selected.support ? selected.element : undefined">{{ displayValue(gains[sample].after) }}</span>
+        </span>　<b>{{ signed(gains[sample].delta, true) }}</b>
       </div>
       <dl class="definitions">
         <div v-for="[name, text] of definitions" :key="name">

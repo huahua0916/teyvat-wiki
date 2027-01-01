@@ -2,7 +2,6 @@
 import type { Detail, Entry } from '~/types';
 import type { CharacterShowcase, PanelStat } from '~/domain/character-showcase';
 import type { showcaseScore } from '~/domain/showcase-score';
-import { GANYU_ID } from '~/domain/my-characters';
 import { showcaseLoadoutLink } from '~/utils/character-tools';
 import { variantElement } from '~/utils/traveler-variants';
 
@@ -47,7 +46,7 @@ const stats = computed(() => {
     <p v-if="!gear.panel" class="refresh-note">这份旧展柜记录缺少面板数值。<button class="collection-link" @click="emit('refresh')">更新 UID 展柜</button></p>
     <CharacterShowcaseScore :report="score"/>
     <CharacterShowcaseGear :character="character" :gear="gear" :scores="score.scores"/>
-    <LazyCharacterShowcaseDamage v-if="character.id===GANYU_ID" class="damage-card" :gear="gear"/>
+    <LazyCharacterShowcaseDamage v-if="!character.hidden" class="damage-card" :gear="gear" :avatar="character.id"/>
     <section v-else class="pending damage-card"><h3>单人伤害</h3><p>{{ character.name }}的伤害计算待开放</p></section>
     <footer>
       <span>UID {{ gear.uid }}</span>

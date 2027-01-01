@@ -1,7 +1,16 @@
+import { ganyu } from '../damage/config/pilots/ganyu.ts';
+import { moonOptions, moonSetTrials } from '../damage/config/artifacts/ganyu.ts';
+import { gildedCounts, gildedFields } from '../damage/config/artifacts/gilded.ts';
+import { artifactGroups } from '../damage/config/artifacts/groups.ts';
+import { attachGanyuArtifactBenefits } from '../damage/config/artifacts/benefits.ts';
+import { unlocked } from '../damage/config/pilots/shared.ts';
 import { elementSlots, equipmentParty, bowPartyEffects } from '../equipment-party.ts';
 import { weapons, sets, setCounts, calculate, defaultEnemy, meltHitOptions } from '../engine.ts';
+import { isMeltAura, isSuperconductAura } from '../reactions.ts';
 import { weaponRules, setRules, canSelfHeal, gearValue } from '../gear.ts';
 import { daybreakLevels } from './passive-tables.js';
+import { conditionHints } from './condition-hints.js';
+import { readStacks, weaponPartyControls, weaponPartyFor } from './damage-weapon.js';
 export const weaponById = new Map(weapons.map(w => [w.id, w]));
 export const setById = new Map(sets.map(v => [v.id, v]));
 export const auras = {
@@ -10,7 +19,10 @@ export const auras = {
   hydro: '水附着 · 冻结',
   electro: '雷附着 · 超导',
   cryo: '冰附着',
-  frozen: '已冻结'
+  frozen: '已冻结',
+  burning: '燃烧中 · 融化',
+  electro_charged: '感电中 · 超导与冻结',
+  quicken_electro: '激化＋雷附着 · 超导',
 };
 export const enemyLevels = [{
   "label": "90 级",
@@ -59,6 +71,11 @@ export { partyElementTypes } from '../equipment-party.ts';
 function gearPartyInfo(b, id, p, procs) {
   const f = 1 + (b.refinement - 1) * .25,
     percent = n => Number((n * 100).toFixed(2)) + '%';
+  const moon = moonSetTrials[id];
+  if (moon) {
+    const value = moon.bonus(procs);
+    return moonOptions[moon.level(procs)] + ' · ' + (moon.stat === 'cr' ? '暴击率 +' + percent(value) : '精通 +' + value);
+  }
   const team = bowPartyEffects(Number(id), b.refinement, p);
   switch (String(id)) {
     case '15512':
@@ -78,27 +95,24 @@ function gearPartyInfo(b, id, p, procs) {
       return '队伍能量上限 ' + (60 + p.energy) + ' · 爆发伤害 +' + percent(Math.min(.4, (60 + p.energy) * .0012) * f);
     case '15433':
       return ['无月兆', '月兆·初辉', '月兆·满辉'][p.moon] + ' · 精通 +' + (procs.snare ? 60 * f * (p.moon === 2 ? 2 : 1) : 0);
-    case '15026':
-      return '攻击力 +' + percent(procs.ptGilded ? .14 * p.same : 0) + '，精通 +' + (procs.ptGilded ? 50 * p.other : 0);
-    case '15041':
-      return ['无月兆', '月兆·初辉', '月兆·满辉'][p.moon] + ' · 暴击率 +' + percent(procs.ptMoonCrit ? .15 * p.moon : 0);
-    case '15042':
-      return ['无月兆', '月兆·初辉', '月兆·满辉'][p.moon] + ' · 精通 +' + (procs.ptMoonEM ? 60 * p.moon : 0);
     case '10003':
-      return '自身' + p.elements.join('、') + '元素抗性 +30%';
+      return '自身元素抗性只影响承伤，不提升对敌伤害';
     case '15410':
       return '伤害加成 +' + percent(.02 * f * procs.ptAlley);
     case '15434':
       return '攻击力 +' + percent(.28 * f * procs.ptRainbow);
-    case '15032':
-      return '后台额外战技伤害 +' + percent(.25 * procs.ptTroupe);
-    case '15021':
-      return '防御力与岩元素伤害各 +' + percent(.06 * procs.ptHusk);
     default:
       return '';
   }
 }
-function teamTriggerControls(id, p) {
+function teamTriggerControls(id, picks) {
+  const moon = moonSetTrials[id];
+  if (moon) {
+    const level = buff(moon.key, '月兆等级', moon.level(), {
+      max: moonOptions.length - 1, choices: moonOptions, comparisonLabel: setById.get(id).name + ' · 月兆等级'
+    });
+    return [level, buff(moon.trigger, moon.label)];
+  }
   switch (String(id)) {
     case '15515':
       return [buff('ptHex', '魔导·秘仪已生效', 0), buff('ptDayHit', '上一次命中的攻击', 0, {
@@ -111,18 +125,23 @@ function teamTriggerControls(id, p) {
       })];
     case '15434':
       return [buff('ptRainbow', '后台命中的攻击增益', 0)];
-    case '15026':
-      return p.count ? [buff('ptGilded', '此前已触发元素反应')] : [];
+    case '15026': {
+      const { same, other } = gildedFields(picks?.ptGilded === 0 ? 0 : 1, picks?.ptGildedSame, picks?.ptGildedOther);
+      const field = (key, label, base, options) => buff(key, label, base, {
+        comparisonLabel: setById.get(id).name + ' · ' + label, ...options,
+      });
+      return [
+        field('ptGilded', '8 秒内已触发元素反应', 1),
+        field('ptGildedSame', '同元素队友', 0, same),
+        field('ptGildedOther', '异元素队友', 0, other),
+      ];
+    }
     case '15032':
       return [buff('ptTroupe', '后台或登场后 2 秒内', 0)];
     case '15021':
       return [buff('ptHusk', '问答层数', 0, {
         max: 4
       })];
-    case '15041':
-      return p.moon ? [buff('ptMoonCrit', '队伍已触发月曜反应', 0)] : [];
-    case '15042':
-      return p.moon ? [buff('ptMoonEM', '此前已造成元素伤害')] : [];
     default:
       return [];
   }
@@ -135,37 +154,28 @@ function buff(key, label, base = 1, extra = {}) {
     label,
     base,
     max: 1,
+    hint: extra.locked ? '需要配装提供自身治疗' : conditionHints[key],
     ...extra
   };
 }
 function sharedBuffControls(build, enemy) {
-  const items = [];
-  if (build.ascension >= 1) items.push(buff('a1', '唯此一心', 1, {
-    hint: '霜华矢与绽发暴击率 +20%'
-  }));
-  if (build.ascension >= 4) items.push(buff('a4', '天地交泰', 1, {
-    hint: '处于爆发领域时，冰伤 +20%'
-  }));
-  if (build.constellation >= 1) items.push(buff('c1', '饮露 · 一命', 1, {
-    hint: '命中前已有 15% 冰抗削减；箭矢命中也会为后续绽发减抗'
-  }));
-  if (build.constellation >= 4) items.push(buff('c4', '西狩 · 四命', 5, {
-    max: 5,
-    hint: '每层使敌人受到的伤害提高 5%'
-  }));
-  return [{
-    category: 'actor',
-    title: '角色天赋与命座',
-    items
-  }, {
-    category: 'hit',
-    title: '命中条件',
-    items: [buff('superconduct', '超导减物抗', Number(!!enemy.superconductActive), {
-      hint: '此前已触发，敌人物抗 −40%'
-    }), buff('weakspot', '瞄准箭命中要害', Number(!!build.conditions.weakspot)), buff('bloomWeakspot', '霜华绽发命中要害', 0), buff('arrowHits', '霜华矢直接命中', 1, {
-      hint: '用于判断绽发前的命中效果'
-    }), ...(build.sharedBuffs?.arrowHits !== 0 && enemy.aura === 'electro' ? [buff('bloomElectro', '绽发前仍有雷附着', 0)] : []), ...(build.sharedBuffs?.arrowHits !== 0 && enemy.aura === 'pyro' ? [buff('bloomPyro', '绽发前仍有火附着', 1)] : [])]
-  }];
+  const actor = [], hit = [];
+  for (const spec of ganyu.controls) {
+    if (!unlocked(build, spec)) continue;
+    if (spec.when) {
+      const applies = spec.when === 'electro' ? isSuperconductAura(enemy.aura)
+        : spec.when === 'pyro' ? isMeltAura(enemy.aura) : enemy.aura === spec.when;
+      if (build.sharedBuffs?.arrowHits === 0 || !applies) continue;
+    }
+    const initial = spec.key === 'superconduct' ? Number(!!enemy.superconductActive)
+      : spec.key === 'weakspot' ? Number(!!build.conditions.weakspot) : spec.value;
+    const items = spec.group === 'actor' ? actor : hit;
+    items.push(buff(spec.key, spec.label, initial, { max: spec.max }));
+  }
+  return [
+    { category: 'actor', title: '角色天赋与命座', items: actor },
+    { category: 'hit', title: '命中条件', items: hit },
+  ];
 }
 // Old loadouts stored some bow conditions separately from the calculator.
 // Only migrate unambiguous values. A newer choice in the calculator wins.
@@ -207,31 +217,45 @@ export function activeArtifactSets(build) {
     return effects.length ? [{ set, count, effects }] : [];
   });
 }
-function equipmentBuffControls(build, party) {
+// Reset the stored children too, even if both builds currently hide them.
+export function equipmentKeys(items) {
+  const keys = new Set(items.map(item => item.key));
+  if (keys.has('huntActive')) keys.add('hunter');
+  for (const [key, { parent }] of Object.entries(artifactGroups)) {
+    if (keys.has(parent)) keys.add(key);
+  }
+  return keys;
+}
+function equipmentBuffControls(build, party, weaponParty = weaponPartyFor(build)) {
   const blocks = [],
     weapon = weaponById.get(build.weaponId);
   const hasHeal = canSelfHeal(build);
   function conditional(control) {
     const name = control.label.split(' · ').at(-1);
     const natural = externalBuffs.has(control.key) || healingBuffs.has(control.key) && !hasHeal ? gearValue(build, control.key) : control.max;
-    const locked = !hasHeal && ['clamHeal', 'songHeal', 'heartHeal'].includes(control.key);
+    const locked = !hasHeal && ['clamHeal', 'songWave', 'songHeal', 'heartHeal'].includes(control.key);
     return buff(control.key, name, locked ? 0 : natural, {
       max: control.max,
       choices: control.options,
-      locked,
-      hint: locked ? '需要配装提供自身治疗' : ''
+      locked
     });
   }
-  const weaponItems = (weaponRules[build.weaponId]?.controls || []).map(conditional);
-  if (build.weaponId === 15502) weaponItems.push(buff('amos', '箭矢飞行层数', 5, {
-    max: 5,
-    hint: '绽发额外计 3 层，最高 5 层'
-  }));
+  // Preserve the original three-state damage rule for archived trials. The
+  // switch controls availability, while the trigger timing changes the arrow.
+  const weaponItems = (weaponRules[build.weaponId]?.controls || []).flatMap(control => {
+    if (control.key !== 'hunter') return [conditional(control)];
+    const saved = build.equipmentBuffs?.hunter;
+    return [
+      buff('huntActive', '无休止的狩猎生效', Number(saved !== 0)),
+      buff('huntArrow', '由本次箭矢触发', Number(saved === 1)),
+    ];
+  });
+  if (build.weaponId === 15502) weaponItems.push(buff('amos', '箭矢飞行层数', 5, { max: 5 }));
   if (build.weaponId === 15508) weaponItems.push(buff('aqua', '附近存在敌人'));
   if (build.weaponId === 15513 && hasHeal) weaponItems.push(buff('heartGrace', '失去满层疗护未满 4 秒', 0));
   if (build.weaponId === 15515) for (const c of weaponItems) c.label = '命中前' + c.label;
-  weaponItems.push(...teamTriggerControls(build.weaponId, party));
-  const weaponNote = gearPartyInfo(build, build.weaponId, party, buffValues([{
+  weaponItems.push(...teamTriggerControls(build.weaponId));
+  const weaponNote = gearPartyInfo(build, build.weaponId, weaponParty, buffValues([{
     items: weaponItems
   }], build.equipmentBuffs));
   blocks.push({
@@ -243,16 +267,20 @@ function equipmentBuffControls(build, party) {
   for (const group of activeArtifactSets(build)) {
     const { set, count: n } = group;
     const { id } = set;
-    const items = [];
+    let items = [];
     let note = '';
     if (n >= 4 && set.four) {
       items.push(...(setRules[id]?.controls || []).map(conditional));
       if (id === 'shimenawa') items.push(buff('shimenawa', '战技已消耗元素能量'));
       if (id === 'noblesse') items.push(buff('noblesse', '爆发后的攻击力增益'));
-      items.push(...teamTriggerControls(id, party));
-      note = gearPartyInfo(build, id, party, buffValues([{
-        items
-      }], build.equipmentBuffs));
+      items.push(...teamTriggerControls(id, build.equipmentBuffs));
+      const values = buffValues([{ items }], build.equipmentBuffs);
+      items = items.filter(({ key }) => {
+        const parent = artifactGroups[key]?.parent;
+        return !parent || values[parent];
+      });
+      attachGanyuArtifactBenefits(id, items, values);
+      note = gearPartyInfo(build, id, party, values);
     }
     blocks.push({
       title: set.name,
@@ -263,26 +291,45 @@ function equipmentBuffControls(build, party) {
   }
   return blocks;
 }
+// Keep manual controls out of conditions.gear, which only accepts engine keys.
+// The single-build weapon sheet renders these directly alongside its modifiers.
+export function comparisonBuffControls(build, party) {
+  const blocks = equipmentBuffControls(build, party);
+  blocks.find(g => g.weapon).items.push(...weaponPartyControls(build));
+  return blocks;
+}
 function buffValues(blocks, picks) {
+  /** @type {Record<string, number>} */
   const values = {};
+  let stacks;
   for (const {
     items
   } of blocks) for (const control of items) {
-    const value = picks?.[control.key];
+    const value = control.manual ? (stacks ??= readStacks(picks))[control.key] : picks?.[control.key];
     values[control.key] = control.locked ? 0 : Number.isFinite(value) && value >= 0 && value <= control.max && (control.max > 100 || Number.isInteger(value)) ? value : Number(control.base);
   }
+  // Invalid or old selections must agree with the displayed limits and the engine.
+  if ('ptGilded' in values) {
+    const { same, other } = gildedCounts(picks?.ptGildedSame, picks?.ptGildedOther);
+    values.ptGildedSame = same;
+    values.ptGildedOther = other;
+  }
+  if ('huntActive' in values) values.hunter = values.huntActive ? (values.huntArrow ? 1 : 2) : 0;
   return values;
 }
 function fullBuffDamage(build, enemy, character, party, equipmentCrit, trial = {}) {
   const actor = buffValues(sharedBuffControls(character, enemy), character.sharedBuffs);
+  const weaponParty = trial.weaponParty ?? weaponPartyFor(build);
   const {
     amos = 5,
     aqua,
     shimenawa,
     noblesse,
     heartGrace,
+    huntActive,
+    huntArrow,
     ...conditionalGear
-  } = buffValues(equipmentBuffControls(build, party), build.equipmentBuffs);
+  } = buffValues(equipmentBuffControls(build, party, weaponParty), build.equipmentBuffs);
   const partyProcs = {
       snareActive: conditionalGear.snare || 0
     },
@@ -320,7 +367,8 @@ function fullBuffDamage(build, enemy, character, party, equipmentCrit, trial = {
   const targetState = {
     ...enemy,
     superconductActive: !!actor.superconduct,
-    bloomAuraSpent: !!actor.arrowHits && (enemy.aura === 'electro' && !actor.bloomElectro || enemy.aura === 'pyro' && !actor.bloomPyro)
+    bloomAuraSpent: !!actor.arrowHits && (isSuperconductAura(enemy.aura) && !actor.bloomElectro ||
+      isMeltAura(enemy.aura) && !actor.bloomPyro)
   };
   const base = {
     ...build,
@@ -334,7 +382,7 @@ function fullBuffDamage(build, enemy, character, party, equipmentCrit, trial = {
       ...conditions,
       gear: state
     }
-  }, targetState, equipmentCrit, trial);
+  }, targetState, equipmentCrit, { ...trial, weaponParty });
   if (!gear.finaleZero) return simulate(gear);
   // Finale's Normal and Burst bonuses are mutually exclusive. Evaluate each hit once in a valid state.
   const normal = simulate({
@@ -357,10 +405,6 @@ function fullBuffDamage(build, enemy, character, party, equipmentCrit, trial = {
     ...normal,
     // Finale only boosts normal attacks or the burst. With Hamayumi at
     // full energy both charged hits use the full-energy simulation.
-    totals: normal.totals.map(total => {
-      if (total.id !== 'charged' || !full) return total;
-      return full.totals.find(row => row.id === 'charged') ?? total;
-    }),
     rows: normal.rows.map(row => {
       const empty = row.group === '元素爆发' ? burstRows.get(row.id) ?? row : row;
       const charged = fullRows.get(row.id);

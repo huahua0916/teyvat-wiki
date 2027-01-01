@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { NuxtLink } from '#components';
-import { GANYU_ID } from '~/domain/my-characters';
+import { isPilot } from '~/calculator/damage/scene';
 import { loadoutsPath, loadoutSetsLink } from '~/utils/character-tools';
 import { damageLink } from '~/utils/damage-route';
 
 const props = defineProps<{ avatar: string; uid: string; damage?: boolean }>();
 const router = useRouter();
 const { store, account, known, character, sets, plans, incomplete, loading, error, retry, unassigned, assigning, assign } = useCharacterSets(props);
-const supported = props.damage && props.avatar === GANYU_ID;
 const roster = props.damage ? { path: '/calculator', query: { uid: props.uid } } :
   { path: loadoutsPath, query: { roster: props.uid } };
 function back() {
@@ -44,21 +42,21 @@ function back() {
           <p v-if="incomplete">展柜配装信息不完整，可在「我的角色」更新展柜。</p>
           <ul v-if="sets.length">
             <li v-for="set in sets" :key="set.key">
-              <component :is="damage && !supported ? 'div' : NuxtLink" class="set-row"
-                :to="!damage ? { path: loadoutsPath, query: set.query } : supported ? damageLink(uid, 'single', [set.key]) : undefined">
+              <NuxtLink class="set-row"
+                :to="!damage ? { path: loadoutsPath, query: set.query } : damageLink(uid, 'single', [set.key], avatar)">
                 <ArchiveImage v-if="set.weapon" :src="set.weapon.image" alt="" class="weapon" />
                 <span v-else class="weapon empty" aria-hidden="true">—</span>
                 <span class="details">
                   <strong>{{ set.name }}</strong>
                   <span>{{ set.weapon?.name || '未装备武器' }} · {{ set.artifacts }}</span>
                 </span>
-                <svg v-if="!damage || supported" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-              </component>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </NuxtLink>
             </li>
           </ul>
           <template v-if="damage">
-            <p class="hint" v-if="!supported">{{ character.name }}暂未开放伤害计算</p>
-            <NuxtLink v-else-if="sets.filter(s => s.weapon).length >= 2" class="create" :to="damageLink(uid, 'select')">
+            <p class="hint" v-if="!isPilot(avatar)">按配装计算单人伤害，可在详情中调整角色和装备条件。</p>
+            <NuxtLink v-if="sets.filter(s => s.weapon).length >= 2" class="create" :to="damageLink(uid, 'select', [], avatar)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>套装对比
             </NuxtLink>
             <p v-else class="hint">对比需要至少两套已装备武器的配装。<NuxtLink :to="loadoutSetsLink(uid, avatar)">去配装</NuxtLink></p>

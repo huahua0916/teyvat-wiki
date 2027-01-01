@@ -1,22 +1,12 @@
 import { computed, ref, shallowRef, watch, toRaw, onScopeDispose } from 'vue';
 import { trialRolls } from './damage-trial.ts';
-import {
-  createConfig,
-  withEnvironment,
-  updateConfig,
-  restoreSection,
-  loadoutChanged,
-  changes,
-  evaluate,
-  buildFor,
-  panelFor,
-  panelRows,
-  reportHits,
-  scoreValue,
-  rollGain,
-} from './single-report.js';
+import * as ganyu from './single-report.js';
+
+const { loadoutChanged, scoreValue, panelRows, rollGain } = ganyu;
 
 export function useSingleSession(props, emit) {
+  const { createConfig, withEnvironment, updateConfig, restoreSection, changes, evaluate, buildFor, reportHits } =
+    props.adapter || ganyu;
   const initialBuild = toRaw(props.build);
   const initial = createConfig(initialBuild, toRaw(props.setup));
   const now = shallowRef(initial);
@@ -26,7 +16,6 @@ export function useSingleSession(props, emit) {
     sim = ref(false),
     rolls = shallowRef({});
   const mode = ref('main'),
-    sub = ref('normal'),
     metric = ref('expected'),
     absolute = ref(false);
   const modal = ref(''),
@@ -57,25 +46,28 @@ export function useSingleSession(props, emit) {
   const comparing = computed(() => (sim.value ? hasDraft.value : dirty.value.gear));
   const canReset = computed(() => custom.value || hasDraft.value || dirty.value.gear || dirty.value.environment);
   const stats = computed(() =>
-    panelRows(panelFor(sim.value ? build.value : baseBuild.value), panelFor(build.value, substats.value))
+    props.adapter
+      ? props.adapter.stats(baseline.value, result.value)
+      : panelRows(baseline.value.r.panel, result.value.r.panel)
   );
-  const view = computed(() => (mode.value === 'normal' ? sub.value : mode.value));
-  const hits = computed(() => reportHits(result.value, baseline.value, view.value));
+  const hits = computed(() => reportHits(result.value, baseline.value, mode.value));
   const remembered = ref({});
   const selected = computed(
     () =>
-      hits.value.find((r) => r.id === remembered.value[view.value] && scoreValue(r) != null) ??
+      hits.value.find((r) => r.id === remembered.value[mode.value] && scoreValue(r) != null) ??
       hits.value.find((r) => scoreValue(r) != null)
   );
   function chooseHit(row, by) {
     if (!sim.value || scoreValue(row) == null) return;
-    remembered.value[view.value] = row.id;
+    remembered.value[mode.value] = row.id;
     if (by) metric.value = by;
   }
   const gains = computed(() =>
-    sim.value
-      ? simRows.value.map((r) => rollGain(now.value, build.value, substats.value, selected.value, metric.value, r))
-      : []
+    !sim.value
+      ? []
+      : props.adapter
+      ? props.adapter.gains(result.value, simRows.value, selected.value, metric.value)
+      : simRows.value.map((r) => rollGain(now.value, build.value, substats.value, selected.value, metric.value, r))
   );
   const net = computed(() => simRows.value.reduce((sum, r) => sum + r.n, 0));
   let origin;
@@ -112,7 +104,7 @@ export function useSingleSession(props, emit) {
       switchMode(false);
       category.value = 'weapon';
     }
-    replace(updateConfig(now.value, scope, key, value));
+    replace(updateConfig(now.value, scope, key, value, build.value));
   }
   function resetSection(tab) {
     const title = {
@@ -153,16 +145,24 @@ export function useSingleSession(props, emit) {
     reference.value = initial;
     notify('已使用初始配置作为基准');
   }
-  watch(now, ({ enemy, partyElements, partyTraits, shared, equipment }, old) => {
+  watch(now, (next, old) => {
+    if (props.adapter) {
+      if (next.scene !== old.scene) emit('update:setup', next.scene);
+      return;
+    }
+    const { enemy, partyElements, partyTraits, shared, equipment, stacks } = next;
     if (
       enemy === old.enemy &&
       partyElements === old.partyElements &&
       partyTraits === old.partyTraits &&
       shared === old.shared &&
-      equipment === old.equipment
+      equipment === old.equipment &&
+      stacks === old.stacks
     )
       return;
-    emit('update:setup', structuredClone({ enemy, partyElements, partyTraits, shared, equipment }));
+    emit('update:setup', structuredClone({
+      enemy, partyElements, partyTraits, shared, equipment: { ...equipment, ...stacks },
+    }));
   });
   return {
     initial,
@@ -172,7 +172,6 @@ export function useSingleSession(props, emit) {
     category,
     sim,
     mode,
-    sub,
     metric,
     absolute,
     modal,

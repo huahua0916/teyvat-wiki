@@ -1,5 +1,5 @@
 import { weapons } from '../engine.ts';
-import { equipmentParty, equipmentBuffControls, fullBuffDamage, buffValues, weaponById } from './combat.js';
+import { equipmentParty, comparisonBuffControls, fullBuffDamage, buffValues, weaponById } from './combat.js';
 import { partyRequirementsFor } from './talent-groups.js';
 import { critPlans, balancedHit, closestBand, commonCritBand } from './crit-balance.js';
 import { artifactCritBudget, weaponCritBudget, idealCritOptions } from './ideal-affixes.js';
@@ -34,10 +34,20 @@ function rankContext(snapshot, weaponId, prefs) {
   const reference = hitContext(snapshot, prefs);
   const team = prefs?.weaponParties?.[weaponId];
   if (!team) return reference;
+  // Translate legacy per-bow presets without changing resonance or artifacts.
+  const p = equipmentParty(team);
+  const settings = {
+    15512: { magicHand: Math.min(3, p.same + 1) },
+    15514: { vulture: Math.min(2, p.other) },
+    15431: { chain: p.chain },
+    15435: { stoneSame: p.same, stoneOther: p.other },
+    15416: { totalEnergy: 60 + p.energy },
+    15433: { netMoon: p.moon },
+  }[weaponId];
+  if (!settings) return reference;
   return {
     ...reference,
-    partyElements: team.partyElements ?? reference.partyElements,
-    partyTraits: { ...reference.partyTraits, ...team.partyTraits },
+    a: { ...reference.a, equipmentBuffs: { ...settings, ...reference.a.equipmentBuffs } },
   };
 }
 function rankBuild(reference, key, prefs) {
@@ -55,8 +65,8 @@ export function weaponContext(snapshot, key, prefs) {
   const reference = rankContext(snapshot, variants.get(key).weapon.id, prefs);
   const build = rankBuild(reference, key, prefs),
     party = equipmentParty(reference);
-  const block = equipmentBuffControls(build, party).find((b) => b.weapon);
-  const needs = partyRequirementsFor([build], reference);
+  const block = comparisonBuffControls(build, party).find((b) => b.weapon);
+  const needs = partyRequirementsFor([build]);
   return { reference, build, party, block, needs, values: buffValues([block], build.equipmentBuffs) };
 }
 export function damageRows(build, reference, party, crit) {

@@ -53,8 +53,10 @@ export function alignSubRows(rows, main) {
 }
 
 export function applyBundle(b, id, characterId, elementStat, slots) {
-  const sand = ['10000046', '10000089'].includes(characterId)
+  const sand = ['10000046', '10000060', '10000089'].includes(characterId)
     ? 'hpPct'
+    : characterId === '10000034' ? 'defPct'
+    : ['10000047', '10000073'].includes(characterId) ? 'em'
     : characterId === '10000052'
     ? 'er'
     : 'atkPct';

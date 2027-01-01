@@ -1,30 +1,37 @@
 <script setup lang="ts">
 import { GANYU_ID } from '~/domain/my-characters';
-import { damageLink, damagePath, damageRoute, type DamageView } from '~/utils/damage-route';
+import { loadoutProfile } from '~/calculator/loadout';
+import { createScene } from '~/calculator/damage/scene';
+import type { Scene } from '~/calculator/damage/contract';
+import { damageLink, damageRoute, type DamageView } from '~/utils/damage-route';
 import { loadoutsPath, loadoutSetsLink } from '~/utils/character-tools';
 import { damageBuild, damageSetup, type DamageSetup, type DamageMetric, type AttackTab } from '~/calculator/ganyu/damage-report';
 import '~/calculator/ganyu/comparison.css';
 
-const props = defineProps<{ uid: string; view: DamageView; ids: readonly string[] }>();
+const props = withDefaults(defineProps<{ uid: string; avatar?:string; view: DamageView; ids: readonly string[] }>(), { avatar:GANYU_ID });
+const profile = loadoutProfile(props.avatar,'calculator');
+const damagePath = damageLink(props.uid,'select',[],props.avatar).path;
+const scene = shallowRef<Scene>();
 const router = useRouter();
-const {store, account, sets, character, loading, error, retry} = useCharacterSets({ uid:props.uid, avatar:GANYU_ID });
+const {store, account, sets, character, loading, error, retry} = useCharacterSets({ uid:props.uid, avatar:props.avatar });
 const library = computed(() => sets.value.map(set => ({
-  ...set, build:damageBuild(toRaw(set.snapshot.a)),
+  ...set, build:damageBuild(toRaw(set.snapshot.a),profile),
 })));
 const usable = computed(() => library.value.filter(s => s.build));
 const entries = computed(() => props.ids.flatMap(key => library.value.find(s => s.key === key) ?? []));
 const current = computed(() => entries.value[0]);
 const chosen = ref<string[]>([]);
 const setup = ref<DamageSetup>();
-const display = ref({ tab:'charged' as AttackTab, hit:'chargedTotal', metric:'expected' as DamageMetric, base:'' });
-const directory = {path:'/calculator', query:{uid:props.uid, sets:GANYU_ID}};
+const display = ref({ tab:'charged' as AttackTab, hit:'bloom', metric:'expected' as DamageMetric, base:'' });
+const rosterDisplay = ref({ tab:'main', hit:'', metric:'expected' as DamageMetric, base:'' });
+const directory = {path:'/calculator', query:{uid:props.uid, sets:props.avatar}};
 const from = computed(() => {
   if (router.currentRoute.value.path !== damagePath) return;
   const prev = router.options.history.state.back;
   if (typeof prev !== 'string' || !prev.startsWith(damagePath)) return;
   const route = router.resolve(prev);
   const screen = damageRoute(route.query);
-  if (screen?.uid === props.uid && route.path === damagePath) return screen;
+  if (screen?.uid === props.uid && route.path === damagePath && (route.query.avatar ?? GANYU_ID) === props.avatar) return screen;
 });
 const backLabel = computed(() => {
   if (props.view === 'compare') return '重选套装';
@@ -38,14 +45,15 @@ function back() {
   if ((backLabel.value !== '我的套装' && from.value) || previous === router.resolve(directory).fullPath) {
     router.back();
   } else if (props.view === 'compare') {
-    void router.replace(damageLink(props.uid, 'select', [...props.ids]));
+    void router.replace(damageLink(props.uid, 'select', [...props.ids], props.avatar));
   } else void router.replace(directory);
 }
 
 watch(store.owner, () => {
-  setup.value = undefined;
+  setup.value = undefined; scene.value = undefined;
   chosen.value = [];
   display.value.base = '';
+  rosterDisplay.value = { tab:'main', hit:'', metric:'expected', base:'' };
 });
 // Reuse the active enemy and team between detail and comparison. Each set
 // keeps its own level, talents, weapon and artifact stats.
@@ -55,17 +63,19 @@ watch([() => props.view, () => props.ids, library] as const, (_, [previousView, 
   }
   if (props.view === 'single' && from.value?.view !== 'compare') chosen.value = [...props.ids];
   if (props.view === 'single' && previousView === 'single' && previousIds?.[0] !== props.ids[0]) {
-    setup.value = undefined;
+    setup.value = undefined; scene.value = undefined;
   }
   if (!setup.value && current.value?.build) {
-    setup.value = damageSetup({...current.value.snapshot, a:current.value.build});
+    if (props.avatar === GANYU_ID) setup.value = damageSetup({...current.value.snapshot, a:current.value.build});
+    else if (!scene.value) scene.value = createScene({...current.value.snapshot, a:current.value.build});
   }
-  if (props.view === 'compare' && !props.ids.includes(display.value.base)) display.value.base = props.ids[0]!;
+  const comparison = props.avatar === GANYU_ID ? display.value : rosterDisplay.value;
+  if (props.view === 'compare' && !props.ids.includes(comparison.base)) comparison.base = props.ids[0]!;
 }, { immediate:true });
 
 function start() {
   if (chosen.value.length < 2) return;
-  void router.push(damageLink(props.uid,'compare',chosen.value));
+  void router.push(damageLink(props.uid,'compare',chosen.value,props.avatar));
 }
 </script>
 
@@ -106,16 +116,22 @@ function start() {
             <button v-if="usable.length >= 2" type="button" class="damage-start" :disabled="chosen.length < 2" @click="start">
               {{ chosen.length < 2 ? '至少选择 2 套配装' : '开始对比（' + chosen.length + ' 套）' }}
             </button>
-            <p v-else>对比需要至少两套可用配装。<NuxtLink :to="loadoutSetsLink(uid,GANYU_ID)">去配装</NuxtLink></p>
+            <p v-else>对比需要至少两套可用配装。<NuxtLink :to="loadoutSetsLink(uid,avatar)">去配装</NuxtLink></p>
           </template>
           <p v-else-if="entries.length !== ids.length || !current" role="alert">
             当前 UID 下找不到所选套装，请重新选择。<NuxtLink :to="directory">我的套装</NuxtLink>
           </p>
           <p v-else-if="entries.some(s => !s.build)" role="alert">
             {{ entries.some(s => !s.weapon) ? '请先为套装装备武器。' : '所选套装数据不完整，请检查配装。' }}
-            <NuxtLink :to="view === 'single' ? {path:loadoutsPath,query:current.query} : loadoutSetsLink(uid,GANYU_ID)">去配装</NuxtLink>
+            <NuxtLink :to="view === 'single' ? {path:loadoutsPath,query:current.query} : loadoutSetsLink(uid,avatar)">去配装</NuxtLink>
           </p>
-          <DamageComparison v-else-if="setup && view === 'compare'" :uid="uid" :items="entries" v-model:setup="setup" v-model:display="display" />
+          <LazyDamageRosterComparison v-else-if="scene && view === 'compare'" :key="store.owner.value + ':' + ids.join(',')"
+            :uid="uid" :profile="profile"
+            :items="entries" v-model:scene="scene" v-model:display="rosterDisplay" />
+          <LazyDamageRoster v-else-if="scene && current.build" :key="store.owner.value + current.key"
+            :profile="profile" :build="current.build" v-model:scene="scene" />
+          <DamageComparison v-else-if="setup && view === 'compare'" :key="store.owner.value + ':' + ids.join(',')"
+            :uid="uid" :items="entries" v-model:setup="setup" v-model:display="display" />
           <DamageSingle v-else-if="setup && current.build" :key="store.owner.value + current.key" :build="current.build" v-model:setup="setup" />
         </template>
       </template>

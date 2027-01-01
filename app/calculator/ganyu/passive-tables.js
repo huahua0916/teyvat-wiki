@@ -1,8 +1,11 @@
+import { moonOptions, moonSetTrials } from '../damage/config/artifacts/ganyu.ts';
+import { gildedCounts, teammateOptions } from '../damage/config/artifacts/gilded.ts';
+import { daybreakLevel } from '../damage/config/weapons/daybreak.ts';
+
 export function daybreakLevels(gear, triggers) {
   const keys = ['dayNormal', 'daySkill', 'dayBurst'],
     hit = triggers.ptDayHit || 0;
-  const empowered = hit > 0 && triggers.ptHex;
-  return Object.fromEntries(keys.map((key, i) => [key, Math.min(6, gear[key] + (empowered ? 2 : hit === i + 1 ? 1 : 0))]));
+  return Object.fromEntries(keys.map((key, i) => [key, daybreakLevel(gear[key], i + 1, hit, triggers.ptHex)]));
 }
 function passiveTable(title, headers, labels, current, cells) {
   return {
@@ -117,11 +120,13 @@ export function artifactPassiveTables(set, v, party, enemy) {
       return [passiveTable('潜光', ['额外攻击力'], ['未触发', ...levels(4)], v.vermillion ? 1 + v.vermillionStacks : 0, i => [pc(i ? pct[0] + (i - 1) * pct[1] : 0)])];
     case '15024':
       return [passiveTable('连续未触发', ['下次触发率'], ['0 次', '1 次', '2 次', '3 次', '4 次及以上'], null, i => [Math.min(100, pct[0] + i * pct[2]) + '%'])];
-    case '15026':
-      {
-        const counts = ['0 人', '1 人', '2 人', '3 人'];
-        return [passiveTable('同元素队友', ['攻击力'], counts, v.ptGilded ? party.same : null, i => [pc(i * pct[0])]), passiveTable('异元素队友', ['元素精通'], counts, v.ptGilded ? party.other : null, i => [plus(i * points[0])])];
-      }
+    case '15026': {
+      const { same, other } = gildedCounts(v.ptGildedSame, v.ptGildedOther);
+      return [
+        passiveTable('同元素队友', ['攻击力'], teammateOptions, v.ptGilded ? same : null, i => [pc(i * pct[0])]),
+        passiveTable('异元素队友', ['元素精通'], teammateOptions, v.ptGilded ? other : null, i => [plus(i * points[0])]),
+      ];
+    }
     case '15028':
       return [passiveTable('反应层数', ['绽放类伤害', '月绽放伤害'], levels(4), null, i => [pc(pct[0] * (1 + i * pct[2] / 100)), pc(pct[1] * (1 + i * pct[2] / 100))])];
     case '15029':
@@ -147,9 +152,9 @@ export function artifactPassiveTables(set, v, party, enemy) {
     case '15041':
     case '15042':
       {
-        const crit = set.id === '15041',
-          active = crit ? v.ptMoonCrit : v.ptMoonEM;
-        return [passiveTable('触发后月兆等级', [crit ? '暴击率' : '元素精通'], ['无月兆', '初辉', '满辉'], active ? party.moon : null, i => [crit ? pc(i ? pct[i - 1] : 0) : plus(i ? points[i - 1] : 0)]), moonTypes(crit ? pct[2] : pct[0])];
+        const moon = moonSetTrials[set.id],
+          crit = moon.stat === 'cr', level = moon.level(v);
+        return [passiveTable('触发后月兆等级', [crit ? '暴击率' : '元素精通'], moonOptions, !level || v[moon.trigger] ? level : null, i => [crit ? pc(i ? pct[i - 1] : 0) : plus(i ? points[i - 1] : 0)]), moonTypes(crit ? pct[2] : pct[0])];
       }
     case '15043':
       return [passiveTable('装备者状态', ['月曜反应伤害'], ['前台满 3 秒', '后台效果 · 未满辉', '后台效果 · 满辉'], null, i => [pc(i === 2 ? pct[0] + pct[1] : i * pct[0])])];

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, h } from 'vue';
-import { formatDamage } from '~/calculator/ganyu/damage-report';
+import { damageTone } from '~/calculator/damage/reaction-view';
+import { damageMetricOptions, formatDamage } from '~/calculator/ganyu/damage-report';
 import { signed, fullLabel, scoreValue } from '~/calculator/ganyu/single-report.js';
 import {
   traceTitles,
@@ -19,26 +20,36 @@ const props = defineProps({
   sim: Boolean,
   rolls: Array,
   enemy: Object,
+  trace: Object,
 });
 defineEmits(['select', 'close']);
-const row = computed(() => props.rows.find((r) => r.id === props.id));
-const report = computed(() => damageDetails(row.value, props.comparing, props.sim));
-const reason = computed(() => explainTrace(report.value, props.sim, props.rolls));
+const row = computed(() => props.trace?.row ?? props.rows.find((r) => r.id === props.id));
+const report = computed(() => props.trace ?? damageDetails(row.value, props.comparing, props.sim));
+const reason = computed(() => props.trace?.reason ?? explainTrace(report.value, props.sim, props.rolls));
 const choices = computed(() =>
-  props.rows.map((r) => ({ label: fullLabel(r), value: r.id, disabled: props.sim && scoreValue(r) == null }))
+  props.trace?.choices ?? props.rows.map((r) => ({ label: fullLabel(r), value: r.id, disabled: props.sim && scoreValue(r) == null }))
 );
 const formulaCol = ref(report.value.sides.at(-1).status ? 0 : report.value.sides.length - 1);
+const sideHit = (index) => props.trace?.sides.at(index)
+  ?? (props.comparing && index === 0 ? row.value.previous : row.value);
+const selectedSide = computed(() => sideHit(formulaCol.value));
+const damageAttrs = (hit) => ({
+  'data-damage-element': hit?.element,
+  'data-damage-reaction': hit?.reactionFamily,
+  'data-damage-tone': damageTone(hit),
+});
 const sectionsOpen = ref([]);
 const all = computed(() => report.value.keys.every((k) => sectionsOpen.value.includes(k)));
 const active = computed(() => report.value.sides.some((s) => !s.status));
 const applied = computed(() =>
-  appliedList(
+  props.trace?.sides[formulaCol.value].applied ?? appliedList(
     props.comparing && !formulaCol.value ? row.value.previous : row.value,
     report.value.sides[formulaCol.value],
     row.value.independent
   )
 );
 const note = computed(() => {
+  if (props.trace) return props.trace.sides[formulaCol.value].note;
   const hit = row.value;
   if (hit.missed) return '霜华矢未直接命中，仅计算绽发。';
   if (hit.id === 'set-clam' && !active.value) return '记录治疗量为 0，泡沫未造成伤害。';
@@ -53,13 +64,12 @@ function traceSourceTitle(name) {
 function TraceScore() {
   const data = report.value;
   const { row, headers, sides, compare, single } = data;
-  const items = single
-    ? [['expected', '单次伤害']]
-    : [
-        ['expected', '期望伤害'],
-        ['crit', '暴击伤害'],
-      ];
-  const score = (s, k) => s.status || formatDamage(s[k]);
+  const items = damageMetricOptions.filter(item => !single || item.value === 'expected');
+  const score = (index, k) => {
+    const side = sides.at(index);
+    return side.status ? h('span', { class: 'missing' }, side.status)
+      : h('span', { class: 'damage-value', ...damageAttrs(sideHit(index)) }, formatDamage(side[k]));
+  };
   function delta(k) {
     const [b, a] = sides;
     if (a.status || b.status) return null;
@@ -74,20 +84,20 @@ function TraceScore() {
     'div',
     { class: ['trace-result', compare ? 'pair' : '', single ? 'solo' : ''], 'aria-live': 'polite' },
     [
-      ...items.map(([k, title]) =>
+      ...items.map(({value: k, label: title}) =>
         h('div', { class: 'trace-metric' }, [
           h('div', { class: 'trace-metric-title' }, [title, compare ? delta(k) : null]),
           h('div', { class: 'trace-number' }, [
             compare ? h('small', null, headers[1]) : null,
-            h('span', { class: sides.at(-1).status ? 'missing' : '' }, score(sides.at(-1), k)),
+            score(-1, k),
           ]),
-          compare ? h('div', { class: 'trace-previous' }, [headers[0] + ' ', score(sides[0], k)]) : null,
+          compare ? h('div', { class: 'trace-previous' }, [headers[0] + ' ', score(0, k)]) : null,
         ])
       ),
       single
         ? h('div', { class: 'trace-rule' }, [
-            h('span', null, row.independent ? '超导 · 独立结算' : '泡沫 · 独立结算'),
-            h('span', null, '不可暴击，忽略防御'),
+            h('span', null, data.rule ?? (row.independent ? '超导 · 独立结算' : '泡沫 · 独立结算')),
+            h('span', null, data.ruleNote ?? '不可暴击，忽略防御'),
           ])
         : null,
     ]
@@ -122,7 +132,7 @@ function TraceBlock({ factor: k }) {
   }
   const classes = ['trace-block', expanded ? 'expanded' : '', changed.includes(k) ? 'different' : ''];
   const shown = pair.map((g) => g?.value ?? '—');
-  const label = k === 'crit' ? '暴伤加成' : traceTitles[k];
+  const label = data.titles?.[k] ?? (k === 'crit' ? '暴伤加成' : traceTitles[k]);
   const toggle = () => {
     sectionsOpen.value = expanded ? sectionsOpen.value.filter((a) => a !== k) : [...sectionsOpen.value, k];
   };
@@ -234,12 +244,13 @@ function TraceFormula() {
       h(
         'div',
         { class: 'trace-numbers', role: 'group', 'aria-label': '代入数值' },
-        side.formula.map(([label, expression, result], i) =>
+        side.formula.map(([label, expression, result, , element, proc], i) =>
           h('div', { class: 'trace-step', role: 'group', 'aria-label': label }, [
             indexBadge(i),
             h('span', { class: 'trace-equation' }, expressionParts(expression)),
             h('span', { class: 'trace-approx' }, '≈'),
-            h('span', { class: 'trace-total' }, result),
+            h('span', { class: 'trace-total damage-value',
+              ...damageAttrs(proc ? { element, reactionTag: proc, split: 'reaction' } : sideHit(idx)) }, result),
           ])
         )
       ),
@@ -252,7 +263,7 @@ function TraceFormula() {
     title="计算详情"
     class="hit-details"
     :class="{ 'trace-compare': comparing }"
-    :data-element="row.kind"
+    v-bind="damageAttrs(selectedSide)"
     @close="$emit('close')"
   >
     <template #heading
@@ -267,9 +278,11 @@ function TraceFormula() {
         @change="$emit('select', $event)"
     /></template>
     <div class="damage-context">
-      <span>{{ row.kind }}</span
+      <span>{{ selectedSide?.damageName ?? trace?.element ?? row.kind }}</span
       ><span>敌人 Lv.{{ enemy.level }}</span
-      ><span>{{ traceAura(row, enemy) }}</span>
+      ><span>{{ selectedSide?.aura ?? traceAura(selectedSide ?? row, enemy) }}</span>
+      <small v-if="selectedSide?.reactionTag" class="damage-reaction-tag"
+        :data-reaction="selectedSide.reactionTag" :data-damage-element="selectedSide.element" :data-damage-reaction="selectedSide.reactionFamily">{{ selectedSide.reactionTag }}</small>
     </div>
     <TraceScore />
     <div v-if="reason" class="trace-reason">

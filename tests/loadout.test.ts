@@ -115,7 +115,7 @@ test('all catalog weapons have working growth curves, correct type and upgrade l
   assert.ok(!isStoredBuild({ ...newLoadout(sword), weaponId: 11101 }, sword));
 });
 
-test('only the dedicated Ganyu calculator supports damage, and old Ganyu gear remains compatible', () => {
+test('calculator profiles accept only their own sets and keep legacy Ganyu gear compatible', () => {
   const profile = loadoutProfile(GANYU_ID);
   const calculator = loadoutProfile(GANYU_ID, 'calculator');
   assert.equal(calculator.damage, true);
@@ -126,7 +126,9 @@ test('only the dedicated Ganyu calculator supports damage, and old Ganyu gear re
   assert.ok(isStoredBuild({ ...newLoadout(profile), weaponId: 15502 }, calculator));
   const amber = loadoutProfile('10000021', 'calculator');
   const build = newLoadout(amber);
-  assert.equal(amber.damage, false);
+  assert.equal(amber.damage, true);
+  assert.ok(isStoredBuild(build, amber));
+  assert.ok(!isStoredBuild({ ...build, weaponId: 0 }, amber));
   assert.ok(!isStoredBuild(build, profile));
   assert.ok(!isStoredBuild(defaultBuild(), amber));
   assert.ok(calculate(build, defaultEnemy()).errors.length > 0);

@@ -85,34 +85,7 @@ export function equipmentParty(input: PartyInput, wearer = '冰') {
   };
 }
 
-type Team = Pick<ReturnType<typeof equipmentParty>, 'same' | 'other' | 'chain'>;
-export function bowPartyEffects(id: number, rank: number, party: Team, natlanWearer = false) {
-  const scale = 1 + (rank - 1) * .25;
-  const effect = { atkPct: 0, em: 0, charged: 0, burst: 0, speed: 0, hand: 0, stage: 0 };
-  switch (id) {
-    case 15512: // 最初的大魔术
-      effect.hand = Math.min(3, party.same + 1);
-      effect.stage = Math.min(3, party.other);
-      effect.atkPct = effect.hand * .16 * scale;
-      if (effect.stage) effect.speed = ([4, 7, 10][effect.stage - 1]! + 2 * (rank - 1)) / 100;
-      break;
-    case 15435:
-      effect.em = 64 * scale * party.same;
-      effect.atkPct = .12 * scale * party.other;
-      break;
-    case 15514:
-      effect.charged = [0, .2, .48][Math.min(2, party.other)]! * scale;
-      effect.burst = [0, .1, .24][Math.min(2, party.other)]! * scale;
-      break;
-    case 15431: {
-      const count = party.chain + Number(natlanWearer);
-      effect.atkPct = count * .048 * scale;
-      if (count >= 3) effect.em = 24 * scale;
-      break;
-    }
-  }
-  return effect;
-}
+export { bowPartyEffects } from './damage/config/weapons/bow-party.ts';
 
 // Traveler progression is independent of the three active teammates.
 export function travelerElements(input: PartyInput, current: string) {
@@ -123,7 +96,7 @@ export function travelerElements(input: PartyInput, current: string) {
 // identify their Moon Signs, so only offer levels the current party can reach.
 const moonCharacters = new Set(['10000116', '10000119', '10000120', '10000121', '10000122',
   '10000124', '10000125', '10000126', '10000127', '10000130']);
-export function loadoutMoonSign(id: string, party: ReturnType<typeof equipmentParty>) {
+export function loadoutMoonSign(id: string, party: Pick<ReturnType<typeof equipmentParty>, 'count' | 'moon'>) {
   const min = Number(moonCharacters.has(id));
   const max = Math.min(2, min + party.count);
   return { min, max, level: Math.max(min, Math.min(max, party.moon)) };

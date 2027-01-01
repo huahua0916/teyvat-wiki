@@ -12,7 +12,7 @@ import {
   validateEnemy,
   weapons,
 } from "../app/calculator/engine.ts";
-import type { Build } from "../app/calculator/engine.ts";
+import type { Build, Enemy } from "../app/calculator/engine.ts";
 const close = (actual: number, expected: number) =>
   assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} != ${expected}`);
 const run = (b = defaultBuild(), e = defaultEnemy()) => {
@@ -20,7 +20,7 @@ const run = (b = defaultBuild(), e = defaultEnemy()) => {
   assert.deepEqual(r.errors, []);
   return r;
 };
-const row = (b: Build, id: string) => run(b).rows.find((r) => r.id === id)!;
+const row = (b: Build, id: string, e?: Enemy) => run(b, e).rows.find((r) => r.id === id)!;
 const equip = (b: Build, set: Build["artifacts"][number]["set"]) =>
   b.artifacts.slice(0, 4).forEach((a) => (a.set = set));
 
@@ -35,7 +35,9 @@ test("independent level 90 Amos R1 fixture, raw data and 16 direct damage segmen
   close(r.panel!.cr, 0.05);
   close(r.rows.find((r) => r.id === "arrow")!.nonCrit, arrow);
   close(r.rows.find((r) => r.id === "bloom")!.nonCrit, bloom);
-  close(r.totals[0]!.expected, (arrow + bloom) * (1 + 0.05 * 0.884));
+  close(r.rows.find((r) => r.id === "arrow")!.expected, arrow * (1 + 0.05 * 0.884));
+  close(r.rows.find((r) => r.id === "bloom")!.expected, bloom * (1 + 0.05 * 0.884));
+  assert.ok(!("totals" in r));
   close(r.rows.find((r) => r.id === "skillCast")!.ratio, 2.376);
   close(r.rows.find((r) => r.id === "burst")!.ratio, 1.264896);
 });
@@ -89,7 +91,7 @@ test("C1 arrow applies RES shred before Bloom; a missed arrow does not", () => {
   close(row(b, "bloom").resistance, 1.025);
   b.conditions.arrowHits = false;
   close(row(b, "bloom").resistance, 0.9);
-  close(run(b).totals[0]!.expected, row(b, "bloom").expected);
+  close(row(b, "bloom").expected, row(defaultBuild(), "bloom").expected);
   b.conditions.c1 = true;
   close(row(b, "skillCast").resistance, 1.025);
   close(row(b, "normal1").resistance, 0.9);
@@ -173,15 +175,18 @@ test("Emblem cap and solo First Great Magic self-count", () => {
   close(row(magic, "normal1").bonus, 0);
   close(run(magic).panel!.atk, run(magic).panel!.baseAtk * 1.16);
 });
-test("immune enemy and burst hit count do not imply all 50 shards hit", () => {
+test("Cryo immunity nullifies each hit and old shard counts cannot multiply a burst hit", () => {
   const e = defaultEnemy(),
     b = defaultBuild();
   e.cryoImmune = true;
-  assert.equal(run(b, e).totals[0]!.expected, 0);
+  for (const id of ["arrow","bloom"]) {
+    assert.equal(row(b, id, e).expected, 0);
+    assert.equal(row(b, id, e).reactionDamage, 0);
+  }
   assert.ok(run(b, e).rows[0]!.expected > 0);
   e.cryoImmune = false;
   e.burstHits = 10;
-  close(run(b, e).totals[3]!.expected, row(b, "burst").expected * 10);
+  close(row(b, "burst", e).expected, row(b, "burst").expected);
 });
 test("input validation rejects bad values, duplicate active affixes and impossible level states", () => {
   const b = defaultBuild();
@@ -248,7 +253,7 @@ test("bare reverse Melt uses independent 0/200 EM fixtures without adding team b
     );
   }
 });
-test("Melt includes Wanderer EM, supports independent arrow/bloom and missed arrow totals", () => {
+test("Melt includes Wanderer EM, supports independent arrow/bloom when the arrow misses", () => {
   const b = defaultBuild(),
     e = defaultEnemy();
   b.artifacts = demoArtifacts();
@@ -260,16 +265,13 @@ test("Melt includes Wanderer EM, supports independent arrow/bloom and missed arr
   const multiplier = 1.5 * (1 + (2.78 * 120) / 1520);
   close(bloom.expected, row(b, "bloom").expected * multiplier);
   close(arrow.expected, row(b, "arrow").expected);
-  close(r.totals[0]!.expected, arrow.expected + bloom.expected);
-  close(
-    r.totals[0]!.directExpected,
-    row(b, "arrow").expected + row(b, "bloom").expected,
-  );
+  close(arrow.directExpected, row(b, "arrow").expected);
+  close(bloom.directExpected, row(b, "bloom").expected);
   b.conditions.arrowHits = false;
-  close(run(b, e).totals[0]!.expected, bloom.expected);
+  close(row(b, "bloom", e).expected, bloom.expected);
   e.meltHits = ["arrow"];
   assert.equal(run(b, e).rows.find((r) => r.id === "bloom")!.reaction, "none");
-  close(run(b, e).totals[0]!.expected, row(b, "bloom").expected);
+  close(row(b, "bloom", e).expected, row(b, "bloom").expected);
 });
 test("Pyro excludes Blizzard CR even after arrow hit; preserves C1 and A1", () => {
   const b = defaultBuild(),
@@ -288,7 +290,7 @@ test("Pyro excludes Blizzard CR even after arrow hit; preserves C1 and A1", () =
   close(run(b, e).rows.find((r) => r.id === "bloom")!.cr, 0.65);
   assert.equal(run(b, e).rows.find((r) => r.id === "bloom")!.reaction, "none");
 });
-test("burst total mixes selected Melt count and direct hits; immune Cryo still zero", () => {
+test("one icicle melts at most once with legacy hit counts and Cryo immunity still nullifies damage", () => {
   const b = defaultBuild(),
     e = defaultEnemy();
   e.aura = "pyro";
@@ -305,19 +307,20 @@ test("burst total mixes selected Melt count and direct hits; immune Cryo still z
     r.rows.find((r) => r.id === "skillBloom")!.expected,
     row(b, "skillBloom").expected,
   );
-  close(r.totals[3]!.expected, base.expected * (3 * 1.5 + 7));
-  close(r.totals[3]!.crit, base.crit * (3 * 1.5 + 7));
-  close(r.totals[3]!.directExpected, base.expected * 10);
+  const burst = r.rows.find((r) => r.id === "burst")!;
+  close(burst.expected, base.expected * 1.5);
+  close(burst.crit, base.crit * 1.5);
+  close(burst.directExpected, base.expected);
   e.burstMeltHits = 0;
-  close(run(b, e).totals[3]!.expected, base.expected * 10);
+  close(row(b, "burst", e).expected, base.expected);
   e.cryoImmune = true;
-  assert.equal(run(b, e).totals[3]!.expected, 0);
+  assert.equal(row(b, "burst", e).expected, 0);
 });
 test("Melt hit selection allows omitted defaults and rejects invalid values", () => {
   const enemy = defaultEnemy();
   delete enemy.meltHits;
   delete enemy.burstMeltHits;
-  close(run(defaultBuild(), enemy).totals[0]!.expected, run().totals[0]!.expected);
+  assert.deepEqual(run(defaultBuild(), enemy).rows, run().rows);
   for (const invalid of [null, ["normal1"], ["bloom", "bloom"], "bloom"]) {
     const enemy = { ...defaultEnemy(), meltHits: invalid } as any;
     assert.ok(validateEnemy(enemy).length);
@@ -360,7 +363,10 @@ test("Superconduct level 90 independent fixture is additive, cannot crit or scal
     (sc / 0.9) * 1.1,
   );
   e.cryoImmune = true;
-  assert.equal(run(b, e).totals[0]!.expected, 0);
+  for (const id of ["arrow","bloom"]) {
+    assert.equal(row(b, id, e).expected, 0);
+    assert.equal(row(b, id, e).reactionDamage, 0);
+  }
   close(superconductDamage(1, 0, 1), 17.165606 * 1.5);
   close(superconductDamage(80, 0, 1), 1077.4437 * 1.5);
 });
@@ -391,8 +397,11 @@ test("Freeze first hit does not get Blizzard CR; subsequent bloom does, unless f
   close(r.rows.find((r) => r.id === "bloom")!.cr, 0.45);
   assert.equal(r.rows.find((r) => r.id === "arrow")!.reaction, "freeze");
   assert.equal(r.rows.find((r) => r.id === "bloom")!.reactionLabel, "冻结目标");
-  assert.equal(r.totals[0]!.reactionDamage, 0);
-  close(r.totals[0]!.expected, r.totals[0]!.directExpected);
+  for (const id of ["arrow", "bloom"]) {
+    const hit = r.rows.find(x => x.id === id)!;
+    assert.equal(hit.reactionDamage, 0);
+    close(hit.expected, hit.directExpected);
+  }
   e.freezeImmune = true;
   r = run(b, e);
   close(r.rows.find((r) => r.id === "bloom")!.cr, 0.05);
@@ -415,9 +424,11 @@ test("compound aura scenarios attribute only Ganyu reactions; unsupported trigge
   const b = defaultBuild(),
     e = defaultEnemy();
   e.aura = "pyro";
-  const melt = run(b, e).totals[0]!.expected;
+  const melt = run(b, e);
   e.aura = "burning";
-  close(run(b, e).totals[0]!.expected, melt);
+  for (const id of ["arrow", "bloom"]) {
+    close(row(b, id, e).expected, melt.rows.find(x => x.id === id)!.expected);
+  }
   e.aura = "electro_charged";
   let arrow = run(b, e).rows.find((r) => r.id === "arrow")!;
   assert.equal(arrow.reaction, "superconduct_freeze");
@@ -458,13 +469,14 @@ test("reaction eligibility, missed arrows and burst counts avoid multiplying eve
   const r = run(b, e),
     burst = r.rows.find((row) => row.id === "burst")!;
   const sc = 1446.8535 * 1.5 * 0.9;
-  close(r.totals[3]!.expected, burst.directExpected * 10 + sc * 3);
-  close(r.totals[3]!.reactionDamage, sc * 3);
-  close(r.totals[0]!.reactionDamage, sc);
+  close(burst.expected, burst.directExpected + sc);
+  close(burst.reactionDamage, sc);
+  close(row(b, "arrow", e).reactionDamage, 0);
+  close(row(b, "bloom", e).reactionDamage, sc);
   b.conditions.arrowHits = false;
-  close(run(b, e).totals[0]!.reactionDamage, sc);
+  close(row(b, "bloom", e).reactionDamage, sc);
   e.burstReactionHits = 0;
-  close(run(b, e).totals[3]!.reactionDamage, 0);
+  close(row(b, "burst", e).reactionDamage, 0);
   e.burstReactionHits = 11;
   assert.ok(validateEnemy(e).length);
   e.aura = "none";
@@ -699,7 +711,7 @@ test("solo restrictions prevent off-field, teammate, Nightsoul, Hexerei and Moon
   }
 });
 
-test("physical weapon procs use their own multipliers and remain outside action totals", () => {
+test("physical weapon procs use their own multipliers and remain separate from charged shots", () => {
   const b = defaultBuild();
   b.weaponId = 15501;
   b.refinement = 5;
@@ -707,11 +719,11 @@ test("physical weapon procs use their own multipliers and remain outside action 
   let p = r.rows.find((x) => x.id === "weapon-harp")!;
   close(p.nonCrit, r.panel!.atk * 1.25 * 0.5 * 0.9);
   close(p.expected, p.nonCrit * (1 + r.panel!.cr * r.panel!.cd));
-  close(
-    r.totals[0]!.expected,
-    r.rows.find((x) => x.id === "arrow")!.expected +
-      r.rows.find((x) => x.id === "bloom")!.expected,
-  );
+  for (const id of ["arrow", "bloom"]) {
+    const shot = r.rows.find(x => x.id === id)!;
+    close(shot.nonCrit, r.panel!.atk * shot.ratio * .5 * .9);
+    close(shot.expected, shot.nonCrit * (1 + shot.cr * shot.cd));
+  }
   b.weaponId = 15432;
   r = run(b);
   p = r.rows.find((x) => x.id === "weapon-sequence")!;

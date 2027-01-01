@@ -57,7 +57,8 @@ export function validateCharacter(value: unknown): CharacterInput {
   catch { throw new CharacterValidationError('展柜角色或装备数据不完整。'); }
 }
 export function planToCalculator(characterId: string, plan: CharacterPlan, preserveGrade = false) {
-  if (characterId !== GANYU_ID) throw new CharacterValidationError('该角色暂未接入伤害计算，可先保存配装方案。');
+  // Legacy five-piece plans are keyed by catalog ID, including both travelers.
+  if (!characterCatalog.some(c => c.id === characterId && !c.hidden)) throw new CharacterValidationError('无法识别方案对应的角色。');
   return planArtifacts(plan, preserveGrade);
 }
 export function planArtifacts(plan: CharacterPlan, preserveGrade = false) {

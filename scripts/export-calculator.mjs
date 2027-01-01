@@ -1,4 +1,5 @@
 import db from "./lib/source-db.mjs";
+import { exportCombatTalents } from "./lib/combat-talents.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { version } = createRequire(import.meta.url)("genshin-db/package.json");
@@ -38,6 +39,7 @@ const legacySets = {
 };
 const clean = (text) => (text || "").replace(/<[^>]*>/g, "");
 const archive = JSON.parse(await readFile(new URL("../app/data/catalog.json", import.meta.url), "utf8"));
+await exportCombatTalents(archive);
 const weaponImages = new Map(archive.entries.filter(entry => entry.kind === "weapons").map(entry => [Number(entry.id), entry.image]));
 const data = {
   source: `genshin-db@${version}`,

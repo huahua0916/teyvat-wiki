@@ -43,7 +43,7 @@ const { loadoutTarget } = useLoadoutNavigation();
         prefetch
         prefetch-on="interaction"
         class="calculator-mode mode-single mode-damage"
-        aria-label="单人伤害计算，当前支持甘雨"
+        aria-label="单人伤害计算，全角色试算"
       >
         <div class="mode-top">
           <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -51,13 +51,13 @@ const { loadoutTarget } = useLoadoutNavigation();
             <path d="M6 28v-3a10 10 0 0 1 20 0v3" />
           </svg>
           <span class="mode-status">
-            <span class="mobile-support">支持甘雨</span>
+            <span class="mobile-support">全角色试算</span>
             <span class="desktop-availability">已开放</span>
           </span>
         </div>
         <h3>单人伤害 <span aria-hidden="true">↗</span></h3>
         <p>装备搭配 · 伤害对比</p>
-        <small>当前支持甘雨</small>
+        <small>全角色试算</small>
       </NuxtLink>
       <button
         type="button"

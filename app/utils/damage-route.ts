@@ -1,15 +1,18 @@
 import type { LocationQuery } from 'vue-router';
 
+import { GANYU_ID } from '../domain/my-characters.ts';
+export const rosterDamagePath = '/calculator/detail';
 export const damagePath = '/calculator/ganyu';
 export type DamageView = 'single' | 'select' | 'compare';
 
-export function damageLink(uid: string, view: DamageView, keys: string[] = []) {
+export function damageLink(uid: string, view: DamageView, keys: string[] = [], avatar: string = GANYU_ID) {
   const query: Record<string, string> = { uid };
   if (view === 'single') query.set = keys[0]!;
   else {
     query.view = view;
     if (keys.length) query.sets = keys.join(',');
   }
+  if (avatar !== GANYU_ID) return { path:rosterDamagePath, query:{...query, avatar} as Record<string,string> };
   return { path: damagePath, query };
 }
 

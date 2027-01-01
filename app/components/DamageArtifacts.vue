@@ -1,4 +1,7 @@
 <script setup>
+import DamageConditionList from './DamageConditionList.vue';
+import { artifactGroups } from '~/calculator/damage/config/artifacts/groups';
+import { artifactBenefitLines, artifactPassiveLines } from '~/calculator/damage/config/artifacts/benefits';
 import { computed, ref, nextTick, h, toRaw } from 'vue';
 import { slots, emptyArtifacts, mainStats, statLabels as artifactLabels } from '~/calculator/engine';
 import { setById } from '~/calculator/ganyu/combat.js';
@@ -22,12 +25,18 @@ import {
 import { loadoutArtifactSets as allSets } from '~/calculator/loadout';
 import { GANYU_ID } from '~/domain/my-characters';
 
-const props = defineProps({ wearing: Array, suits: Array, values: Object, changed: Array, previous: Object });
+const props = defineProps({ actorId: { type:String, default:GANYU_ID }, element: { type:String, default:'cryo' }, wearing: Array, suits: Array, panel: Object, values: Object, changed: Array, previous: Object });
 const emit = defineEmits(['change']);
 const imageUrl = usePublicImageUrl();
 const shortSet = (id) => relicSetShortName(setById.get(id)?.name || '');
 const wearing = computed(() => props.wearing);
-const suits = computed(() => props.suits);
+const suits = computed(() => props.suits.map(g => {
+  const groupedNote = g.note && g.items.some(c => artifactGroups[c.key]);
+  const items = g.items.map(c => ({ ...c, lines: artifactBenefitLines(c, props.panel) }));
+  if (groupedNote) items[0].lines = [g.note];
+  const passive = g.effects.some(e => e.pieces === 4) ? artifactPassiveLines(g.set.id, props.panel) : [];
+  return { ...g, items, groupedNote, passive };
+}));
 const clone = (item) => structuredClone(toRaw(item));
 function RelicIcon({ id, slot = 0, rank }) {
   const image = relicEntries[id]?.pictures[slot];
@@ -84,7 +93,7 @@ const placement = computed(() => {
 const plan = computed(() => {
   if (!isBundle.value || combo.value.length !== (modePair.value ? 2 : 1)) return null;
   const draft = { artifacts: clone(wearing.value) };
-  combo.value.forEach((id, k) => applyBundle(draft, id, GANYU_ID, 'cryo', placement.value[k]));
+  combo.value.forEach((id, k) => applyBundle(draft, id, props.actorId, props.element, placement.value[k]));
   return draft.artifacts;
 });
 // allSets already follows the artifact archive's default order.
@@ -204,7 +213,7 @@ function listChoose(id) {
   if (!equipped(p) || p.set === 'none') {
     const b = { artifacts: emptyArtifacts() };
     if (setById.get(id).slots.length === 5) {
-      applyBundle(b, id, GANYU_ID, 'cryo');
+      applyBundle(b, id, props.actorId, props.element);
       piece.value = b.artifacts[i];
     } else {
       p.set = id;
@@ -341,40 +350,56 @@ function changeAmount(c, e) {
       :key="g.set.id"
     >
       <div v-if="suits.length > 1" class="relic-subtitle">{{ g.title }}</div>
-      <label v-for="c in g.items" :key="c.key" class="setting relic-control" :data-edited="values[c.key]!==previous[c.key]">
-        <span
-          ><b>{{ c.label }}</b
-          ><small v-if="c.hint">{{ c.hint }}</small></span
-        >
-        <input
-          v-if="c.max === 1"
-          type="checkbox"
-          role="switch"
-          :aria-label="c.label"
-          :disabled="c.locked"
-          :checked="!!values[c.key]"
-          @change="$emit('change', 'equipment', c.key, +$event.target.checked)"
-        />
-        <input
-          v-else-if="c.max > 100"
-          class="amount"
-          type="number"
-          :min="0"
-          :max="c.max"
-          :value="values[c.key]"
-          :disabled="c.locked"
-          :aria-label="c.label"
-          @change="changeAmount(c, $event)"
-          @keydown.enter="$event.target.blur()"
-        />
-        <AppSelect v-else compact fit-options search-mode="off" :label="c.label"
-          :model-value="values[c.key]" :disabled="c.locked"
-          :options="Array.from({ length: c.max + 1 }, (_, value) => ({
-            value, label: c.choices?.[value] ?? value + (c.key === 'reverie' ? ' 档' : ' 层'),
-          }))"
-          @change="$emit('change', 'equipment', c.key, $event)" />
-      </label>
-      <p v-if="g.note" class="relic-note">{{ g.note }}</p>
+      <DamageConditionList :rows="g.items" :links="artifactGroups">
+        <template #default="{ row: c, sub, expanded }">
+          <label :data-key="c.key" class="setting relic-control" :data-edited="values[c.key]!==previous[c.key]">
+            <span>
+              <b>{{ sub?.label ?? c.label }}</b>
+              <small v-if="sub?.hint ?? c.singleHint ?? c.hint">{{ sub?.hint ?? c.singleHint ?? c.hint }}</small>
+              <template v-if="!expanded">
+                <small v-for="line in c.lines" :key="line" class="current-benefit" :data-benefit="c.key">{{ line }}</small>
+              </template>
+            </span>
+            <input
+              v-if="c.max === 1 && !c.choices"
+              type="checkbox"
+              role="switch"
+              :aria-label="c.label"
+              :disabled="c.locked"
+              :checked="!!values[c.key]"
+              @change="$emit('change', 'equipment', c.key, +$event.target.checked)"
+            />
+            <input
+              v-else-if="c.max > 100"
+              class="amount"
+              type="number"
+              :min="0"
+              :max="c.max"
+              :value="values[c.key]"
+              :disabled="c.locked"
+              :aria-label="c.label"
+              @change="changeAmount(c, $event)"
+              @keydown.enter="$event.target.blur()"
+            />
+            <AppSelect v-else compact fit-options search-mode="off" :label="c.label"
+              :model-value="values[c.key]" :disabled="c.locked"
+              :options="Array.from({ length: c.max + 1 }, (_, value) => ({
+                value, label: c.choices?.[value] ?? value + (c.unit ?? (c.key === 'reverie' ? ' 档' : ' 层')),
+                disabled: value > (c.limit ?? c.max),
+              }))"
+              @change="$emit('change', 'equipment', c.key, $event)" />
+          </label>
+        </template>
+        <template #benefits="{ rows }">
+          <div v-if="rows[0].lines.length" class="condition-benefits" aria-live="polite">
+            <small v-for="line in rows[0].lines" :key="line" class="current-benefit" :class="{ 'relic-note': g.groupedNote }" :data-benefit="rows[0].key">{{ line }}</small>
+          </div>
+        </template>
+      </DamageConditionList>
+      <p v-if="g.note && !g.groupedNote" class="relic-note">{{ g.note }}</p>
+      <div v-if="g.passive.length" class="condition-benefits" aria-live="polite">
+        <small v-for="line in g.passive" :key="line" class="current-benefit" :data-benefit="g.set.id">{{ line }}</small>
+      </div>
       <div v-for="eff of g.effects" class="effect" :key="eff.pieces">
         <b>{{ eff.pieces }} 件套</b><span>{{ eff.description }}</span>
       </div>
@@ -555,3 +580,12 @@ function changeAmount(c, e) {
     </section>
   </DamageDialog>
 </template>
+
+<style scoped>
+:is(.setting,.condition-benefits) small.current-benefit {
+  display: block;
+  color: var(--y-link);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+</style>

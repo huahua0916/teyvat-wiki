@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { effectScope } from 'vue';
-import { calculate, defaultBuild, demoArtifacts, talentTableMax, weapons } from '../app/calculator/engine.ts';
-import { activeArtifactSets, buffValues, equipmentBuffControls, fullBuffDamage, equipmentParty, migrateBowConditions, restoreEnemy } from '../app/calculator/ganyu/combat.js';
+import { effectScope, nextTick } from 'vue';
+import { calculate, defaultBuild, demoArtifacts, sets, talentTableMax, weapons } from '../app/calculator/engine.ts';
+import { activeArtifactSets, buffValues, comparisonBuffControls, equipmentBuffControls, fullBuffDamage, equipmentParty, migrateBowConditions, restoreEnemy, sharedBuffControls } from '../app/calculator/ganyu/combat.js';
+import { partyRequirementsFor } from '../app/calculator/ganyu/talent-groups.js';
 import { trialActor, trialRolls } from '../app/calculator/ganyu/damage-trial.ts';
-import { passiveLayout, readStacks, weaponCounts } from '../app/calculator/ganyu/damage-weapon.js';
-import { passiveBreakdown } from '../app/calculator/ganyu/passive-tables.js';
+import { energyOptions, passiveLayout, readStacks, weaponCounts } from '../app/calculator/ganyu/damage-weapon.js';
+import { artifactPassiveTables, passiveBreakdown } from '../app/calculator/ganyu/passive-tables.js';
 import { applyBundle } from '../app/calculator/ganyu/artifact-edit.js';
 import { showcaseLoadout } from '../app/calculator/ganyu/showcase-build.js';
 import { normalizeShowcase } from '../app/domain/normalize-showcase.ts';
@@ -133,12 +134,22 @@ test('single report separates transformative reactions and traces actual direct 
   assert.equal(reactions.length, 1);
   const reaction = reactions[0];
   assert.equal(arrow.expected + reaction.expected, arrow.raw.expected);
+  for (const id of ['skillCast', 'skillBloom', 'burst']) {
+    const hit = rows.find(row => row.id === id);
+    assert.equal(hit.reactionTag, '');
+    assert.equal(hit.reactionLabel, '超导');
+    assert.equal(hit.reaction, reaction.expected);
+    for (const metric of ['expected', 'crit', 'nonCrit']) {
+      assert.equal(hit[metric], hit.raw[metric] - hit.reaction, id + ' ' + metric);
+    }
+  }
   const proc = damageDetails(reaction, false, false);
   assert.equal(proc.sides[0].formula.length, 1);
   assert.ok(!proc.keys.includes('crit') && !proc.keys.includes('def'));
   assert.ok(appliedList(reaction, proc.sides[0], true).length);
   const direct = damageDetails(arrow, false, false);
-  assert.equal(direct.sides[0].formula.length, 3);
+  assert.deepEqual(direct.sides[0].formula.map(([title]) => title), ['期望伤害', '暴击伤害']);
+  assert.doesNotMatch(JSON.stringify(direct.sides[0].formula), /非暴击/);
   assert.equal(direct.sides[0].expected, arrow.expected);
   s.switchMode(true);
   s.chooseHit(reaction);
@@ -146,26 +157,35 @@ test('single report separates transformative reactions and traces actual direct 
   assert.ok(s.gains.value[3].delta > 0);
 });
 
-test('damage reports share unrounded charged hits and never total unrelated actions', () => {
+test('Ganyu single and comparison rows show independent arrows, blooms and reactions', () => {
   const a = defaultBuild();
   const saved = structuredClone(a);
   const build = damageBuild(a);
   assert.deepEqual(a, saved);
   assert.equal(damageBuild({...a, weaponId:0}), undefined);
-  for (const aura of ['none','pyro','electro']) for (const arrowHits of [0,1]) {
-    const current = {...build, sharedBuffs:{arrowHits}};
+  for (const [aura, bloomElectro] of [['none',0],['pyro',0],['electro',0],['electro',1]]) for (const arrowHits of [0,1]) {
+    const current = {...build, sharedBuffs:{arrowHits,bloomElectro}};
     const result = fullBuffDamage(current, restoreEnemy({aura}), current, equipmentParty({partyElements:[]}));
     const groups = damageGroups(result, !!arrowHits);
     const rows = groups.flatMap(g => g.rows);
-    assert.deepEqual(rows.filter(r => r.total).map(r => r.id), ['chargedTotal']);
+    assert.ok(!('totals' in result));
+    assert.deepEqual(groups[0].rows.map(r => r.id), ['arrow','bloom']);
     assert.deepEqual(groups.filter(g => g.secondary).map(g => g.rows.length), [6,2,3]);
-    const [total, arrow, bloom] = groups[0].rows;
+    const [arrow, bloom] = groups[0].rows;
     assert.equal(arrow.missed, !arrowHits);
     assert.equal(bloom.kind, '冰伤');
     assert.equal(rows.find(r => r.id === 'normal1').kind, '物伤');
-    for (const key of ['expected','crit','nonCrit']) {
-      const sum = (arrowHits ? arrow[key] + arrow.reaction : 0) + bloom[key] + bloom.reaction;
-      assert.ok(Math.abs(total[key] - sum) < 1e-7, aura + ' ' + key);
+    assert.equal(bloom.reactionTag, aura === 'pyro' ? '融化' : '');
+    assert.equal(arrow.reactionTag, aura === 'pyro' && arrowHits ? '融化' : '');
+    if (aura === 'electro') {
+      assert.ok(arrow.reaction > 0);
+      assert.equal(bloom.reaction > 0, !arrowHits || !!bloomElectro);
+    }
+    for (const hit of [arrow, bloom]) {
+      const raw = result.rows.find(r => r.id === hit.id);
+      for (const key of ['expected','crit','nonCrit']) {
+        assert.equal(hit[key], raw[key] - raw.reactionDamage, aura + ' ' + key);
+      }
     }
   }
   assert.equal(relativeDamage(90,100), '-10.0%');
@@ -173,13 +193,15 @@ test('damage reports share unrounded charged hits and never total unrelated acti
   assert.equal(relativeDamage(100,0), '—');
 });
 
-test('Hamayumi with Finale uses the same energy state for the two charged hits and their total', () => {
+test('Hamayumi with Finale evaluates both charged hits in the same full energy state', () => {
   const build = {...defaultBuild(), weaponId:15414,
     artifacts: demoArtifacts().map(piece => ({...piece, set:'15040'})),
     equipmentBuffs: {fullEnergy:1, finaleZero:1}};
   const result = fullBuffDamage(build, restoreEnemy(), build, equipmentParty({partyElements:[]}));
-  const [total, arrow, bloom] = damageGroups(result, true)[0].rows;
-  for (const metric of ['expected','crit','nonCrit']) assert.equal(total[metric], arrow[metric]+bloom[metric]);
+  const full = { ...build, equipmentBuffs: { fullEnergy:1, finaleZero:0 } };
+  const ref = fullBuffDamage(full, restoreEnemy(), full, equipmentParty({partyElements:[]}));
+  assert.ok(!('totals' in result));
+  assert.deepEqual(damageGroups(result, true)[0].rows, damageGroups(ref, true)[0].rows);
 });
 
 test('artifact details only include the thresholds reached by each set', () => {
@@ -211,15 +233,266 @@ test('effective burst and skill levels are used verbatim at C6 and level 100', (
   }
 });
 
-test('teammate elements change an equipped passive and both builds use the same enemy', () => {
-  const build = {...defaultBuild(), talentMode:'effective'};
-  const enemy = restoreEnemy({level:105, cryoRes:50});
+test('team settings never supply weapon conditions in comparison at any refinement', () => {
+  const enemy = restoreEnemy({ level: 105, cryoRes: 50 });
   const solo = equipmentParty({});
-  const party = equipmentParty({partyElements:['冰','冰','火']});
-  const arrow = (loadout, team) => fullBuffDamage(loadout, enemy, build, team).rows.find(r=>r.id==='arrow').crit;
-  assert.equal(arrow(build,solo),arrow(build,party));
-  const magic = {...build,weaponId:15512};
-  assert.ok(arrow(magic,party)>arrow(magic,solo));
+  // Mixed teammates trigger all six party-sensitive bows without a resonance.
+  const party = equipmentParty({ partyElements: ['冰', '火'], partyTraits: { moon: 2, energy: 200, natlan: 1 } });
+  for (const w of weapons) for (let refinement = 1; refinement <= w.maxRefinement; refinement++) {
+    const b = { ...defaultBuild(), weaponId: w.id, refinement, weaponAscension: w.maxAscension,
+      weaponLevel: w.maxAscension === 6 ? 90 : 70 };
+    const first = fullBuffDamage(b, enemy, b, solo);
+    const other = fullBuffDamage(b, enemy, b, party);
+    assert.deepEqual(first.errors, [], w.name);
+    assert.deepEqual(other.panel, first.panel, w.name);
+    assert.deepEqual(other.rows, first.rows, w.name);
+    assert.deepEqual(comparisonBuffControls(b, solo), comparisonBuffControls(b, party), w.name);
+    assert.deepEqual(partyRequirementsFor([b]), { elements: true, moon: false });
+  }
+});
+
+test('甘雨全部套装的试算条件与增益独立于队友元素及月兆', () => {
+  const solo = equipmentParty({});
+  // Leave one slot empty so that no party resonance modifies the damage.
+  const party = equipmentParty({ partyElements: ['冰', '火'], partyTraits: { moon: 2, witch: 1 } });
+  const enemy = restoreEnemy({ aura: 'pyro' });
+  for (const set of sets.filter(s => s.id !== 'none')) {
+    const b = defaultBuild();
+    for (const slot of set.slots) b.artifacts[slot].set = set.id;
+    for (const equipmentBuffs of [{}, { ptGildedSame: 1, ptGildedOther: 2, ptMoonCritLevel: 1, ptMoonEMLevel: 1, ptTroupe: 1, ptHusk: 4 }]) {
+      const build = { ...b, equipmentBuffs };
+      const first = fullBuffDamage(build, enemy, build, solo);
+      const other = fullBuffDamage(build, enemy, build, party);
+      assert.deepEqual(first.errors, [], set.name);
+      assert.deepEqual(other.panel, first.panel, set.name);
+      assert.deepEqual(other.rows, first.rows, set.name);
+      assert.deepEqual(comparisonBuffControls(build, solo), comparisonBuffControls(build, party), set.name);
+    }
+  }
+});
+
+test('party bows share the same manual inputs in Ganyu detail and comparison', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const build = defaultBuild();
+  const setup = damageSetup({ a: build });
+  let latest;
+  const session = scope.run(() => useSingleSession({ build, setup }, (_, value) => { latest = value }));
+  const solo = equipmentParty({});
+  const party = equipmentParty({ partyElements: ['冰', '水'] });
+  for (const [weaponId, settings] of [
+    [15512, { magicHand: 3 }], [15514, { vulture: 2 }], [15431, { chain: 3 }],
+    [15435, { stoneSame: 2, stoneOther: 1 }], [15416, { totalEnergy: 315 }], [15433, { netMoon: 2 }],
+  ]) {
+    session.adjust('bow', 'id', weaponId);
+    for (const [key, value] of Object.entries(settings)) session.adjust('stacks', key, value);
+    await nextTick();
+    const b = { ...session.build.value, equipmentBuffs: latest.equipment };
+    const [weapon] = comparisonBuffControls(b, party);
+    const values = buffValues([weapon], b.equipmentBuffs);
+    for (const [key, value] of Object.entries(settings)) assert.equal(values[key], value, key);
+    assert.equal(weapon.note, session.result.value.gear.note);
+    const comparison = fullBuffDamage(b, latest.enemy, b, party);
+    const minimum = { ...b, equipmentBuffs: {} };
+    const unbuffed = fullBuffDamage(minimum, latest.enemy, minimum, solo);
+    assert.notDeepEqual(comparison.rows, unbuffed.rows, String(weaponId));
+    assert.deepEqual(comparison.rows, fullBuffDamage(b, latest.enemy, b, solo).rows);
+    assert.deepEqual(comparison.rows, session.result.value.r.rows.map(({ trace, ...row }) => row));
+  }
+  assert.deepEqual(setup.equipment, {}, 'trial changes must not modify the initial settings');
+});
+
+test('manual bow limits are enforced independently of artifact counts, moon sign and resonance', () => {
+  const base = defaultBuild();
+  const enemy = restoreEnemy();
+  const solo = equipmentParty({});
+  const control = (weaponId, key, equipmentBuffs = {}) => {
+    const [weapon] = comparisonBuffControls({ ...base, weaponId, equipmentBuffs }, solo);
+    return weapon.items.find(c => c.key === key);
+  };
+  assert.equal(control(15512, 'magicHand').min, 1);
+  assert.equal(control(15416, 'totalEnergy').min, 60);
+  assert.equal(control(15435, 'stoneOther', { stoneSame: 2 }).max, 1);
+  assert.equal(control(15435, 'stoneSame', { stoneOther: 3 }).max, 0);
+  const set = id => base.artifacts.map(a => ({ ...a, set: id }));
+  const snare = { ...base, weaponId: 15433, artifacts: set('15042'), equipmentBuffs: { snare: 1, netMoon: 0 } };
+  assert.equal(partyRequirementsFor([snare]).moon, false);
+  const moon = equipmentParty({ partyElements: ['冰', '火'], partyTraits: { moon: 2 } });
+  const em = (b, p) => fullBuffDamage(b, enemy, b, p).panel.em;
+  assert.equal(em(snare, moon), em(snare, solo));
+  const noSetMoon = { ...snare, equipmentBuffs: { ...snare.equipmentBuffs, ptMoonEMLevel: 0 } };
+  assert.equal(em(snare, solo) - em(noSetMoon, moon), 120);
+  const full = { ...snare, equipmentBuffs: { ...snare.equipmentBuffs, netMoon: 2 } };
+  assert.equal(em(full, moon) - em(snare, moon), 60);
+  assert.equal(em(full, solo) - em(snare, solo), 60);
+  const magic = { ...base, weaponId: 15512, artifacts: set('15026'), equipmentBuffs: { magicHand: 3 } };
+  const pyro = equipmentParty({ partyElements: ['火', '火', '冰'] });
+  const atkRate = p => {
+    const { atk, baseAtk } = fullBuffDamage(magic, enemy, magic, p).panel;
+    return atk / baseAtk;
+  };
+  assert.ok(Math.abs(atkRate(pyro) - atkRate(solo) - 0.25) < 1e-8, 'only Pyro resonance changes attack');
+  assert.equal(em(magic, pyro), em(magic, solo));
+});
+
+test('甘雨饰金之梦人数上限、触发开关、档位提示和实际增益一致', () => {
+  const b = defaultBuild();
+  b.weaponId = 15435;
+  for (const piece of b.artifacts.slice(0, 4)) piece.set = '15026';
+  const enemy = restoreEnemy({ aura: 'pyro' }), solo = equipmentParty({});
+  function run(picks) {
+    const build = { ...b, equipmentBuffs: { stoneSame: 2, stoneOther: 1, ...picks } };
+    const controls = comparisonBuffControls(build, solo);
+    const values = buffValues(controls, build.equipmentBuffs);
+    const suit = controls.find(g => g.set?.id === '15026');
+    const tables = artifactPassiveTables(suit.set, values, solo, enemy);
+    const panel = fullBuffDamage(build, enemy, build, solo).panel;
+    return { panel, tables, values, items: suit.items };
+  }
+  const initial = run({});
+  assert.equal(initial.values.ptGilded, 1);
+  assert.deepEqual(initial.tables.map(t => t.current), [0, 0]);
+  for (let first = 0; first <= 3; first++) for (let second = 0; second <= 3; second++) {
+    const picks = { ptGildedSame: first, ptGildedOther: second };
+    const { panel, tables, values, items } = run(picks);
+    const other = Math.min(second, 3 - first);
+    assert.deepEqual(tables.map(t => t.current), [first, other]);
+    assert.deepEqual([values.stoneSame, values.stoneOther], [2, 1]);
+    assert.deepEqual([values.ptGildedSame, values.ptGildedOther], [first, other]);
+    const [sameField, otherField] = items.filter(c => c.choices);
+    assert.deepEqual([sameField.limit, otherField.limit], [3 - other, 3 - first]);
+    assert.ok(sameField.hint.endsWith('当前 +' + first * 14 + '%'));
+    assert.ok(otherField.hint.endsWith('当前 +' + other * 50));
+    assert.ok(Math.abs(panel.atk - initial.panel.atk - first * .14 * panel.baseAtk) < 1e-8);
+    assert.equal(panel.em - initial.panel.em, other * 50);
+    const off = run({ ...picks, ptGilded: 0 });
+    assert.deepEqual(off.panel, initial.panel);
+    assert.deepEqual(off.tables.map(t => t.current), [null, null]);
+    assert.deepEqual([off.values.ptGildedSame, off.values.ptGildedOther], [first, other]);
+  }
+  assert.deepEqual(run({ ptGildedSame: -1, ptGildedOther: 9 }).tables.map(t => t.current), [0, 3]);
+  b.artifacts[0].set = 'none';
+  assert.ok(!comparisonBuffControls(b, solo).some(g => g.items.some(c => c.key.startsWith('ptGilded'))));
+});
+
+test('甘雨饰金沿用旧触发开关，单套还原、词条模拟和对比不串用悬黎千钧的队友人数', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const build = { ...defaultBuild(), weaponId: 15435, equipmentBuffs: { ptGilded: 0 } };
+  for (const piece of build.artifacts.slice(0, 4)) piece.set = '15026';
+  const setup = damageSetup({ a: build, partyElements: ['冰','火'], enemy: { aura: 'pyro' } });
+  let latest;
+  const s = scope.run(() => useSingleSession({ build, setup }, (_, value) => { latest = value }));
+  const panel = () => s.result.value.r.panel;
+  const base = panel();
+  assert.equal(s.result.value.ev.ptGilded, 0);
+  assert.equal(s.result.value.ev.ptGildedSame, 0);
+  s.adjust('equipment', 'ptGildedSame', 1);
+  s.adjust('equipment', 'ptGildedOther', 2);
+  assert.deepEqual(panel(), base);
+  s.adjust('equipment', 'ptGilded', 1);
+  assert.equal(panel().em, base.em + 100);
+  assert.ok(s.dirty.value.artifact && !s.dirty.value.weapon && !s.dirty.value.party);
+  s.capture();
+  s.adjust('stacks', 'stoneSame', 3);
+  s.adjust('partyElements', 0, '草');
+  s.adjust('equipment', 'ptGildedOther', 1);
+  s.resetSection('party');
+  assert.equal(panel().em, base.em + 3 * 64 + 50);
+  s.resetSection('artifact');
+  assert.equal(panel().em, base.em + 3 * 64 + 100);
+  s.switchMode(true);
+  s.editRoll(s.simRows.value.find(row => row.k === 'em'), 1);
+  assert.equal(s.baseline.value.r.panel.em, base.em + 3 * 64 + 100);
+  assert.ok(panel().em > s.baseline.value.r.panel.em);
+  await nextTick();
+  const comparison = { ...build, equipmentBuffs: latest.equipment };
+  assert.deepEqual(fullBuffDamage(comparison, latest.enemy, comparison, equipmentParty(latest)).panel, s.baseline.value.r.panel);
+  s.resetAll();
+  assert.deepEqual(panel(), base);
+  assert.deepEqual(build.equipmentBuffs, { ptGilded: 0 });
+});
+
+test('Ganyu four-piece trials own separate Moonsign levels and trigger switches with or without allies', () => {
+  const enemy = restoreEnemy();
+  for (const [id, trigger, stat, gain] of [['15041', 'ptMoonCrit', 'cr', .15], ['15042', 'ptMoonEM', 'em', 60]]) {
+    const b = defaultBuild();
+    for (const piece of b.artifacts.slice(0,4)) piece.set = id;
+    const key = trigger + 'Level';
+    for (const p of [equipmentParty({}), equipmentParty({partyElements:['火','水'], partyTraits:{moon:1}})]) {
+      const run = equipmentBuffs => fullBuffDamage({...b, equipmentBuffs}, enemy, b, p).panel[stat];
+      const base = run({[trigger]: 0});
+      assert.ok(Math.abs(run({}) - base - 2 * gain) < 1e-8);
+      for (const level of [0,1,2]) {
+        const picks = {[key]: level};
+        assert.ok(Math.abs(run(picks) - base - level * gain) < 1e-8);
+        assert.equal(run({...picks, [trigger]:0}), base);
+        const block = comparisonBuffControls({...b, equipmentBuffs:picks}, p).find(g => g.set?.id === id);
+        const values = buffValues([block], picks);
+        assert.equal(values[key], level);
+        assert.equal(values[trigger], level ? 1 : undefined);
+        assert.equal(artifactPassiveTables(block.set, values, p, enemy)[0].current, level);
+      }
+    }
+    b.artifacts[0].set = 'none';
+    assert.equal(comparisonBuffControls(b,equipmentParty({})).some(g=>g.items.some(c=>c.key===key)), false);
+  }
+});
+
+test('Ganyu artifact Moonsign is captured as gear and survives party resets and roll simulations', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const build = defaultBuild();
+  build.weaponId = 15433;
+  for (const p of build.artifacts.slice(0,4)) p.set = '15042';
+  const setup = damageSetup({ a:build, enemy: { aura:'pyro' }, partyTraits:{moon:0} });
+  let latest;
+  const s = scope.run(() => useSingleSession({ build, setup }, (_, value) => { latest = value }));
+  const em = () => s.result.value.r.panel.em;
+  const shown = () => s.stats.value.find(row => row.key === 'em');
+  const full = em();
+  assert.equal(shown().value, String(Math.round(full)));
+  s.adjust('equipment', 'ptMoonEMLevel', 1);
+  assert.equal(em(), full - 60);
+  assert.equal(shown().diff, '−60');
+  assert.equal(shown().prior, String(Math.round(full)));
+  assert.equal(s.dirty.value.artifact, true);
+  assert.equal(s.dirty.value.party, false);
+  assert.equal(s.baseline.value.r.panel.em, full);
+  s.capture();
+  s.adjust('partyElements', 0, '水');
+  s.adjust('equipment', 'ptMoonEMLevel', 0);
+  s.resetSection('party');
+  assert.equal(em(), full - 120);
+  s.adjust('stacks','netMoon',2);
+  assert.equal(em(), full - 60);
+  s.resetSection('artifact');
+  assert.equal(em(), full);
+  assert.equal(s.result.value.ev.ptMoonEMLevel, 1);
+  assert.equal(s.now.value.stacks.netMoon, 2);
+  s.switchMode(true);
+  s.editRoll(s.simRows.value.find(row=>row.k==='em'), 1);
+  assert.equal(s.baseline.value.r.panel.em, full);
+  assert.ok(em() > full);
+  await nextTick();
+  assert.equal(latest.equipment.ptMoonEMLevel, 1);
+  assert.equal(latest.equipment.netMoon, 2);
+  s.resetAll();
+  assert.equal(s.result.value.ev.ptMoonEMLevel, 2);
+  assert.equal(s.now.value.stacks.netMoon, 0);
+});
+
+test('energy options include the exact weapon range and custom amount once', () => {
+  assert.deepEqual(energyOptions(135, 215, 193), [
+    { n:135, text:'135 点' }, { n:160, text:'160 点' }, { n:180, text:'180 点' },
+    { n:193, text:'193 点' }, { n:200, text:'200 点' }, { n:215, text:'215 点' },
+    { n:'custom', text:'自定义…' },
+  ]);
+  assert.deepEqual(energyOptions(180, 200, 180).map(o => o.n), [180, 200, 'custom']);
+  const [energy] = bowLayout(15416, 1, {}, { totalEnergy: 315 }).fields;
+  assert.ok(energy.energy);
+  assert.deepEqual([energy.min, energy.max], [60, 360]);
+  assert.deepEqual(energy.options, energyOptions(60, 360, 315));
 });
 
 test('showcase resolves raw rolls, preserves empty slots and imports effective talent levels', () => {
@@ -276,6 +549,16 @@ test('weapon ranking matches individual hits at every supported refinement', () 
     assert.equal(result.expected, direct.expected - direct.reactionDamage, result.key);
     assert.equal(result.critical, direct.crit - direct.reactionDamage, result.key);
   }
+});
+
+test('a legacy per-bow ranking preset changes only the weapon, never party resonance', () => {
+  const reference = { a: defaultBuild(), enemy: restoreEnemy(), partyElements: [] };
+  const key = '15514:1';
+  const rank = prefs => weaponRanking(reference, [key], 'bloom', 'current', prefs).rows[0].expected;
+  const old = rank({ weaponParties: { 15514: { partyElements: ['火', '火', '冰'] } } });
+  assert.equal(old, rank({ buffs: { [key]: { vulture: 2 } } }));
+  assert.ok(old > rank());
+  assert.deepEqual(reference.partyElements, []);
 });
 
 test('ideal ranking exchanges ten points of hit crit rate for twenty points of crit damage', () => {
@@ -378,18 +661,97 @@ test('manual bow stacks never create a teammate, consume resonance or change art
   }
 });
 
-test('every bow renders valid passive controls and benefits for each refinement', () => {
-  const party=equipmentParty({});
-  for(const w of weapons) for(let r=1;r<=w.maxRefinement;r++){
-    const b={...defaultBuild(),weaponId:w.id,refinement:r};
-    const gear=equipmentBuffControls(b,party).find(g=>g.weapon);
-    const ev=buffValues([gear],{});
-    const stacks=readStacks();
-    const layers=passiveBreakdown(w,r,ev,weaponCounts(w.id,stacks)??party,100,true);
-    const layout=passiveLayout(w,r,stacks,{gear,ev,layers});
-    for(const entry of layout.fields){
-      assert.ok(entry.options.some(o=>o.n===entry.value), w.name+' '+entry.key);
+function bowLayout(weaponId, refinement, equipmentBuffs = {}, stackValues = {}) {
+  const w = weapons.find(w => w.id === weaponId);
+  const b = { ...defaultBuild(), weaponId, refinement, equipmentBuffs };
+  const party = equipmentParty({});
+  const gear = equipmentBuffControls(b, party).find(g => g.weapon);
+  const ev = buffValues([gear], equipmentBuffs);
+  const stacks = readStacks(stackValues);
+  const layers = passiveBreakdown(w, refinement, ev, weaponCounts(weaponId, stacks) ?? party, 100, true);
+  return passiveLayout(w, refinement, stacks, { gear, ev, layers });
+}
+
+test('Ganyu controls explain attack, reaction, weapon and set conditions in both views', () => {
+  const build = { ...defaultBuild(), constellation: 6 };
+  const party = equipmentParty({ partyElements: ['冰', '火', '水'], partyTraits: { moon: 2 } });
+  const hints = new Map();
+  function check(items) {
+    for (const { key, hint, label, locked } of items) {
+      assert.ok(hint?.trim() && hint !== label, key);
+      if (locked) assert.match(hint, /治疗/);
+      else hints.set(key, hint);
     }
-    assert.doesNotMatch(JSON.stringify(layout),/NaN|undefined/, w.name);
+  }
+  for (const aura of ['pyro', 'electro']) {
+    sharedBuffControls(build, restoreEnemy({ aura })).forEach(g => check(g.items));
+  }
+  for (const { id } of sets) {
+    const artifacts = build.artifacts.map(a => ({ ...a, set: id }));
+    for (const weaponId of [15303, 15502]) {
+      equipmentBuffControls({ ...build, artifacts, weaponId }, party).forEach(g => check(g.items));
+    }
+  }
+  const healing = build.artifacts.map(a => ({ ...a, set: '10010' }));
+  for (const { id } of weapons) {
+    check(bowLayout(id, 1).fields);
+    const gear = equipmentBuffControls({ ...build, weaponId: id, artifacts: healing }, party);
+    check(gear.find(g => g.weapon).items);
+  }
+  assert.match(hints.get('c1'), /绽发/);
+  assert.match(hints.get('c4'), /3 秒/);
+  assert.match(hints.get('bloomPyro'), /融化/);
+  assert.match(hints.get('bloomElectro'), /超导/);
+  assert.match(hints.get('heartGrace'), /4 秒/);
+  assert.match(hints.get('finaleNormal'), /爆发/);
+  assert.match(hints.get('finaleBurst'), /普攻/);
+});
+
+test('every bow separates unconditional effects from controls at every refinement', () => {
+  for (const w of weapons) for (let r = 1; r <= w.maxRefinement; r++) {
+    const scale = 1 + (r - 1) / 4;
+    const pct = n => '+' + n * scale + '%';
+    const expected = {
+      15402: [pct(24)], 15405: [pct(40), '−10%'], 15414: [pct(16), pct(12)],
+      15437: [pct(20)], 15501: [pct(20)], 15502: [pct(12)], 15503: ['+' + 60 * scale],
+      15507: [pct(12)], 15508: [pct(16)], 15509: [pct(20)], 15511: [pct(12)],
+      15512: [pct(16)], 15516: [pct(16)],
+    };
+    const layout = bowLayout(w.id, r);
+    assert.deepEqual(layout.fixed.map(([, value]) => value), expected[w.id] ?? [], w.name);
+    for (const entry of layout.fields) {
+      assert.ok(entry.options.some(o => o.n === entry.value), w.name + ' ' + entry.key);
+      const other = entry.options.find(o => !o.disabled && o.n !== entry.value && o.n !== 'custom');
+      if (!other) continue;
+      const change = { [entry.key]: other.n };
+      const updated = entry.source === 'stacks' ? bowLayout(w.id, r, {}, change) : bowLayout(w.id, r, change);
+      assert.deepEqual(updated.fixed, layout.fixed, w.name + ' ' + entry.key);
+      assert.doesNotMatch(JSON.stringify(updated), /NaN|undefined/, w.name);
+    }
+    assert.doesNotMatch(JSON.stringify(layout), /NaN|undefined/, w.name);
+  }
+});
+
+test('Amos, Hamayumi and Aqua only show incremental damage below fixed passives', () => {
+  for (let r = 1; r <= 5; r++) {
+    const scale = 1 + (r - 1) / 4;
+    for (let amos = 0; amos <= 5; amos++) {
+      const layout = bowLayout(15502, r, { amos });
+      assert.deepEqual(layout.fixed, [['普攻与重击伤害', '+' + 12 * scale + '%']]);
+      assert.deepEqual(layout.totals.map(([, value]) => value), [
+        '+' + amos * 8 * scale + '%', '+' + Math.min(5, amos + 3) * 8 * scale + '%',
+      ]);
+      assert.deepEqual(layout.fields[0].benefits, []);
+    }
+    for (const active of [0, 1]) {
+      const hamayumi = bowLayout(15414, r, { fullEnergy: active });
+      assert.deepEqual(hamayumi.totals.map(([, value]) => value), [
+        '+' + active * 16 * scale + '%', '+' + active * 12 * scale + '%',
+      ]);
+      const aqua = bowLayout(15508, r, { aqua: active });
+      assert.deepEqual(aqua.fixed, [['生命值上限', '+' + 16 * scale + '%']]);
+      assert.deepEqual(aqua.fields[0].benefits, [['伤害加成', '+' + active * 20 * scale + '%']]);
+      assert.deepEqual(aqua.totals, []);
+    }
   }
 });

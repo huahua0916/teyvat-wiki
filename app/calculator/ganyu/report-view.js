@@ -21,7 +21,7 @@ export function damageTable(result, arrowHits, expanded) {
   const markup = groups.map(({ key, title, rows, secondary }) => {
     const lines = rows.flatMap(hit => {
       kinds.add(hit.kind);
-      const attr = hit.total ? 'data-charged-total' : 'data-damage-row="' + hit.id + '"';
+      const attr = 'data-damage-row="' + hit.id + '"';
       const name = hit.id === 'arrow' ? '霜华矢' + (hit.missed ? '' : '<span class="yh-verb">命中</span>') : hit.label;
       const tag = hit.tag ? '<small>' + hit.tag + '</small>' : '';
       const numbers = ['expected', 'crit'].map(metric =>
